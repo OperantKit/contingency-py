@@ -3,8 +3,8 @@
 An Alternative schedule presents two component schedules concurrently
 on a single operandum. Both components run in parallel; reinforcement
 is delivered as soon as **either** component's criterion is met. When
-a reinforcer is delivered, **both** components are reset so that the
-next cycle starts cleanly.
+a reinforcer is delivered, **both** components start their next cycle
+from it.
 
 The canonical example combines a response-based schedule with a
 time-based schedule, e.g. ``Alternative(FR(10), FT(60.0))`` — the
@@ -33,14 +33,18 @@ Tie-breaking
 ------------
 If both components would reinforce on the same step — a rare but
 possible situation — the first component wins deterministically. The
-second component is still reset along with the first.
+second component still starts its next cycle along with the first.
 
-Reset semantics
----------------
-After a win, :meth:`reset` is invoked on **both** components so that
-each returns to its post-construction state. An external
-:meth:`reset` call clears the same state plus the Alternative's own
-monotonic-time bookkeeping.
+After a reinforcer
+------------------
+Interval components (FI, VI, RI, with or without a limited hold) time
+their next interval from the reinforcer, whichever component delivered
+it: a fixed interval is "measured from the preceding reinforcement"
+(Ferster & Skinner, 1957, chapter 2). VI and RI take the next interval
+of their series. Every other component returns to its post-construction
+state. An external :meth:`reset` call returns both components to their
+post-construction state and clears the Alternative's own monotonic-time
+bookkeeping.
 
 References
 ----------
@@ -74,10 +78,10 @@ class Alternative:
     -----
     Both components are stepped on every call with the same ``now`` and
     ``event``. If either returns a reinforced :class:`Outcome`, both
-    components are reset and the reinforced outcome is propagated with
-    ``meta["alternative_winner"]`` set to ``"first"`` or ``"second"``.
-    If both would reinforce simultaneously, the first component wins;
-    both are still reset.
+    components start their next cycle and the reinforced outcome is
+    propagated with ``meta["alternative_winner"]`` set to ``"first"`` or
+    ``"second"``. If both would reinforce simultaneously, the first
+    component wins; both still start their next cycle.
 
     The compound runs on the Rust engine. Its components must be
     schedules of this package that run there, not yet stepped, and

@@ -10,11 +10,11 @@ the 10-second interval has elapsed.
 Contrast with related compounds
 -------------------------------
 * :class:`~contingency.schedules.Alternative` (OR) — reinforces on the
-  first component to satisfy its criterion; both reset.
+  first component to satisfy its criterion; both start their next cycle.
 * :class:`~contingency.schedules.Concurrent` — components are
   independent and each maintains its own reinforcement stream.
 * :class:`Conjunctive` (AND) — reinforcement is delivered only when
-  both components fire on the same step; both reset.
+  both components fire on the same step; both start their next cycle.
 
 Binary shape
 ------------
@@ -28,7 +28,10 @@ Each :meth:`step` forwards ``(now, event)`` to both components so
 each maintains its own internal state (identical to
 :class:`~contingency.schedules.Alternative`). A conjunctive
 reinforcement is emitted **only when both components would reinforce
-on the same step**. In that case both are reset.
+on the same step**. In that case both start their next cycle: interval
+components (FI, VI, RI, with or without a limited hold) time their next
+interval from the reinforcer, and every other component returns to its
+post-construction state.
 
 This mirrors the historical CONJ definition — "a response is
 reinforced only after two requirements have been met" (Ferster &
@@ -76,8 +79,8 @@ class Conjunctive:
     -----
     Both components are stepped on every call with the same
     ``(now, event)``. Reinforcement is delivered *only* when both
-    components would reinforce on the same step. Both are reset
-    together after a joint win. See the module docstring for the
+    components would reinforce on the same step. Both start
+    their next cycle after a joint win. See the module docstring for the
     simultaneity semantics and their practical limits.
 
     The compound runs on the Rust engine. Its components must be
