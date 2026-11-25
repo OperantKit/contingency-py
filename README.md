@@ -22,7 +22,7 @@ pip install git+https://github.com/OperantKit/contingency-dsl-py \
 pip install gymnasium numpy     # optional: only for the Gymnasium environments
 ```
 
-pip resolves the dependencies between them, and `pip check` reports nothing.
+pip resolves the dependencies between them, and `pip check` reports nothing. To install the test and Gymnasium dependencies at fixed versions, run `pip install -c requirements.lock -e ".[test,gym]"` in a clone after installing contingency-dsl-py; `requirements.lock` does not pin the OperantKit packages.
 
 ## Example
 

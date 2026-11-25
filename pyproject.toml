@@ -121,6 +121,7 @@ also_copy = [
   "README.ja.md",
   "AGENTS.md",
   "llms.txt",
+  "requirements.lock",
 ]
 
 [tool.mypy]

@@ -22,7 +22,7 @@ pip install git+https://github.com/OperantKit/contingency-dsl-py \
 pip install gymnasium numpy     # 任意: Gymnasium 環境を使うときだけ
 ```
 
-依存は pip が解決するので、`pip check` は何も報告しません。
+依存は pip が解決するので、`pip check` は何も報告しません。テストと Gymnasium の依存を固定版で入れるときは、contingency-dsl-py を入れた後に、clone した中で `pip install -c requirements.lock -e ".[test,gym]"` を実行します。`requirements.lock` は OperantKit のパッケージの版を固定しません。
 
 ## 例
 
