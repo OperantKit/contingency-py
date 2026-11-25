@@ -95,6 +95,49 @@ Returns the schedule to the state it had immediately after construction.
 `reset()` does **not** change the configured parameters (ratio, mean,
 step function, component list, COD value, etc.).
 
+### Saving and restoring (`FR` and `VI`)
+
+`FR` and `VI` have two more methods, which are not part of the `Schedule`
+protocol. `state()` returns a dict of JSON values (when the times of the
+steps are finite); `restore(state)` makes a new instance built with the same
+arguments continue from it. The outcomes
+of the remaining steps are those of the schedule that was not stopped.
+
+```python
+import json
+
+from contingency import ResponseEvent
+from contingency.schedules import VI
+
+schedule = VI(30.0)
+schedule.step(12.0, ResponseEvent(12.0))
+saved = json.dumps(schedule.state())
+
+resumed = VI(30.0)
+resumed.restore(json.loads(saved))
+event = ResponseEvent(95.0)
+assert resumed.step(95.0, event) == schedule.step(95.0, event)
+```
+
+| Key | Value |
+|---|---|
+| `spec` | The schedule spec. For `VI` it has the seed the sequence is drawn from, also when the constructor got none. |
+| `steps` | The steps since construction or the last `reset()`: `[now, null]` for a tick, `[now, [time, operandum]]` for a response. |
+| `seed` | `VI` only: the `seed` argument of the constructor, `null` when it was not given. |
+
+- The counter of `FR` and the sequence, position and RNG of `VI` live in the
+  engine and are not in the dict. `restore` builds the schedule anew from
+  `spec` and runs `steps` again, so the dict and the time `restore` takes
+  grow with the number of steps since the last `reset()`.
+- `restore` replaces the steps the instance has taken. The next `now` must
+  be `>=` the last `now` in `steps`; time that passed while the schedule was
+  not running is counted only as far as the caller's clock includes it.
+- The state of another schedule type, other parameters (for `VI` also another
+  `seed` argument) or a malformed dict raises `ScheduleConfigError` and leaves
+  the instance unchanged.
+- `RustSchedule.state()` of `contingency.engine` is a different thing: the
+  observable position of a compound schedule.
+
 ## Value objects
 
 All four are immutable. Rust port should use `#[derive(Clone, Debug, PartialEq)]`.

@@ -33,6 +33,7 @@ Ferster). Appleton-Century-Crofts.
 from __future__ import annotations
 
 import random
+from typing import Any
 
 from contingency.entities import Outcome, ResponseEvent
 from contingency.errors import ScheduleConfigError
@@ -42,6 +43,7 @@ from contingency.schedules._rust import (
     rust_schedule,
     seed_of,
 )
+from contingency.schedules._state import check_keys, replay, same_params, saved_state
 
 __all__ = ["FR", "VR", "RR", "CRF"]
 
@@ -92,6 +94,33 @@ class FR:
 
     def reset(self) -> None:
         self._rust.reset()
+
+    def state(self) -> dict[str, Any]:
+        """The schedule as JSON values, to give to :meth:`restore`.
+
+        ``spec`` is the schedule spec and ``steps`` the steps since
+        construction or the last :meth:`reset`, so the dict grows with
+        the session. It is not the ``state()`` of
+        :class:`contingency.engine.RustSchedule`.
+        """
+        return saved_state(self._rust)
+
+    def restore(self, state: dict[str, Any]) -> None:
+        """Continue from a :meth:`state` of an ``FR`` with the same ``n``.
+
+        The steps in ``state`` are run again, which takes time in
+        proportion to them. They replace the steps this schedule has
+        taken; when ``state`` is rejected the schedule is unchanged.
+
+        Raises
+        ------
+        ScheduleConfigError
+            When ``state`` is malformed or is of another schedule.
+        """
+        check_keys("FR", state, {"spec", "steps"})
+        spec = self._rust._spec
+        same_params("FR", spec["params"], state["spec"]["params"])
+        self._rust = replay("FR", spec, state["steps"])
 
 
 def CRF() -> FR:  # noqa: N802 - acronym per behavior-analytic convention

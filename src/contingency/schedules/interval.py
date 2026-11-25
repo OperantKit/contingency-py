@@ -91,6 +91,13 @@ from contingency.schedules._rust import (
     rust_schedule,
     seed_of,
 )
+from contingency.schedules._state import (
+    check_keys,
+    check_seed,
+    replay,
+    same_params,
+    saved_state,
+)
 from contingency.schedules.time_based import TIMINGS, _time_origin
 
 __all__ = ["FI", "VI", "RI", "LimitedHold"]
@@ -260,6 +267,44 @@ class VI:
 
     def reset(self) -> None:
         self._rust = rust_reset(self._rust, self._seed)
+
+    def state(self) -> dict[str, Any]:
+        """The schedule as JSON values, to give to :meth:`restore`.
+
+        ``spec`` is the schedule spec with the seed the sequence is
+        drawn from, ``seed`` the constructor argument (``None`` when it
+        was not given), and ``steps`` the steps since construction or
+        the last :meth:`reset`, so the dict grows with the session. It
+        is not the ``state()`` of
+        :class:`contingency.engine.RustSchedule`.
+        """
+        return {**saved_state(self._rust), "seed": self._seed}
+
+    def restore(self, state: dict[str, Any]) -> None:
+        """Continue from a :meth:`state` of a ``VI`` built with the same arguments.
+
+        An unseeded ``VI`` takes the sequence of the saved one. The
+        steps in ``state`` are run again, which takes time in proportion
+        to them. They replace the steps this schedule has taken; when
+        ``state`` is rejected the schedule is unchanged.
+
+        Raises
+        ------
+        ScheduleConfigError
+            When ``state`` is malformed or is of another schedule.
+        """
+        check_keys("VI", state, {"spec", "seed", "steps"})
+        spec = self._rust._spec
+        saved = state["spec"]["params"]
+        check_seed("VI", saved.get("seed"))
+        same_params("VI", {"seed": self._seed}, {"seed": state["seed"]})
+        own = dict(spec["params"])
+        if self._seed is None:
+            own["seed"] = saved["seed"]
+        same_params("VI", own, saved)
+        restored = {"type": "VI", "params": own}
+        self._rust = replay("VI", restored, state["steps"])
+        self._rust_spec = restored
 
 
 class RI:

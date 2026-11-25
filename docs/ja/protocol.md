@@ -98,6 +98,47 @@ pub trait Schedule {
 `reset()` は構成済みパラメータ (比率、平均、ステップ関数、コンポ
 ーネントリスト、COD 値など) を **変更しない**。
 
+### 状態の保存と復元 (`FR` と `VI`)
+
+`FR` と `VI` には、`Schedule` プロトコルに無いメソッドが 2 つある。
+`state()` は JSON の値だけの dict を返し (ステップの時刻が有限のとき)、`restore(state)` は、同じ引数で
+構築した新しいインスタンスをその続きから動かす。残りのステップの結果は、
+止めなかったスケジュールと同じになる。
+
+```python
+import json
+
+from contingency import ResponseEvent
+from contingency.schedules import VI
+
+schedule = VI(30.0)
+schedule.step(12.0, ResponseEvent(12.0))
+saved = json.dumps(schedule.state())
+
+resumed = VI(30.0)
+resumed.restore(json.loads(saved))
+event = ResponseEvent(95.0)
+assert resumed.step(95.0, event) == schedule.step(95.0, event)
+```
+
+| キー | 値 |
+|---|---|
+| `spec` | スケジュールの spec。`VI` では、コンストラクタにシードを渡さなかった場合も、系列を引いているシードが入る。 |
+| `steps` | 構築または最後の `reset()` 以降のステップ。tick は `[now, null]`、反応は `[now, [time, operandum]]`。 |
+| `seed` | `VI` のみ。コンストラクタの `seed` 引数。渡していなければ `null`。 |
+
+- `FR` のカウンタ、`VI` の系列・位置・RNG はエンジンの中にあり、dict には
+  入らない。`restore` は `spec` から構築し直して `steps` をもう一度流すので、
+  dict の大きさと `restore` にかかる時間は、最後の `reset()` 以降のステップ数に
+  比例して増える。
+- `restore` は、そのインスタンスがそれまでに進めたステップを置き換える。次の
+  `now` は `steps` の最後の `now` 以上でなければならない。止まっていた間の時間は、
+  呼び出し側の時計に含まれる分だけ数えられる。
+- 別の種類のスケジュール、別のパラメータ (`VI` では別の `seed` 引数も)、形の
+  合わない dict は `ScheduleConfigError` になり、インスタンスは変わらない。
+- `contingency.engine` の `RustSchedule.state()` は別の物で、複合スケジュールの
+  観測できる位置を返す。
+
 ## 値オブジェクト
 
 4 つすべて不変。Rust 移植版は `#[derive(Clone, Debug, PartialEq)]`
