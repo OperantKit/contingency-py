@@ -49,9 +49,12 @@ __all__ = [
 ENV_VAR = "CONTINGENCY_CONFORMANCE_DIR"
 FLOAT_TOL = 1e-9
 INDEX_NAME = "index.json"
-#: Top-level directory of the respondent trial-list corpus. Its files are
-#: not schedule fixtures, so the schedule runner skips them.
+#: Top-level directories of the other corpora: the respondent trial lists
+#: and the DSL-to-spec cases. Their files are not schedule fixtures, so the
+#: schedule runner skips them.
 RESPONDENT_DIR = "respondent"
+DSL_DIR = "dsl"
+_OTHER_CORPORA = frozenset({RESPONDENT_DIR, DSL_DIR})
 #: Band for ``--stochastic count``: observed reinforcer count must lie in
 #: ``[LOW, HIGH] × expected``. Same band as the contingency-rs harness.
 COUNT_BAND = (0.5, 1.5)
@@ -74,7 +77,7 @@ class CorpusError(ValueError):
 
 def _has_fixtures(path: Path) -> bool:
     return path.is_dir() and any(
-        p.name != INDEX_NAME and p.relative_to(path).parts[0] != RESPONDENT_DIR
+        p.name != INDEX_NAME and p.relative_to(path).parts[0] not in _OTHER_CORPORA
         for p in path.rglob("*.json")
     )
 
@@ -153,7 +156,7 @@ def iter_fixtures(directory: str | os.PathLike[str] | None = None) -> Iterator[F
     for path in sorted(root.rglob("*.json")):
         if path.name == INDEX_NAME and path.parent == root:
             continue
-        if path.relative_to(root).parts[0] == RESPONDENT_DIR:
+        if path.relative_to(root).parts[0] in _OTHER_CORPORA:
             continue
         rel = path.relative_to(root).as_posix()
         try:

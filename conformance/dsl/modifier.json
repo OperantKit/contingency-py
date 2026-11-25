@@ -1,0 +1,166 @@
+{
+  "name": "modifier",
+  "description": "Differential reinforcement, progressive ratio, percentile and Lag. DRH takes one IRT threshold, written as two responses in the window; PR n is the linear step with start = increment = n.",
+  "cases": [
+    {
+      "id": "drl",
+      "input": "DRL10s",
+      "spec": {
+        "type": "DRL",
+        "params": {
+          "interval": 10.0
+        }
+      }
+    },
+    {
+      "id": "drl_minutes",
+      "input": "DRL2min",
+      "spec": {
+        "type": "DRL",
+        "params": {
+          "interval": 120.0
+        }
+      }
+    },
+    {
+      "id": "dro_milliseconds",
+      "input": "DRO500ms",
+      "spec": {
+        "type": "DRO",
+        "params": {
+          "interval": 0.5,
+          "dro_type": "resetting"
+        }
+      }
+    },
+    {
+      "id": "drh",
+      "input": "DRH2s",
+      "spec": {
+        "type": "DRH",
+        "params": {
+          "response_count": 2,
+          "time_window": 2.0
+        }
+      }
+    },
+    {
+      "id": "dro",
+      "input": "DRO5s",
+      "spec": {
+        "type": "DRO",
+        "params": {
+          "interval": 5.0,
+          "dro_type": "resetting"
+        }
+      }
+    },
+    {
+      "id": "pr_shorthand",
+      "input": "PR 5",
+      "spec": {
+        "type": "ProgressiveRatio",
+        "params": {
+          "step": "arithmetic",
+          "start": 5,
+          "step_size": 5
+        }
+      }
+    },
+    {
+      "id": "pr_linear",
+      "input": "PR(linear, start=1, increment=2)",
+      "spec": {
+        "type": "ProgressiveRatio",
+        "params": {
+          "step": "arithmetic",
+          "start": 1,
+          "step_size": 2
+        }
+      }
+    },
+    {
+      "id": "pr_geometric",
+      "input": "PR(geometric, start=1, ratio=2)",
+      "spec": {
+        "type": "ProgressiveRatio",
+        "params": {
+          "step": "geometric",
+          "start": 1,
+          "ratio": 2.0
+        }
+      }
+    },
+    {
+      "id": "pr_geometric_start_and_fraction",
+      "input": "PR(geometric, start=3, ratio=1.5)",
+      "spec": {
+        "type": "ProgressiveRatio",
+        "params": {
+          "step": "geometric",
+          "start": 3,
+          "ratio": 1.5
+        }
+      }
+    },
+    {
+      "id": "pctl_defaults",
+      "input": "Pctl(IRT, 50)",
+      "spec": {
+        "type": "Percentile",
+        "params": {
+          "target": "irt",
+          "rank": 50,
+          "window": 20,
+          "direction": "below"
+        }
+      }
+    },
+    {
+      "id": "pctl_window_dir",
+      "input": "Pctl(IRT, 75, window=3, dir=above)",
+      "spec": {
+        "type": "Percentile",
+        "params": {
+          "target": "irt",
+          "rank": 75,
+          "window": 3,
+          "direction": "above"
+        }
+      }
+    },
+    {
+      "id": "lag",
+      "input": "Lag 2",
+      "spec": {
+        "type": "Lag",
+        "params": {
+          "n": 2,
+          "length": 1
+        }
+      }
+    },
+    {
+      "id": "lag_zero",
+      "input": "Lag 0",
+      "spec": {
+        "type": "Lag",
+        "params": {
+          "n": 0,
+          "length": 1
+        }
+      }
+    },
+    {
+      "id": "lag_length",
+      "input": "Lag(5, length=4)",
+      "spec": {
+        "type": "Lag",
+        "params": {
+          "n": 5,
+          "length": 4
+        }
+      }
+    }
+  ]
+}

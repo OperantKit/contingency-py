@@ -1,0 +1,192 @@
+{
+  "name": "atomic",
+  "description": "Atomic schedules and time units (a time is written in seconds).",
+  "cases": [
+    {
+      "id": "fr",
+      "input": "FR5",
+      "spec": {
+        "type": "FR",
+        "params": {
+          "n": 5
+        }
+      }
+    },
+    {
+      "id": "fr_spaced_hyphen",
+      "input": "FR 5",
+      "spec": {
+        "type": "FR",
+        "params": {
+          "n": 5
+        }
+      }
+    },
+    {
+      "id": "crf",
+      "input": "CRF",
+      "spec": {
+        "type": "CRF",
+        "params": {}
+      }
+    },
+    {
+      "id": "ext",
+      "input": "EXT",
+      "spec": {
+        "type": "EXT",
+        "params": {}
+      }
+    },
+    {
+      "id": "fi_seconds",
+      "input": "FI30s",
+      "spec": {
+        "type": "FI",
+        "params": {
+          "interval": 30.0
+        }
+      }
+    },
+    {
+      "id": "fi_hyphen_unit",
+      "input": "FI 30-s",
+      "spec": {
+        "type": "FI",
+        "params": {
+          "interval": 30.0
+        }
+      }
+    },
+    {
+      "id": "fi_milliseconds",
+      "input": "FI500ms",
+      "spec": {
+        "type": "FI",
+        "params": {
+          "interval": 0.5
+        }
+      }
+    },
+    {
+      "id": "fi_minutes",
+      "input": "FI2min",
+      "spec": {
+        "type": "FI",
+        "params": {
+          "interval": 120.0
+        }
+      }
+    },
+    {
+      "id": "ft",
+      "input": "FT15s",
+      "spec": {
+        "type": "FT",
+        "params": {
+          "interval": 15.0
+        }
+      }
+    },
+    {
+      "id": "vr_unseeded",
+      "input": "VR10",
+      "spec": {
+        "type": "VR",
+        "params": {
+          "mean": 10.0
+        }
+      }
+    },
+    {
+      "id": "vi_unseeded",
+      "input": "VI30s",
+      "spec": {
+        "type": "VI",
+        "params": {
+          "mean_interval": 30.0
+        }
+      }
+    },
+    {
+      "id": "vt_unseeded",
+      "input": "VT45s",
+      "spec": {
+        "type": "VT",
+        "params": {
+          "mean_interval": 45.0
+        }
+      }
+    },
+    {
+      "id": "rr_unseeded",
+      "input": "RR20",
+      "spec": {
+        "type": "RR",
+        "params": {
+          "probability": 0.05
+        }
+      }
+    },
+    {
+      "id": "fi_without_unit_is_seconds",
+      "input": "FI30",
+      "spec": {
+        "type": "FI",
+        "params": {
+          "interval": 30.0
+        }
+      }
+    },
+    {
+      "id": "vr_fraction",
+      "input": "VR2.5",
+      "spec": {
+        "type": "VR",
+        "params": {
+          "mean": 2.5
+        }
+      }
+    },
+    {
+      "id": "rr_fraction",
+      "input": "RR2.5",
+      "spec": {
+        "type": "RR",
+        "params": {
+          "probability": 0.4
+        }
+      }
+    },
+    {
+      "id": "rr_third",
+      "input": "RR3",
+      "spec": {
+        "type": "RR",
+        "params": {
+          "probability": 0.3333333333333333
+        }
+      }
+    },
+    {
+      "id": "ri_unseeded",
+      "input": "RI30s",
+      "spec": {
+        "type": "RI",
+        "params": {
+          "mean_interval": 30.0
+        }
+      }
+    },
+    {
+      "id": "rt_unseeded",
+      "input": "RT20s",
+      "spec": {
+        "type": "RT",
+        "params": {
+          "mean_interval": 20.0
+        }
+      }
+    }
+  ]
+}

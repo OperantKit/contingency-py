@@ -1,0 +1,721 @@
+{
+  "name": "concurrent",
+  "description": "Conc: components are named c0, c1, ... in writing order, and the object keeps that order.",
+  "cases": [
+    {
+      "id": "conc_defaults",
+      "input": "Conc(FR1, FR2)",
+      "spec": {
+        "type": "Concurrent",
+        "params": {
+          "components": {
+            "c0": {
+              "type": "FR",
+              "params": {
+                "n": 1
+              }
+            },
+            "c1": {
+              "type": "FR",
+              "params": {
+                "n": 2
+              }
+            }
+          },
+          "cod": 0.0,
+          "frco": 0
+        }
+      }
+    },
+    {
+      "id": "conc_cod",
+      "input": "Conc(VI30s, VI60s, COD=1s)",
+      "spec": {
+        "type": "Concurrent",
+        "params": {
+          "components": {
+            "c0": {
+              "type": "VI",
+              "params": {
+                "mean_interval": 30.0
+              }
+            },
+            "c1": {
+              "type": "VI",
+              "params": {
+                "mean_interval": 60.0
+              }
+            }
+          },
+          "cod": 1.0,
+          "frco": 0
+        }
+      }
+    },
+    {
+      "id": "conc_cod_spaced",
+      "input": "Conc(VI 30-s, VI 60-s, COD=2-s)",
+      "spec": {
+        "type": "Concurrent",
+        "params": {
+          "components": {
+            "c0": {
+              "type": "VI",
+              "params": {
+                "mean_interval": 30.0
+              }
+            },
+            "c1": {
+              "type": "VI",
+              "params": {
+                "mean_interval": 60.0
+              }
+            }
+          },
+          "cod": 2.0,
+          "frco": 0
+        }
+      }
+    },
+    {
+      "id": "conc_cod_frco",
+      "input": "Conc(VI30s, VI60s, COD=2s, FRCO=5)",
+      "spec": {
+        "type": "Concurrent",
+        "params": {
+          "components": {
+            "c0": {
+              "type": "VI",
+              "params": {
+                "mean_interval": 30.0
+              }
+            },
+            "c1": {
+              "type": "VI",
+              "params": {
+                "mean_interval": 60.0
+              }
+            }
+          },
+          "cod": 2.0,
+          "frco": 5
+        }
+      }
+    },
+    {
+      "id": "conc_three_components",
+      "input": "Conc(VI10s, VI20s, VI30s, COD=500ms)",
+      "spec": {
+        "type": "Concurrent",
+        "params": {
+          "components": {
+            "c0": {
+              "type": "VI",
+              "params": {
+                "mean_interval": 10.0
+              }
+            },
+            "c1": {
+              "type": "VI",
+              "params": {
+                "mean_interval": 20.0
+              }
+            },
+            "c2": {
+              "type": "VI",
+              "params": {
+                "mean_interval": 30.0
+              }
+            }
+          },
+          "cod": 0.5,
+          "frco": 0
+        }
+      }
+    },
+    {
+      "id": "conc_eleven_components_in_order",
+      "input": "Conc(FR1, FR2, FR3, FR4, FR5, FR6, FR7, FR8, FR9, FR10, FR11)",
+      "spec": {
+        "type": "Concurrent",
+        "params": {
+          "components": {
+            "c0": {
+              "type": "FR",
+              "params": {
+                "n": 1
+              }
+            },
+            "c1": {
+              "type": "FR",
+              "params": {
+                "n": 2
+              }
+            },
+            "c2": {
+              "type": "FR",
+              "params": {
+                "n": 3
+              }
+            },
+            "c3": {
+              "type": "FR",
+              "params": {
+                "n": 4
+              }
+            },
+            "c4": {
+              "type": "FR",
+              "params": {
+                "n": 5
+              }
+            },
+            "c5": {
+              "type": "FR",
+              "params": {
+                "n": 6
+              }
+            },
+            "c6": {
+              "type": "FR",
+              "params": {
+                "n": 7
+              }
+            },
+            "c7": {
+              "type": "FR",
+              "params": {
+                "n": 8
+              }
+            },
+            "c8": {
+              "type": "FR",
+              "params": {
+                "n": 9
+              }
+            },
+            "c9": {
+              "type": "FR",
+              "params": {
+                "n": 10
+              }
+            },
+            "c10": {
+              "type": "FR",
+              "params": {
+                "n": 11
+              }
+            }
+          },
+          "cod": 0.0,
+          "frco": 0
+        }
+      }
+    },
+    {
+      "id": "conc_nested_alternative",
+      "input": "Conc(Alt(FR3, FT5s), EXT)",
+      "spec": {
+        "type": "Concurrent",
+        "params": {
+          "components": {
+            "c0": {
+              "type": "Alternative",
+              "params": {
+                "first": {
+                  "type": "FR",
+                  "params": {
+                    "n": 3
+                  }
+                },
+                "second": {
+                  "type": "FT",
+                  "params": {
+                    "interval": 5.0
+                  }
+                }
+              }
+            },
+            "c1": {
+              "type": "EXT",
+              "params": {}
+            }
+          },
+          "cod": 0.0,
+          "frco": 0
+        }
+      }
+    },
+    {
+      "id": "cod_directional_only",
+      "input": "Conc(VR5, VR5, COD(1->2)=2s, COD(2->1)=1s)",
+      "spec": {
+        "type": "Concurrent",
+        "params": {
+          "components": {
+            "c0": {
+              "type": "VR",
+              "params": {
+                "mean": 5.0
+              }
+            },
+            "c1": {
+              "type": "VR",
+              "params": {
+                "mean": 5.0
+              }
+            }
+          },
+          "cod": 0.0,
+          "frco": 0,
+          "cod_directional": [
+            {
+              "from": "c0",
+              "to": "c1",
+              "cod": 2.0
+            },
+            {
+              "from": "c1",
+              "to": "c0",
+              "cod": 1.0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "cod_directional_over_base",
+      "input": "Conc(FR3, FR5, COD=1s, COD(1->2)=3s, COD(2->1)=500ms)",
+      "spec": {
+        "type": "Concurrent",
+        "params": {
+          "components": {
+            "c0": {
+              "type": "FR",
+              "params": {
+                "n": 3
+              }
+            },
+            "c1": {
+              "type": "FR",
+              "params": {
+                "n": 5
+              }
+            }
+          },
+          "cod": 1.0,
+          "frco": 0,
+          "cod_directional": [
+            {
+              "from": "c0",
+              "to": "c1",
+              "cod": 3.0
+            },
+            {
+              "from": "c1",
+              "to": "c0",
+              "cod": 0.5
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "cod_directional_source_order",
+      "input": "Conc(VI10s, VI20s, VI30s, COD(3->1)=500ms, COD(1->3)=2s)",
+      "spec": {
+        "type": "Concurrent",
+        "params": {
+          "components": {
+            "c0": {
+              "type": "VI",
+              "params": {
+                "mean_interval": 10.0
+              }
+            },
+            "c1": {
+              "type": "VI",
+              "params": {
+                "mean_interval": 20.0
+              }
+            },
+            "c2": {
+              "type": "VI",
+              "params": {
+                "mean_interval": 30.0
+              }
+            }
+          },
+          "cod": 0.0,
+          "frco": 0,
+          "cod_directional": [
+            {
+              "from": "c2",
+              "to": "c0",
+              "cod": 0.5
+            },
+            {
+              "from": "c0",
+              "to": "c2",
+              "cod": 2.0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "cod_directional_let_names",
+      "input": "let a = VI30s\nlet b = FR5\nConc(a, b, COD(a->b)=2s)",
+      "spec": {
+        "type": "Concurrent",
+        "params": {
+          "components": {
+            "c0": {
+              "type": "VI",
+              "params": {
+                "mean_interval": 30.0
+              }
+            },
+            "c1": {
+              "type": "FR",
+              "params": {
+                "n": 5
+              }
+            }
+          },
+          "cod": 0.0,
+          "frco": 0,
+          "cod_directional": [
+            {
+              "from": "c0",
+              "to": "c1",
+              "cod": 2.0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "cod_directional_let_names_out_of_order",
+      "input": "let b = VI30s\nlet a = FR5\nConc(a, b, COD(b->a)=2s)",
+      "spec": {
+        "type": "Concurrent",
+        "params": {
+          "components": {
+            "c0": {
+              "type": "FR",
+              "params": {
+                "n": 5
+              }
+            },
+            "c1": {
+              "type": "VI",
+              "params": {
+                "mean_interval": 30.0
+              }
+            }
+          },
+          "cod": 0.0,
+          "frco": 0,
+          "cod_directional": [
+            {
+              "from": "c1",
+              "to": "c0",
+              "cod": 2.0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "frco_only",
+      "input": "Conc(FR1, FR2, FRCO=2)",
+      "spec": {
+        "type": "Concurrent",
+        "params": {
+          "components": {
+            "c0": {
+              "type": "FR",
+              "params": {
+                "n": 1
+              }
+            },
+            "c1": {
+              "type": "FR",
+              "params": {
+                "n": 2
+              }
+            }
+          },
+          "cod": 0.0,
+          "frco": 2
+        }
+      }
+    },
+    {
+      "id": "punish_component_and_directional",
+      "input": "Conc(FR3, FR5, PUNISH(1->2)=FR2, PUNISH(1)=FR4)",
+      "spec": {
+        "type": "Concurrent",
+        "params": {
+          "components": {
+            "c0": {
+              "type": "FR",
+              "params": {
+                "n": 3
+              }
+            },
+            "c1": {
+              "type": "FR",
+              "params": {
+                "n": 5
+              }
+            }
+          },
+          "cod": 0.0,
+          "frco": 0,
+          "punish": {
+            "c0": {
+              "type": "FR",
+              "params": {
+                "n": 4
+              }
+            }
+          },
+          "punish_directional": [
+            {
+              "from": "c0",
+              "to": "c1",
+              "schedule": {
+                "type": "FR",
+                "params": {
+                  "n": 2
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "overlay_changeover_keeps_punish",
+      "input": "Overlay(Conc(FR3, FR5, PUNISH(1)=FR2), FR4, target=changeover)",
+      "spec": {
+        "type": "Concurrent",
+        "params": {
+          "components": {
+            "c0": {
+              "type": "FR",
+              "params": {
+                "n": 3
+              }
+            },
+            "c1": {
+              "type": "FR",
+              "params": {
+                "n": 5
+              }
+            }
+          },
+          "cod": 0.0,
+          "frco": 0,
+          "punish": {
+            "c0": {
+              "type": "FR",
+              "params": {
+                "n": 2
+              }
+            }
+          },
+          "punish_changeover": {
+            "type": "FR",
+            "params": {
+              "n": 4
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "punish_component",
+      "input": "Conc(VI30s, VI60s, COD=2s, PUNISH(1)=VI30s)",
+      "spec": {
+        "type": "Concurrent",
+        "params": {
+          "components": {
+            "c0": {
+              "type": "VI",
+              "params": {
+                "mean_interval": 30.0
+              }
+            },
+            "c1": {
+              "type": "VI",
+              "params": {
+                "mean_interval": 60.0
+              }
+            }
+          },
+          "cod": 2.0,
+          "frco": 0,
+          "punish": {
+            "c0": {
+              "type": "VI",
+              "params": {
+                "mean_interval": 30.0
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "punish_two_components",
+      "input": "Conc(FR3, FR5, PUNISH(1)=FR2, PUNISH(2)=FT5s)",
+      "spec": {
+        "type": "Concurrent",
+        "params": {
+          "components": {
+            "c0": {
+              "type": "FR",
+              "params": {
+                "n": 3
+              }
+            },
+            "c1": {
+              "type": "FR",
+              "params": {
+                "n": 5
+              }
+            }
+          },
+          "cod": 0.0,
+          "frco": 0,
+          "punish": {
+            "c0": {
+              "type": "FR",
+              "params": {
+                "n": 2
+              }
+            },
+            "c1": {
+              "type": "FT",
+              "params": {
+                "interval": 5.0
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "punish_changeover",
+      "input": "Conc(FR3, FR5, PUNISH(changeover)=FR2)",
+      "spec": {
+        "type": "Concurrent",
+        "params": {
+          "components": {
+            "c0": {
+              "type": "FR",
+              "params": {
+                "n": 3
+              }
+            },
+            "c1": {
+              "type": "FR",
+              "params": {
+                "n": 5
+              }
+            }
+          },
+          "cod": 0.0,
+          "frco": 0,
+          "punish_changeover": {
+            "type": "FR",
+            "params": {
+              "n": 2
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "punish_directional",
+      "input": "Conc(FR3, FR5, PUNISH(1->2)=FR2, PUNISH(2->1)=FR3)",
+      "spec": {
+        "type": "Concurrent",
+        "params": {
+          "components": {
+            "c0": {
+              "type": "FR",
+              "params": {
+                "n": 3
+              }
+            },
+            "c1": {
+              "type": "FR",
+              "params": {
+                "n": 5
+              }
+            }
+          },
+          "cod": 0.0,
+          "frco": 0,
+          "punish_directional": [
+            {
+              "from": "c0",
+              "to": "c1",
+              "schedule": {
+                "type": "FR",
+                "params": {
+                  "n": 2
+                }
+              }
+            },
+            {
+              "from": "c1",
+              "to": "c0",
+              "schedule": {
+                "type": "FR",
+                "params": {
+                  "n": 3
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "overlay_changeover_is_concurrent",
+      "input": "Overlay(Conc(FR3, FR5, COD=1s), FR2, target=changeover)",
+      "spec": {
+        "type": "Concurrent",
+        "params": {
+          "components": {
+            "c0": {
+              "type": "FR",
+              "params": {
+                "n": 3
+              }
+            },
+            "c1": {
+              "type": "FR",
+              "params": {
+                "n": 5
+              }
+            }
+          },
+          "cod": 1.0,
+          "frco": 0,
+          "punish_changeover": {
+            "type": "FR",
+            "params": {
+              "n": 2
+            }
+          }
+        }
+      }
+    }
+  ]
+}

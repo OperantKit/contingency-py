@@ -1,0 +1,90 @@
+{
+  "name": "aversive",
+  "description": "Aversive control. DiscrimAv drops mode, ShockDuration and MaxShock; Escape without MaxShock writes 1e9.",
+  "cases": [
+    {
+      "id": "sidman",
+      "input": "Sidman(SSI=5s, RSI=3s)",
+      "spec": {
+        "type": "Sidman",
+        "params": {
+          "shock_shock_interval": 5.0,
+          "response_shock_interval": 3.0,
+          "shock_magnitude": 1.0
+        }
+      }
+    },
+    {
+      "id": "sidman_milliseconds",
+      "input": "Sidman(SSI=500ms, RSI=300ms)",
+      "spec": {
+        "type": "Sidman",
+        "params": {
+          "shock_shock_interval": 0.5,
+          "response_shock_interval": 0.3,
+          "shock_magnitude": 1.0
+        }
+      }
+    },
+    {
+      "id": "discriminated_avoidance",
+      "input": "DiscrimAv(CSUSInterval=10s, ITI=3min, mode=response_terminated)",
+      "spec": {
+        "type": "DiscriminatedAvoidance",
+        "params": {
+          "warning_duration": 10.0,
+          "iti": 180.0,
+          "shock_magnitude": 1.0
+        }
+      }
+    },
+    {
+      "id": "discriminated_avoidance_fixed_and_long_name",
+      "input": "DiscriminatedAvoidance(CSUSInterval=10s, ITI=3min, mode=fixed, ShockDuration=0.5s)",
+      "spec": {
+        "type": "DiscriminatedAvoidance",
+        "params": {
+          "warning_duration": 10.0,
+          "iti": 180.0,
+          "shock_magnitude": 1.0
+        }
+      }
+    },
+    {
+      "id": "discriminated_avoidance_max_shock",
+      "input": "DiscrimAv(CSUSInterval=10s, ITI=3min, mode=response_terminated, MaxShock=2min)",
+      "spec": {
+        "type": "DiscriminatedAvoidance",
+        "params": {
+          "warning_duration": 10.0,
+          "iti": 180.0,
+          "shock_magnitude": 1.0
+        }
+      }
+    },
+    {
+      "id": "escape_max_shock",
+      "input": "Escape(SafeDuration=2s, MaxShock=3s)",
+      "spec": {
+        "type": "Escape",
+        "params": {
+          "trial_duration": 3.0,
+          "iti": 2.0,
+          "shock_magnitude": 1.0
+        }
+      }
+    },
+    {
+      "id": "escape_without_max_shock",
+      "input": "Escape(SafeDuration=2s)",
+      "spec": {
+        "type": "Escape",
+        "params": {
+          "trial_duration": 1000000000.0,
+          "iti": 2.0,
+          "shock_magnitude": 1.0
+        }
+      }
+    }
+  ]
+}

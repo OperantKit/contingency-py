@@ -1,0 +1,317 @@
+{
+  "name": "seed",
+  "description": "The @algorithm annotation: n is written as n_intervals on VI / VR / VT, and seed=S is handed out as S, S+1, ... in construction order.",
+  "cases": [
+    {
+      "id": "vi_n_and_seed",
+      "input": "@algorithm(\"fleshler-hoffman\", n=12, seed=7)\nVI10s",
+      "spec": {
+        "type": "VI",
+        "params": {
+          "mean_interval": 10.0,
+          "n_intervals": 12,
+          "seed": 7
+        }
+      }
+    },
+    {
+      "id": "vr_n_and_seed",
+      "input": "@algorithm(\"fleshler-hoffman\", n=12, seed=42)\nVR5",
+      "spec": {
+        "type": "VR",
+        "params": {
+          "mean": 5.0,
+          "n_intervals": 12,
+          "seed": 42
+        }
+      }
+    },
+    {
+      "id": "vt_n_and_seed",
+      "input": "@algorithm(\"fleshler-hoffman\", n=6, seed=4)\nVT10s",
+      "spec": {
+        "type": "VT",
+        "params": {
+          "mean_interval": 10.0,
+          "n_intervals": 6,
+          "seed": 4
+        }
+      }
+    },
+    {
+      "id": "n_without_seed",
+      "input": "@algorithm(\"fleshler-hoffman\", n=20)\nVI30s",
+      "spec": {
+        "type": "VI",
+        "params": {
+          "mean_interval": 30.0,
+          "n_intervals": 20
+        }
+      }
+    },
+    {
+      "id": "rr_seed",
+      "input": "@algorithm(\"fleshler-hoffman\", seed=99)\nRR5",
+      "spec": {
+        "type": "RR",
+        "params": {
+          "probability": 0.2,
+          "seed": 99
+        }
+      }
+    },
+    {
+      "id": "ri_seed",
+      "input": "@algorithm(\"fleshler-hoffman\", seed=5)\nRI5s",
+      "spec": {
+        "type": "RI",
+        "params": {
+          "mean_interval": 5.0,
+          "seed": 5
+        }
+      }
+    },
+    {
+      "id": "rt_seed",
+      "input": "@algorithm(\"fleshler-hoffman\", seed=11)\nRT3s",
+      "spec": {
+        "type": "RT",
+        "params": {
+          "mean_interval": 3.0,
+          "seed": 11
+        }
+      }
+    },
+    {
+      "id": "seed_zero",
+      "input": "@algorithm(\"fleshler-hoffman\", seed=0)\nConc(VI30s, VI60s)",
+      "spec": {
+        "type": "Concurrent",
+        "params": {
+          "components": {
+            "c0": {
+              "type": "VI",
+              "params": {
+                "mean_interval": 30.0,
+                "seed": 0
+              }
+            },
+            "c1": {
+              "type": "VI",
+              "params": {
+                "mean_interval": 60.0,
+                "seed": 1
+              }
+            }
+          },
+          "cod": 0.0,
+          "frco": 0
+        }
+      }
+    },
+    {
+      "id": "inner_annotation_has_its_own_seed",
+      "input": "Conc(VI30s @algorithm(\"fleshler-hoffman\", seed=9), VI60s)",
+      "spec": {
+        "type": "Concurrent",
+        "params": {
+          "components": {
+            "c0": {
+              "type": "VI",
+              "params": {
+                "mean_interval": 30.0,
+                "seed": 9
+              }
+            },
+            "c1": {
+              "type": "VI",
+              "params": {
+                "mean_interval": 60.0
+              }
+            }
+          },
+          "cod": 0.0,
+          "frco": 0
+        }
+      }
+    },
+    {
+      "id": "second_order_overall_then_unit",
+      "input": "@algorithm(\"fleshler-hoffman\", seed=4)\nVR3(VI5s)",
+      "spec": {
+        "type": "SecondOrder",
+        "params": {
+          "overall": {
+            "type": "VR",
+            "params": {
+              "mean": 3.0,
+              "seed": 4
+            }
+          },
+          "unit": {
+            "type": "VI",
+            "params": {
+              "mean_interval": 5.0,
+              "seed": 5
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "unseeded_types_take_no_seed",
+      "input": "@algorithm(\"fleshler-hoffman\", seed=3)\nConc(FR5, VI30s)",
+      "spec": {
+        "type": "Concurrent",
+        "params": {
+          "components": {
+            "c0": {
+              "type": "FR",
+              "params": {
+                "n": 5
+              }
+            },
+            "c1": {
+              "type": "VI",
+              "params": {
+                "mean_interval": 30.0,
+                "seed": 3
+              }
+            }
+          },
+          "cod": 0.0,
+          "frco": 0
+        }
+      }
+    },
+    {
+      "id": "seeds_left_to_right",
+      "input": "@algorithm(\"fleshler-hoffman\", seed=5)\nConc(VI30s, RI30s, VR5, COD=1s)",
+      "spec": {
+        "type": "Concurrent",
+        "params": {
+          "components": {
+            "c0": {
+              "type": "VI",
+              "params": {
+                "mean_interval": 30.0,
+                "seed": 5
+              }
+            },
+            "c1": {
+              "type": "RI",
+              "params": {
+                "mean_interval": 30.0,
+                "seed": 6
+              }
+            },
+            "c2": {
+              "type": "VR",
+              "params": {
+                "mean": 5.0,
+                "seed": 7
+              }
+            }
+          },
+          "cod": 1.0,
+          "frco": 0
+        }
+      }
+    },
+    {
+      "id": "punisher_seed_after_components",
+      "input": "@algorithm(\"fleshler-hoffman\", seed=1)\nConc(VI30s, VI60s, PUNISH(1)=VI20s)",
+      "spec": {
+        "type": "Concurrent",
+        "params": {
+          "components": {
+            "c0": {
+              "type": "VI",
+              "params": {
+                "mean_interval": 30.0,
+                "seed": 1
+              }
+            },
+            "c1": {
+              "type": "VI",
+              "params": {
+                "mean_interval": 60.0,
+                "seed": 2
+              }
+            }
+          },
+          "cod": 0.0,
+          "frco": 0,
+          "punish": {
+            "c0": {
+              "type": "VI",
+              "params": {
+                "mean_interval": 20.0,
+                "seed": 3
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "mts_seed_after_nested",
+      "input": "@algorithm(\"fleshler-hoffman\", seed=8)\nMTS(comparisons=3, consequence=VR2, incorrect=RT5s, ITI=1s)",
+      "spec": {
+        "type": "MatchingToSample",
+        "params": {
+          "n_comparisons": 3,
+          "sample_duration": 0.0,
+          "choice_timeout": 5.0,
+          "consequence": {
+            "type": "VR",
+            "params": {
+              "mean": 2.0,
+              "seed": 8
+            }
+          },
+          "incorrect": {
+            "type": "RT",
+            "params": {
+              "mean_interval": 5.0,
+              "seed": 9
+            }
+          },
+          "iti": 1.0,
+          "seed": 10
+        }
+      }
+    },
+    {
+      "id": "gonogo_seed_after_nested",
+      "input": "@algorithm(\"fleshler-hoffman\", seed=2)\nGoNoGo(responseWindow=2s, consequence=RR2, ITI=1s, falseAlarm=VT3s)",
+      "spec": {
+        "type": "GoNoGo",
+        "params": {
+          "go_probability": 0.5,
+          "response_window": 2.0,
+          "iti": 1.0,
+          "correct_go_schedule": {
+            "type": "RR",
+            "params": {
+              "probability": 0.5,
+              "seed": 2
+            }
+          },
+          "correct_nogo_schedule": {
+            "type": "EXT",
+            "params": {}
+          },
+          "false_alarm": {
+            "type": "VT",
+            "params": {
+              "mean_interval": 3.0,
+              "seed": 3
+            }
+          },
+          "seed": 4
+        }
+      }
+    }
+  ]
+}

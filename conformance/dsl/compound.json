@@ -1,0 +1,478 @@
+{
+  "name": "compound",
+  "description": "The other combinators. Alt and Conj with three or more components nest to the left.",
+  "cases": [
+    {
+      "id": "alt",
+      "input": "Alt(FR3, FT5s)",
+      "spec": {
+        "type": "Alternative",
+        "params": {
+          "first": {
+            "type": "FR",
+            "params": {
+              "n": 3
+            }
+          },
+          "second": {
+            "type": "FT",
+            "params": {
+              "interval": 5.0
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "alt_three",
+      "input": "Alt(FR3, FR5, FR7)",
+      "spec": {
+        "type": "Alternative",
+        "params": {
+          "first": {
+            "type": "Alternative",
+            "params": {
+              "first": {
+                "type": "FR",
+                "params": {
+                  "n": 3
+                }
+              },
+              "second": {
+                "type": "FR",
+                "params": {
+                  "n": 5
+                }
+              }
+            }
+          },
+          "second": {
+            "type": "FR",
+            "params": {
+              "n": 7
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "conj",
+      "input": "Conj(FR3, FI5s)",
+      "spec": {
+        "type": "Conjunctive",
+        "params": {
+          "first": {
+            "type": "FR",
+            "params": {
+              "n": 3
+            }
+          },
+          "second": {
+            "type": "FI",
+            "params": {
+              "interval": 5.0
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "conj_three",
+      "input": "Conj(FR3, FI5s, FR2)",
+      "spec": {
+        "type": "Conjunctive",
+        "params": {
+          "first": {
+            "type": "Conjunctive",
+            "params": {
+              "first": {
+                "type": "FR",
+                "params": {
+                  "n": 3
+                }
+              },
+              "second": {
+                "type": "FI",
+                "params": {
+                  "interval": 5.0
+                }
+              }
+            }
+          },
+          "second": {
+            "type": "FR",
+            "params": {
+              "n": 2
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "mult",
+      "input": "Mult(FR3, EXT)",
+      "spec": {
+        "type": "Multiple",
+        "params": {
+          "components": [
+            {
+              "type": "FR",
+              "params": {
+                "n": 3
+              }
+            },
+            {
+              "type": "EXT",
+              "params": {}
+            }
+          ],
+          "stimuli": [
+            "s0",
+            "s1"
+          ]
+        }
+      }
+    },
+    {
+      "id": "mult_three",
+      "input": "Mult(FR2, FI5s, EXT)",
+      "spec": {
+        "type": "Multiple",
+        "params": {
+          "components": [
+            {
+              "type": "FR",
+              "params": {
+                "n": 2
+              }
+            },
+            {
+              "type": "FI",
+              "params": {
+                "interval": 5.0
+              }
+            },
+            {
+              "type": "EXT",
+              "params": {}
+            }
+          ],
+          "stimuli": [
+            "s0",
+            "s1",
+            "s2"
+          ]
+        }
+      }
+    },
+    {
+      "id": "mix",
+      "input": "Mix(FR3, FR5, FR7)",
+      "spec": {
+        "type": "Mixed",
+        "params": {
+          "components": [
+            {
+              "type": "FR",
+              "params": {
+                "n": 3
+              }
+            },
+            {
+              "type": "FR",
+              "params": {
+                "n": 5
+              }
+            },
+            {
+              "type": "FR",
+              "params": {
+                "n": 7
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "chain",
+      "input": "Chain(FR2, FI5s)",
+      "spec": {
+        "type": "Chained",
+        "params": {
+          "components": [
+            {
+              "type": "FR",
+              "params": {
+                "n": 2
+              }
+            },
+            {
+              "type": "FI",
+              "params": {
+                "interval": 5.0
+              }
+            }
+          ],
+          "stimuli": [
+            "s0",
+            "s1"
+          ]
+        }
+      }
+    },
+    {
+      "id": "chain_three",
+      "input": "Chain(FR1, FR2, FR3)",
+      "spec": {
+        "type": "Chained",
+        "params": {
+          "components": [
+            {
+              "type": "FR",
+              "params": {
+                "n": 1
+              }
+            },
+            {
+              "type": "FR",
+              "params": {
+                "n": 2
+              }
+            },
+            {
+              "type": "FR",
+              "params": {
+                "n": 3
+              }
+            }
+          ],
+          "stimuli": [
+            "s0",
+            "s1",
+            "s2"
+          ]
+        }
+      }
+    },
+    {
+      "id": "tand",
+      "input": "Tand(FR3, FT2s)",
+      "spec": {
+        "type": "Tandem",
+        "params": {
+          "components": [
+            {
+              "type": "FR",
+              "params": {
+                "n": 3
+              }
+            },
+            {
+              "type": "FT",
+              "params": {
+                "interval": 2.0
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "overlay",
+      "input": "Overlay(FR5, FR10)",
+      "spec": {
+        "type": "Overlay",
+        "params": {
+          "base": {
+            "type": "FR",
+            "params": {
+              "n": 5
+            }
+          },
+          "punisher": {
+            "type": "FR",
+            "params": {
+              "n": 10
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "overlay_target_all",
+      "input": "Overlay(FR5, FR10, target=all)",
+      "spec": {
+        "type": "Overlay",
+        "params": {
+          "base": {
+            "type": "FR",
+            "params": {
+              "n": 5
+            }
+          },
+          "punisher": {
+            "type": "FR",
+            "params": {
+              "n": 10
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "interpolate_onset",
+      "input": "Interpolate(FR2, EXT, count=3, onset=10s)",
+      "spec": {
+        "type": "Interpolate",
+        "params": {
+          "base": {
+            "type": "FR",
+            "params": {
+              "n": 2
+            }
+          },
+          "probe": {
+            "type": "EXT",
+            "params": {}
+          },
+          "interval": 10.0,
+          "probe_duration": 5.0,
+          "first_probe_at": 10.0
+        }
+      }
+    },
+    {
+      "id": "interpolate_without_onset",
+      "input": "Interp(FR5, FR10, count=2)",
+      "spec": {
+        "type": "Interpolate",
+        "params": {
+          "base": {
+            "type": "FR",
+            "params": {
+              "n": 5
+            }
+          },
+          "probe": {
+            "type": "FR",
+            "params": {
+              "n": 10
+            }
+          },
+          "interval": 1.0,
+          "probe_duration": 0.5
+        }
+      }
+    },
+    {
+      "id": "second_order",
+      "input": "FR5(FI30s)",
+      "spec": {
+        "type": "SecondOrder",
+        "params": {
+          "overall": {
+            "type": "FR",
+            "params": {
+              "n": 5
+            }
+          },
+          "unit": {
+            "type": "FI",
+            "params": {
+              "interval": 30.0
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "chain_of_conc",
+      "input": "Chain(Conc(FR1, FR2, COD=1s), FI5s)",
+      "spec": {
+        "type": "Chained",
+        "params": {
+          "components": [
+            {
+              "type": "Concurrent",
+              "params": {
+                "components": {
+                  "c0": {
+                    "type": "FR",
+                    "params": {
+                      "n": 1
+                    }
+                  },
+                  "c1": {
+                    "type": "FR",
+                    "params": {
+                      "n": 2
+                    }
+                  }
+                },
+                "cod": 1.0,
+                "frco": 0
+              }
+            },
+            {
+              "type": "FI",
+              "params": {
+                "interval": 5.0
+              }
+            }
+          ],
+          "stimuli": [
+            "s0",
+            "s1"
+          ]
+        }
+      }
+    },
+    {
+      "id": "let_shared_twice",
+      "input": "let a = FI5s LH1s\nChain(a, FR2, a)",
+      "spec": {
+        "type": "Chained",
+        "params": {
+          "components": [
+            {
+              "type": "LimitedHold",
+              "params": {
+                "inner": {
+                  "type": "FI",
+                  "params": {
+                    "interval": 5.0
+                  }
+                },
+                "hold": 1.0
+              }
+            },
+            {
+              "type": "FR",
+              "params": {
+                "n": 2
+              }
+            },
+            {
+              "type": "LimitedHold",
+              "params": {
+                "inner": {
+                  "type": "FI",
+                  "params": {
+                    "interval": 5.0
+                  }
+                },
+                "hold": 1.0
+              }
+            }
+          ],
+          "stimuli": [
+            "s0",
+            "s1",
+            "s2"
+          ]
+        }
+      }
+    }
+  ]
+}

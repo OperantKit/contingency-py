@@ -1,0 +1,46 @@
+{
+  "name": "unrepresentable",
+  "description": "Constructs with no spec form.",
+  "cases": [
+    {
+      "id": "mult_blackout",
+      "input": "Mult(FR3, FR5, BO=5s)",
+      "error": "SpecUnrepresentable"
+    },
+    {
+      "id": "mix_blackout",
+      "input": "Mix(FR3, FR5, BO=5s)",
+      "error": "SpecUnrepresentable"
+    },
+    {
+      "id": "pctl_latency",
+      "input": "Pctl(latency, 50)",
+      "error": "SpecUnrepresentable"
+    },
+    {
+      "id": "pctl_force",
+      "input": "Pctl(force, 50)",
+      "error": "SpecUnrepresentable"
+    },
+    {
+      "id": "adj_delay",
+      "input": "Adj(delay, start=2s, step=1s)",
+      "error": "SpecUnrepresentable"
+    },
+    {
+      "id": "adj_amount",
+      "input": "Adj(amount, start=2, step=1)",
+      "error": "SpecUnrepresentable"
+    },
+    {
+      "id": "mts_declaration_form",
+      "input": "MTS(samples=3, comparisons=3)",
+      "error": "SpecUnrepresentable"
+    },
+    {
+      "id": "nested_in_compound",
+      "input": "Mult(FR5, Pctl(latency, 50))",
+      "error": "SpecUnrepresentable"
+    }
+  ]
+}

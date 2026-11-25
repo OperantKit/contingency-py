@@ -1,0 +1,169 @@
+{
+  "name": "wrapper",
+  "description": "LH, TO and ResponseCost. The spec nests them in writing order: the last one written is the outermost.",
+  "cases": [
+    {
+      "id": "limited_hold_fi",
+      "input": "FI30s LH10s",
+      "spec": {
+        "type": "LimitedHold",
+        "params": {
+          "inner": {
+            "type": "FI",
+            "params": {
+              "interval": 30.0
+            }
+          },
+          "hold": 10.0
+        }
+      }
+    },
+    {
+      "id": "limited_hold_minutes_and_milliseconds",
+      "input": "FI2min LH500ms",
+      "spec": {
+        "type": "LimitedHold",
+        "params": {
+          "inner": {
+            "type": "FI",
+            "params": {
+              "interval": 120.0
+            }
+          },
+          "hold": 0.5
+        }
+      }
+    },
+    {
+      "id": "limited_hold_vi_milliseconds",
+      "input": "VI30s LH500ms",
+      "spec": {
+        "type": "LimitedHold",
+        "params": {
+          "inner": {
+            "type": "VI",
+            "params": {
+              "mean_interval": 30.0
+            }
+          },
+          "hold": 0.5
+        }
+      }
+    },
+    {
+      "id": "timeout_no_reset",
+      "input": "FR5 TO(duration=10s, reset_on_response=false)",
+      "spec": {
+        "type": "Timeout",
+        "params": {
+          "inner": {
+            "type": "FR",
+            "params": {
+              "n": 5
+            }
+          },
+          "duration": 10.0,
+          "reset_on_response": false
+        }
+      }
+    },
+    {
+      "id": "timeout_reset",
+      "input": "FR5 TO(duration=3s, reset_on_response=true)",
+      "spec": {
+        "type": "Timeout",
+        "params": {
+          "inner": {
+            "type": "FR",
+            "params": {
+              "n": 5
+            }
+          },
+          "duration": 3.0,
+          "reset_on_response": true
+        }
+      }
+    },
+    {
+      "id": "timeout_milliseconds",
+      "input": "FR5 TO(duration=500ms, reset_on_response=false)",
+      "spec": {
+        "type": "Timeout",
+        "params": {
+          "inner": {
+            "type": "FR",
+            "params": {
+              "n": 5
+            }
+          },
+          "duration": 0.5,
+          "reset_on_response": false
+        }
+      }
+    },
+    {
+      "id": "response_cost_default_unit",
+      "input": "FR5 ResponseCost(amount=2)",
+      "spec": {
+        "type": "ResponseCost",
+        "params": {
+          "inner": {
+            "type": "FR",
+            "params": {
+              "n": 5
+            }
+          },
+          "amount": 2.0,
+          "unit": "token"
+        }
+      }
+    },
+    {
+      "id": "response_cost_unit",
+      "input": "FR5 ResponseCost(amount=2, unit=\"point\")",
+      "spec": {
+        "type": "ResponseCost",
+        "params": {
+          "inner": {
+            "type": "FR",
+            "params": {
+              "n": 5
+            }
+          },
+          "amount": 2.0,
+          "unit": "point"
+        }
+      }
+    },
+    {
+      "id": "limited_hold_timeout_response_cost",
+      "input": "FI30s LH10s TO(duration=5s, reset_on_response=true) ResponseCost(amount=2, unit=\"point\")",
+      "spec": {
+        "type": "ResponseCost",
+        "params": {
+          "inner": {
+            "type": "Timeout",
+            "params": {
+              "inner": {
+                "type": "LimitedHold",
+                "params": {
+                  "inner": {
+                    "type": "FI",
+                    "params": {
+                      "interval": 30.0
+                    }
+                  },
+                  "hold": 10.0
+                }
+              },
+              "duration": 5.0,
+              "reset_on_response": true
+            }
+          },
+          "amount": 2.0,
+          "unit": "point"
+        }
+      }
+    }
+  ]
+}

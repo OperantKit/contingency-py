@@ -1,0 +1,258 @@
+{
+  "name": "program",
+  "description": "Declarations before the schedule (LH, COD, FRCO, RD, BO).",
+  "cases": [
+    {
+      "id": "lh",
+      "input": "LH = 2s\nFI5s",
+      "spec": {
+        "type": "LimitedHold",
+        "params": {
+          "inner": {
+            "type": "FI",
+            "params": {
+              "interval": 5.0
+            }
+          },
+          "hold": 2.0
+        }
+      }
+    },
+    {
+      "id": "lh_written_wins",
+      "input": "LH = 2s\nConc(FI5s, FI6s LH1s)",
+      "spec": {
+        "type": "Concurrent",
+        "params": {
+          "components": {
+            "c0": {
+              "type": "LimitedHold",
+              "params": {
+                "inner": {
+                  "type": "FI",
+                  "params": {
+                    "interval": 5.0
+                  }
+                },
+                "hold": 2.0
+              }
+            },
+            "c1": {
+              "type": "LimitedHold",
+              "params": {
+                "inner": {
+                  "type": "FI",
+                  "params": {
+                    "interval": 6.0
+                  }
+                },
+                "hold": 1.0
+              }
+            }
+          },
+          "cod": 0.0,
+          "frco": 0
+        }
+      }
+    },
+    {
+      "id": "lh_inside_timeout",
+      "input": "LH = 2s\nFI5s TO(duration=1s, reset_on_response=false)",
+      "spec": {
+        "type": "Timeout",
+        "params": {
+          "inner": {
+            "type": "LimitedHold",
+            "params": {
+              "inner": {
+                "type": "FI",
+                "params": {
+                  "interval": 5.0
+                }
+              },
+              "hold": 2.0
+            }
+          },
+          "duration": 1.0,
+          "reset_on_response": false
+        }
+      }
+    },
+    {
+      "id": "cod",
+      "input": "COD = 2s\nConc(FR1, FR2)",
+      "spec": {
+        "type": "Concurrent",
+        "params": {
+          "components": {
+            "c0": {
+              "type": "FR",
+              "params": {
+                "n": 1
+              }
+            },
+            "c1": {
+              "type": "FR",
+              "params": {
+                "n": 2
+              }
+            }
+          },
+          "cod": 2.0,
+          "frco": 0
+        }
+      }
+    },
+    {
+      "id": "cod_long_name",
+      "input": "ChangeoverDelay = 500ms\nConc(FR1, FR2)",
+      "spec": {
+        "type": "Concurrent",
+        "params": {
+          "components": {
+            "c0": {
+              "type": "FR",
+              "params": {
+                "n": 1
+              }
+            },
+            "c1": {
+              "type": "FR",
+              "params": {
+                "n": 2
+              }
+            }
+          },
+          "cod": 0.5,
+          "frco": 0
+        }
+      }
+    },
+    {
+      "id": "cod_is_base_of_directional",
+      "input": "COD = 1s\nConc(FR1, FR2, COD(1->2)=3s)",
+      "spec": {
+        "type": "Concurrent",
+        "params": {
+          "components": {
+            "c0": {
+              "type": "FR",
+              "params": {
+                "n": 1
+              }
+            },
+            "c1": {
+              "type": "FR",
+              "params": {
+                "n": 2
+              }
+            }
+          },
+          "cod": 1.0,
+          "frco": 0,
+          "cod_directional": [
+            {
+              "from": "c0",
+              "to": "c1",
+              "cod": 3.0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "cod_frco_reach_nested_conc",
+      "input": "COD = 2s\nFRCO = 3\nMult(Conc(FR1, FR2), Conc(FR1, FR2, COD=1s))",
+      "spec": {
+        "type": "Multiple",
+        "params": {
+          "components": [
+            {
+              "type": "Concurrent",
+              "params": {
+                "components": {
+                  "c0": {
+                    "type": "FR",
+                    "params": {
+                      "n": 1
+                    }
+                  },
+                  "c1": {
+                    "type": "FR",
+                    "params": {
+                      "n": 2
+                    }
+                  }
+                },
+                "cod": 2.0,
+                "frco": 3
+              }
+            },
+            {
+              "type": "Concurrent",
+              "params": {
+                "components": {
+                  "c0": {
+                    "type": "FR",
+                    "params": {
+                      "n": 1
+                    }
+                  },
+                  "c1": {
+                    "type": "FR",
+                    "params": {
+                      "n": 2
+                    }
+                  }
+                },
+                "cod": 1.0,
+                "frco": 3
+              }
+            }
+          ],
+          "stimuli": [
+            "s0",
+            "s1"
+          ]
+        }
+      }
+    },
+    {
+      "id": "rd_zero",
+      "input": "RD = 0s\nFR5",
+      "spec": {
+        "type": "FR",
+        "params": {
+          "n": 5
+        }
+      }
+    },
+    {
+      "id": "bo_zero",
+      "input": "BO = 0s\nMult(FR1, FR2)",
+      "spec": {
+        "type": "Multiple",
+        "params": {
+          "components": [
+            {
+              "type": "FR",
+              "params": {
+                "n": 1
+              }
+            },
+            {
+              "type": "FR",
+              "params": {
+                "n": 2
+              }
+            }
+          ],
+          "stimuli": [
+            "s0",
+            "s1"
+          ]
+        }
+      }
+    }
+  ]
+}

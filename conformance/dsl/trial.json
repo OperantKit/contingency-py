@@ -1,0 +1,301 @@
+{
+  "name": "trial",
+  "description": "Trial-based schedules. The type of MTS is dropped, an LH on MTS is the choice window, and an omitted incorrect is EXT. An omitted falseAlarm is the same as incorrect.",
+  "cases": [
+    {
+      "id": "mts_defaults",
+      "input": "MTS(comparisons=3, consequence=CRF, ITI=5s)",
+      "spec": {
+        "type": "MatchingToSample",
+        "params": {
+          "n_comparisons": 3,
+          "sample_duration": 0.0,
+          "choice_timeout": 5.0,
+          "consequence": {
+            "type": "CRF",
+            "params": {}
+          },
+          "incorrect": {
+            "type": "EXT",
+            "params": {}
+          },
+          "iti": 5.0
+        }
+      }
+    },
+    {
+      "id": "mts_incorrect",
+      "input": "MTS(comparisons=4, consequence=CRF, incorrect=FT10s, ITI=5s)",
+      "spec": {
+        "type": "MatchingToSample",
+        "params": {
+          "n_comparisons": 4,
+          "sample_duration": 0.0,
+          "choice_timeout": 5.0,
+          "consequence": {
+            "type": "CRF",
+            "params": {}
+          },
+          "incorrect": {
+            "type": "FT",
+            "params": {
+              "interval": 10.0
+            }
+          },
+          "iti": 5.0
+        }
+      }
+    },
+    {
+      "id": "mts_delay_and_lh",
+      "input": "MTS(comparisons=2, consequence=FR3, ITI=1s, delay=1s, LH=3s)",
+      "spec": {
+        "type": "MatchingToSample",
+        "params": {
+          "n_comparisons": 2,
+          "sample_duration": 1.0,
+          "choice_timeout": 3.0,
+          "consequence": {
+            "type": "FR",
+            "params": {
+              "n": 3
+            }
+          },
+          "incorrect": {
+            "type": "EXT",
+            "params": {}
+          },
+          "iti": 1.0
+        }
+      }
+    },
+    {
+      "id": "mts_postfix_lh",
+      "input": "MTS(comparisons=2, consequence=CRF, ITI=1s) LH3s",
+      "spec": {
+        "type": "MatchingToSample",
+        "params": {
+          "n_comparisons": 2,
+          "sample_duration": 0.0,
+          "choice_timeout": 3.0,
+          "consequence": {
+            "type": "CRF",
+            "params": {}
+          },
+          "incorrect": {
+            "type": "EXT",
+            "params": {}
+          },
+          "iti": 1.0
+        }
+      }
+    },
+    {
+      "id": "mts_delay_zero",
+      "input": "MTS(comparisons=2, consequence=CRF, ITI=1s, delay=0s)",
+      "spec": {
+        "type": "MatchingToSample",
+        "params": {
+          "n_comparisons": 2,
+          "sample_duration": 0.0,
+          "choice_timeout": 5.0,
+          "consequence": {
+            "type": "CRF",
+            "params": {}
+          },
+          "incorrect": {
+            "type": "EXT",
+            "params": {}
+          },
+          "iti": 1.0
+        }
+      }
+    },
+    {
+      "id": "mts_times_in_other_units",
+      "input": "MTS(comparisons=2, consequence=CRF, ITI=1min, delay=250ms, LH=500ms)",
+      "spec": {
+        "type": "MatchingToSample",
+        "params": {
+          "n_comparisons": 2,
+          "sample_duration": 0.25,
+          "choice_timeout": 0.5,
+          "consequence": {
+            "type": "CRF",
+            "params": {}
+          },
+          "incorrect": {
+            "type": "EXT",
+            "params": {}
+          },
+          "iti": 60.0
+        }
+      }
+    },
+    {
+      "id": "mts_correction_repeat_until_correct",
+      "input": "MTS(comparisons=2, consequence=CRF, ITI=1s, correction=\"repeat_until_correct\")",
+      "spec": {
+        "type": "MatchingToSample",
+        "params": {
+          "n_comparisons": 2,
+          "sample_duration": 0.0,
+          "choice_timeout": 5.0,
+          "consequence": {
+            "type": "CRF",
+            "params": {}
+          },
+          "incorrect": {
+            "type": "EXT",
+            "params": {}
+          },
+          "iti": 1.0,
+          "correction": {
+            "mode": "unlimited"
+          }
+        }
+      }
+    },
+    {
+      "id": "mts_type_dropped",
+      "input": "MTS(comparisons=2, consequence=CRF, ITI=1s, type=identity)",
+      "spec": {
+        "type": "MatchingToSample",
+        "params": {
+          "n_comparisons": 2,
+          "sample_duration": 0.0,
+          "choice_timeout": 5.0,
+          "consequence": {
+            "type": "CRF",
+            "params": {}
+          },
+          "incorrect": {
+            "type": "EXT",
+            "params": {}
+          },
+          "iti": 1.0
+        }
+      }
+    },
+    {
+      "id": "mts_correction_unlimited",
+      "input": "MTS(comparisons=2, consequence=CRF, ITI=1s, correction=true)",
+      "spec": {
+        "type": "MatchingToSample",
+        "params": {
+          "n_comparisons": 2,
+          "sample_duration": 0.0,
+          "choice_timeout": 5.0,
+          "consequence": {
+            "type": "CRF",
+            "params": {}
+          },
+          "incorrect": {
+            "type": "EXT",
+            "params": {}
+          },
+          "iti": 1.0,
+          "correction": {
+            "mode": "unlimited"
+          }
+        }
+      }
+    },
+    {
+      "id": "mts_correction_bounded",
+      "input": "MTS(comparisons=2, consequence=CRF, ITI=1s, correction=2)",
+      "spec": {
+        "type": "MatchingToSample",
+        "params": {
+          "n_comparisons": 2,
+          "sample_duration": 0.0,
+          "choice_timeout": 5.0,
+          "consequence": {
+            "type": "CRF",
+            "params": {}
+          },
+          "incorrect": {
+            "type": "EXT",
+            "params": {}
+          },
+          "iti": 1.0,
+          "correction": {
+            "mode": "bounded",
+            "limit": 2
+          }
+        }
+      }
+    },
+    {
+      "id": "mts_correction_false",
+      "input": "MTS(comparisons=2, consequence=CRF, ITI=1s, correction=false)",
+      "spec": {
+        "type": "MatchingToSample",
+        "params": {
+          "n_comparisons": 2,
+          "sample_duration": 0.0,
+          "choice_timeout": 5.0,
+          "consequence": {
+            "type": "CRF",
+            "params": {}
+          },
+          "incorrect": {
+            "type": "EXT",
+            "params": {}
+          },
+          "iti": 1.0
+        }
+      }
+    },
+    {
+      "id": "gonogo_defaults",
+      "input": "GoNoGo(responseWindow=2s, consequence=CRF, ITI=1s)",
+      "spec": {
+        "type": "GoNoGo",
+        "params": {
+          "go_probability": 0.5,
+          "response_window": 2.0,
+          "iti": 1.0,
+          "correct_go_schedule": {
+            "type": "CRF",
+            "params": {}
+          },
+          "correct_nogo_schedule": {
+            "type": "EXT",
+            "params": {}
+          },
+          "false_alarm": {
+            "type": "EXT",
+            "params": {}
+          }
+        }
+      }
+    },
+    {
+      "id": "gonogo_false_alarm",
+      "input": "GoNoGo(responseWindow=2s, consequence=CRF, ITI=1s, falseAlarm=FT10s)",
+      "spec": {
+        "type": "GoNoGo",
+        "params": {
+          "go_probability": 0.5,
+          "response_window": 2.0,
+          "iti": 1.0,
+          "correct_go_schedule": {
+            "type": "CRF",
+            "params": {}
+          },
+          "correct_nogo_schedule": {
+            "type": "EXT",
+            "params": {}
+          },
+          "false_alarm": {
+            "type": "FT",
+            "params": {
+              "interval": 10.0
+            }
+          }
+        }
+      }
+    }
+  ]
+}

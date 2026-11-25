@@ -66,6 +66,10 @@ conformance/
 schedule runner skips them; see
 [docs/en/respondent-contract.md](../docs/en/respondent-contract.md).
 
+`dsl/` holds another corpus, also skipped by the schedule runner: DSL programs
+with the schedule spec that each one means. See
+[DSL-to-spec cases](#dsl-to-spec-cases).
+
 ## Fixture schema
 
 Each JSON file follows this shape:
@@ -141,6 +145,36 @@ schedules report the phase in which the step's event happened (an
 avoidance step reports `warning`, an Escape `trial_end` reports
 `shock`). The trial-based schedules report the phase after the step
 (a step that resolves a trial reports `iti`).
+
+## DSL-to-spec cases
+
+Each file in `dsl/` holds cases of one of two shapes:
+
+```json
+{ "id": "conc_cod", "input": "Conc(VI30s, VI60s, COD=1s)", "spec": { "type": "Concurrent", "params": { ... } } }
+{ "id": "pctl_latency", "input": "Pctl(latency, 50)", "error": "SpecUnrepresentable" }
+```
+
+`input` is a whole contingency-dsl program that passes the DSL's semantic
+checks. An implementation parses it (the
+`@algorithm` annotation included), substitutes its `let` bindings, and
+translates the program, with its declarations (`LH`, `COD`, ...) and
+`@algorithm` applied, to a spec. Times are written in seconds. The result
+matches `spec` when:
+
+- objects have the same keys, and the `components` object of a `Concurrent`
+  keeps the order of its keys (`c10` comes after `c9`);
+- a number written without a decimal point or exponent matches only an
+  integer, any other number (`5.0`) only a float, within `1e-9`;
+- an optional value that is absent is left out, not written as `null`.
+
+`"error": "SpecUnrepresentable"` means the program parses but its schedule has
+no spec form; in Python, `to_spec` raises `SpecUnrepresentableError`.
+
+The cases cover every `type` of the spec vocabulary. The expected specs are
+written by hand, not generated from `to_spec`, and
+[`../tests/test_dsl_conformance.py`](../tests/test_dsl_conformance.py) checks
+`to_spec` against them.
 
 ## Regenerate
 

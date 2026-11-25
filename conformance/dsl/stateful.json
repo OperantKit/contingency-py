@@ -1,0 +1,67 @@
+{
+  "name": "stateful",
+  "description": "Adjusting and interlocking schedules.",
+  "cases": [
+    {
+      "id": "adj_ratio",
+      "input": "Adj(ratio, start=5, step=2, min=1, max=20)",
+      "spec": {
+        "type": "AdjustingSchedule",
+        "params": {
+          "target": "ratio",
+          "start": 5.0,
+          "step": 2.0,
+          "minimum": 1.0,
+          "maximum": 20.0
+        }
+      }
+    },
+    {
+      "id": "adj_ratio_without_bounds",
+      "input": "Adj(ratio, start=2, step=1)",
+      "spec": {
+        "type": "AdjustingSchedule",
+        "params": {
+          "target": "ratio",
+          "start": 2.0,
+          "step": 1.0
+        }
+      }
+    },
+    {
+      "id": "adj_minimum_only",
+      "input": "Adjusting(ratio, start=4, step=1, min=2)",
+      "spec": {
+        "type": "AdjustingSchedule",
+        "params": {
+          "target": "ratio",
+          "start": 4.0,
+          "step": 1.0,
+          "minimum": 2.0
+        }
+      }
+    },
+    {
+      "id": "interlock",
+      "input": "Interlock(R0=4, T=8s)",
+      "spec": {
+        "type": "InterlockingSchedule",
+        "params": {
+          "initial_ratio": 4,
+          "decay_time": 8.0
+        }
+      }
+    },
+    {
+      "id": "interlock_minutes_and_long_name",
+      "input": "Interlocking(R0=16, T=2min)",
+      "spec": {
+        "type": "InterlockingSchedule",
+        "params": {
+          "initial_ratio": 16,
+          "decay_time": 120.0
+        }
+      }
+    }
+  ]
+}
