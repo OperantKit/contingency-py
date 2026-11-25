@@ -63,11 +63,49 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           # gym: the README's Gymnasium example is run by test_readme_examples.
-          python -m pip install -e ".[test,gym]"
+          python -m pip install -c requirements.lock -e ".[test,gym]"
           python -m pip check
 
       - name: pytest
         run: python -m pytest -q
+
+  # Newer releases on PyPI do not fail this job: pip is given the lock, so only
+  # a lock and a pyproject.toml that do not match each other do.
+  lock:
+    name: requirements.lock matches pyproject.toml
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install OperantKit siblings from GitHub (dependency order)
+        if: env.OPERANTKIT_SIBLINGS != ''
+        run: |
+          python -m pip install --upgrade pip
+          for dep in $OPERANTKIT_SIBLINGS; do
+            SETUPTOOLS_SCM_PRETEND_VERSION="$OPERANTKIT_SIBLING_VERSION" \
+              python -m pip install --no-cache-dir \
+                "$dep @ git+https://github.com/OperantKit/$dep@$OPERANTKIT_SIBLING_REF"
+          done
+
+      - name: Install this package with test extras from the lock
+        run: |
+          python -m pip install -c requirements.lock -e ".[test,gym]"
+          python -m pip check
+
+      - name: Compare the installed packages with the lock
+        run: |
+          python -m pip freeze > "$RUNNER_TEMP/freeze.txt"
+          # OperantKit packages are the lines with "-e " or " @ "; the lock has none.
+          grep -vE '^(#|-e )| @ ' "$RUNNER_TEMP/freeze.txt" | LC_ALL=C sort > "$RUNNER_TEMP/installed.txt"
+          grep -vE '^(#|$)' requirements.lock | LC_ALL=C sort > "$RUNNER_TEMP/locked.txt"
+          if ! diff -u "$RUNNER_TEMP/locked.txt" "$RUNNER_TEMP/installed.txt"; then
+            echo "::error file=requirements.lock::requirements.lock is not what .[test,gym] installs (lines with + are missing from it, lines with - are not needed)"
+            exit 1
+          fi
 
   actionlint:
     name: actionlint
