@@ -19,12 +19,15 @@ Python 3.11 以上が必要です。contingency-py はまだ PyPI に登録さ�
 # PyPI に公開されるまでは、OperantKit の依存と一緒に GitHub から入れる。
 pip install git+https://github.com/OperantKit/contingency-dsl-py \
             git+https://github.com/OperantKit/contingency-py
+# contingency-rs のエンジンを、GitHub の Release にある作り済みの wheel で入れる (Rust は要らない)。
+pip install contingency-core --only-binary contingency-core \
+    --find-links https://github.com/OperantKit/contingency-py/releases/expanded_assets/core-5fba6e5
 pip install gymnasium numpy     # 任意: Gymnasium 環境を使うときだけ
 ```
 
 依存は pip が解決するので、`pip check` は何も報告しません。
 
-スケジュールのクラスには、拡張モジュール `contingency_core` (contingency-rs のエンジン) も要ります。まだパッケージの索引に無いので、[Rust のエンジンの wheel](#rust-のエンジンの-wheel-core) のとおり `core/` で wheel を作って入れてください。無いと、スケジュールのクラスを作るときに、入れ方を示す `ScheduleConfigError` になります。`import contingency`・DSL のプログラムの解析・`to_spec` はモジュールが無くても動きます。
+スケジュールのクラスには、拡張モジュール `contingency_core` (contingency-rs のエンジン) が要ります。まだパッケージの索引には無く、`core/` から作った wheel を GitHub の Release [`core-5fba6e5`](https://github.com/OperantKit/contingency-py/releases/tag/core-5fba6e5) に置いています。対象は Linux x86_64 (manylinux2014)・macOS x86_64 と arm64・Windows x86_64 です。上の 2 つ目の `pip install` が Release のファイル一覧を読み、使っている環境に合う wheel を入れます。`--only-binary` を付けているので、合う wheel が無いときはコンパイルを試みずに失敗します。それ以外の環境では、[Rust のエンジンの wheel](#rust-のエンジンの-wheel-core) のとおり `core/` で wheel を作って入れてください。モジュールが無いと、スケジュールのクラスを作るときに、入れ方を示す `ScheduleConfigError` になります。`import contingency`・DSL のプログラムの解析・`to_spec` はモジュールが無くても動きます。
 
 ## 例
 
@@ -171,7 +174,7 @@ python -m venv .venv
 
 ### Rust のエンジンの wheel (`core/`)
 
-`core/` は、contingency-rs のエンジンを PyO3 で包んだ拡張モジュール `contingency_core` を、[maturin](https://www.maturin.rs/) で別の wheel として作ります。crate は contingency-rs を GitHub から `core/Cargo.toml` に書いた commit で取り込み、path 依存は使いません。このモジュールを入れると、`from_dsl(ast, engine="rust")` と `contingency.engine.from_spec(spec)` がスケジュールを contingency-rs で動かし、このパッケージの `Outcome` と例外で返します。`from_dsl` の既定は `engine="python"` のままで、`contingency.schedules` のクラス (`FR`・`Concurrent` など) を返します。モジュールを入れると、Rust のエンジンで動かせるクラスは `step` / `reset` を contingency-rs に渡します (クラスと例外は下を参照。どちらで動いているかはインスタンスの `engine` で分かります)。戻り値の型はモジュールの有無で変わりません。`engine="rust"` は spec から作った素の `contingency.engine.RustSchedule` を返します。`contingency-core` はこのパッケージの依存に書いていません。wheel を置いたパッケージの索引がまだ無いので、下のとおり `core/` から入れてください。Rust のエンジンの `Outcome.meta` には、値が `None` になるキーが入りません。spec に書けない DSL のプログラムは `SpecUnrepresentableError` になります。`tests/test_engine_rust.py` は、適合テストの fixture を Rust のエンジンで再生し、DSL のプログラムで 2 つのエンジンを比べます (モジュールが無ければ skip)。
+`core/` は、contingency-rs のエンジンを PyO3 で包んだ拡張モジュール `contingency_core` を、[maturin](https://www.maturin.rs/) で別の wheel として作ります。crate は contingency-rs を GitHub から `core/Cargo.toml` に書いた commit で取り込み、path 依存は使いません。このモジュールを入れると、`from_dsl(ast, engine="rust")` と `contingency.engine.from_spec(spec)` がスケジュールを contingency-rs で動かし、このパッケージの `Outcome` と例外で返します。`from_dsl` の既定は `engine="python"` のままで、`contingency.schedules` のクラス (`FR`・`Concurrent` など) を返します。モジュールを入れると、Rust のエンジンで動かせるクラスは `step` / `reset` を contingency-rs に渡します (クラスと例外は下を参照。どちらで動いているかはインスタンスの `engine` で分かります)。戻り値の型はモジュールの有無で変わりません。`engine="rust"` は spec から作った素の `contingency.engine.RustSchedule` を返します。`contingency-core` はこのパッケージの依存に書いていません。wheel を置いたパッケージの索引がまだ無いので、GitHub の Release から入れるか ([インストール](#インストール) を参照)、下のとおり `core/` で作ってください。Rust のエンジンの `Outcome.meta` には、値が `None` になるキーが入りません。spec に書けない DSL のプログラムは `SpecUnrepresentableError` になります。`tests/test_engine_rust.py` は、適合テストの fixture を Rust のエンジンで再生し、DSL のプログラムで 2 つのエンジンを比べます (モジュールが無ければ skip)。
 
 このモジュールを入れると、単一スケジュールのクラス `FR`・`CRF`・`VR`・`RR`・`FI`・`VI`・`RI`・`LimitedHold`・`FT`・`VT`・`RT`・`EXT`・`DRO`・`DRL`・`DRH`・`ProgressiveRatio`・`Lag` も contingency-rs で動きます。構築子は引数を検査して公開の属性を Python で持ち、`step` / `reset` を Rust のエンジンに渡します。スケジュールのクラスにはモジュールが要ります。無いとき、またはスケジュールが `Schedule.state()` を持たない古い版のときは、構築子が入れ方を示す `ScheduleConfigError` を出します。どちらで動いているかはインスタンスの `engine` (`"rust"` か `"python"`) で分かります。`FR`・`CRF`・`VR`・`RR`・`FI`・`VI`・`RI`・`FT`・`VT`・`RT`・`EXT`・`DRO`・`DRL`・`DRH`・`Lag` には Python の実装がありません。呼び出し側の `rng` を渡した `RR` / `RI` / `RT` は、構築のときに `rng` から 63 bit の seed を 1 つ引き (`rng.getrandbits(63)`)、その seed で Rust のエンジンで動きます。`seed=s` は、Python で動いていたときの `rng=random.Random(s)` と同じ列を引きます。`arithmetic`・`geometric`・`richardson_roberts` で作った `step_fn` の `ProgressiveRatio` は Rust のエンジンで動きます (`geometric` は `round` と同じく .5 を偶数側へ丸めます。`geometric(1, 2.5)` の要求は 1・2・6・16)。ほかの `step_fn` の `ProgressiveRatio` は Python で動きます。`LimitedHold` が受け取るのは `FI`・`VI`・`RI` だけで、ほかの内側のスケジュールは `ScheduleConfigError` になります。Rust のエンジンが受け取れない引数 (整数の幅を超える整数・無限大の時間・負の `seed`) は `ScheduleConfigError` になります。`LimitedHold` は内側のスケジュールの引数から Rust の写しを自分で作るので、内側のオブジェクトを別に step しても影響しません。Rust のエンジンで動くスケジュールを `copy.deepcopy` すると、最後の `reset` 以降の step を再生します。
 

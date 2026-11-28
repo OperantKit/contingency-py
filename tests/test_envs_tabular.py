@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
-import numpy as np
 import pytest
 
 gym = pytest.importorskip("gymnasium")
+np = pytest.importorskip("numpy")
 
 import contingency.envs  # noqa: E402,F401  (registers the environment IDs)
 from contingency.envs.tabular import (  # noqa: E402
