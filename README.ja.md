@@ -18,7 +18,7 @@ Python 3.11 以上が必要です。contingency-py はまだ PyPI に登録さ�
 ```bash
 # PyPI に公開されるまでは、OperantKit の依存と一緒に GitHub から入れる。
 pip install git+https://github.com/OperantKit/contingency-dsl-py \
-            git+https://github.com/OperantKit/contingency-py
+            git+https://github.com/OperantKit/contingency-py@rust-engine-only
 # contingency-rs のエンジンを、GitHub の Release にある作り済みの wheel で入れる (Rust は要らない)。
 pip install contingency-core --only-binary contingency-core \
     --find-links https://github.com/OperantKit/contingency-py/releases/expanded_assets/core-5fba6e5
@@ -26,6 +26,8 @@ pip install gymnasium numpy     # 任意: Gymnasium 環境を使うときだけ
 ```
 
 依存は pip が解決するので、`pip check` は何も報告しません。
+
+1 行目は contingency-py を `rust-engine-only` branch から入れます。この README はその branch の物で、`main` にはまだその branch のモジュール (たとえば下のレスポンデントの例が使う `contingency.respondent`) がありません。`@rust-engine-only` を付けないと pip は `main` を入れ、その例は `ModuleNotFoundError` になります。
 
 スケジュールのクラスには、拡張モジュール `contingency_core` (contingency-rs のエンジン) が要ります。まだパッケージの索引には無く、`core/` から作った wheel を GitHub の Release [`core-5fba6e5`](https://github.com/OperantKit/contingency-py/releases/tag/core-5fba6e5) に置いています。対象は Linux x86_64 (manylinux2014)・macOS x86_64 と arm64・Windows x86_64 です。上の 2 つ目の `pip install` が Release のファイル一覧を読み、使っている環境に合う wheel を入れます。`--only-binary` を付けているので、合う wheel が無いときはコンパイルを試みずに失敗します。それ以外の環境では、[Rust のエンジンの wheel](#rust-のエンジンの-wheel-core) のとおり `core/` で wheel を作って入れてください。モジュールが無いと、スケジュールのクラスを作るときに、入れ方を示す `ScheduleConfigError` になります。`import contingency`・DSL のプログラムの解析・`to_spec` はモジュールが無くても動きます。
 

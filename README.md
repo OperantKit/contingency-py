@@ -18,7 +18,7 @@ Python 3.11 or newer. contingency-py is not on PyPI yet. Install it from GitHub 
 ```bash
 # Until the PyPI release, install from GitHub together with its OperantKit dependencies.
 pip install git+https://github.com/OperantKit/contingency-dsl-py \
-            git+https://github.com/OperantKit/contingency-py
+            git+https://github.com/OperantKit/contingency-py@rust-engine-only
 # The contingency-rs engine, as a prebuilt wheel from the GitHub release (no Rust needed).
 pip install contingency-core --only-binary contingency-core \
     --find-links https://github.com/OperantKit/contingency-py/releases/expanded_assets/core-5fba6e5
@@ -26,6 +26,8 @@ pip install gymnasium numpy     # optional: only for the Gymnasium environments
 ```
 
 pip resolves the dependencies between them, and `pip check` reports nothing.
+
+The first line installs contingency-py from the `rust-engine-only` branch, because this README describes that branch: `main` does not have its modules yet (for example `contingency.respondent`, used in the respondent example below). Without `@rust-engine-only`, pip installs `main` and that example fails with `ModuleNotFoundError`.
 
 The schedule classes need the `contingency_core` extension module (the contingency-rs engine). It is not on a package index yet; its wheels are attached to the GitHub release [`core-5fba6e5`](https://github.com/OperantKit/contingency-py/releases/tag/core-5fba6e5), built from `core/` for Linux x86_64 (manylinux2014), macOS x86_64 and arm64, and Windows x86_64. The second `pip install` above reads the release's file list and installs the wheel for your platform; `--only-binary` makes it fail instead of trying to compile when no wheel fits. On another platform, build the wheel from `core/` as in [Rust engine wheel](#rust-engine-wheel-core). Without the module, building a schedule class raises `ScheduleConfigError` that says how to install it; `import contingency`, parsing a DSL program and `to_spec` work without it.
 
