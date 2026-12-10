@@ -1,0 +1,151 @@
+{
+  "description": "DeltaP t=2, p_r=1, p_nor=0, seed=3: a response exactly on a cycle boundary, or less than 1e-6 cycle lengths (here 2e-6) before it, belongs to the cycle that begins there, and the step that closes a cycle does not count its own response for that cycle. Cycle [0,2) has no response (2.0 closes it unreinforced); cycle [2,4) has the response at 2.0 (4.0 reinforces); 5.9999999 is read as 6.0, so cycle [4,6) has none and cycle [6,8) has one (8.0); 9.99999 (1e-5 before 10) stays in cycle [8,10) (10.0 reinforces); 11.9999985 (1.5e-6 before 12) is read as 12.0, so cycle [10,12) has none and cycle [12,14) has one (14.0).",
+  "name": "delta-p-boundary-seed3",
+  "schedule": {
+    "params": {
+      "interval": 2.0,
+      "p_nor": 0.0,
+      "p_r": 1.0,
+      "seed": 3
+    },
+    "type": "DeltaP"
+  },
+  "steps": [
+    {
+      "event": null,
+      "expect": {
+        "reinforced": false
+      },
+      "now": 0.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 2.0
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 2.0
+    },
+    {
+      "event": null,
+      "expect": {
+        "reinforced": false
+      },
+      "now": 3.0
+    },
+    {
+      "event": null,
+      "expect": {
+        "meta": {
+          "cycle": 1,
+          "cycle_responded": true,
+          "cycles_due": 1
+        },
+        "reinforced": true,
+        "reinforcer": {
+          "label": "SR+",
+          "magnitude": 1.0,
+          "time": 4.0
+        }
+      },
+      "now": 4.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 5.9999999
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 5.9999999
+    },
+    {
+      "event": null,
+      "expect": {
+        "reinforced": false
+      },
+      "now": 6.0
+    },
+    {
+      "event": null,
+      "expect": {
+        "meta": {
+          "cycle": 3,
+          "cycle_responded": true,
+          "cycles_due": 1
+        },
+        "reinforced": true,
+        "reinforcer": {
+          "label": "SR+",
+          "magnitude": 1.0,
+          "time": 8.0
+        }
+      },
+      "now": 8.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 9.99999
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 9.99999
+    },
+    {
+      "event": null,
+      "expect": {
+        "meta": {
+          "cycle": 4,
+          "cycle_responded": true,
+          "cycles_due": 1
+        },
+        "reinforced": true,
+        "reinforcer": {
+          "label": "SR+",
+          "magnitude": 1.0,
+          "time": 10.0
+        }
+      },
+      "now": 10.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 11.9999985
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 11.9999985
+    },
+    {
+      "event": null,
+      "expect": {
+        "reinforced": false
+      },
+      "now": 12.0
+    },
+    {
+      "event": null,
+      "expect": {
+        "meta": {
+          "cycle": 6,
+          "cycle_responded": true,
+          "cycles_due": 1
+        },
+        "reinforced": true,
+        "reinforcer": {
+          "label": "SR+",
+          "magnitude": 1.0,
+          "time": 14.0
+        }
+      },
+      "now": 14.0
+    }
+  ]
+}

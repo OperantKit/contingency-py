@@ -154,6 +154,10 @@ def _fixture_id(path: Path) -> str:
 @pytest.mark.parametrize("fixture_path", FIXTURES, ids=[_fixture_id(p) for p in FIXTURES])
 def test_conformance_fixture_through_rust_engine(fixture_path: Path) -> None:
     data: dict[str, Any] = json.loads(fixture_path.read_text())
+    # DeltaP fixtures are generated here before the pinned contingency_core
+    # has the type; any other missing type is a failure.
+    if data["schedule"]["type"] == "DeltaP" and "DeltaP" not in core.SPEC_TYPES:
+        pytest.skip("the pinned contingency_core has no DeltaP schedule")
     schedule = from_spec(data["schedule"])
     for i, step in enumerate(data["steps"]):
         ev = step["event"]

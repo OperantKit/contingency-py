@@ -8,6 +8,48 @@
       "type": "CRF"
     },
     {
+      "kind": "stochastic",
+      "path": "atomic/delta_p_boundary_seed3.json",
+      "sha256": "a7f8fa9b09b25f06b9719518396b0023d1f12eee45a2ddc68f07dff9b0430baa",
+      "steps": 12,
+      "type": "DeltaP"
+    },
+    {
+      "kind": "stochastic",
+      "path": "atomic/delta_p_late_step_seed4.json",
+      "sha256": "5145877cbe884725ee39e46bca08d49f1bdad586cca59386627b1f685e2e27c2",
+      "steps": 10,
+      "type": "DeltaP"
+    },
+    {
+      "kind": "stochastic",
+      "path": "atomic/delta_p_negative_seed_2p40.json",
+      "sha256": "d05f3724f1bbf58ad6a3a7d469626efb4c12b045a3e3ee013f9b45dd002dd7fc",
+      "steps": 101,
+      "type": "DeltaP"
+    },
+    {
+      "kind": "stochastic",
+      "path": "atomic/delta_p_pnor0_seed2.json",
+      "sha256": "fc7afd8405f871920cf655571092cd74189f9b807c10194916983b83f649dea3",
+      "steps": 101,
+      "type": "DeltaP"
+    },
+    {
+      "kind": "stochastic",
+      "path": "atomic/delta_p_zero_seed1.json",
+      "sha256": "34bd11ea369a9691da6efab335d590ed67ae5ea0175f95840cab709b2d6231f9",
+      "steps": 101,
+      "type": "DeltaP"
+    },
+    {
+      "kind": "stochastic",
+      "path": "atomic/delta_p_zero_seed7.json",
+      "sha256": "61fe0f3d05871d8538350b3f291b71c2fcef6fca54d9aeaf666bec70fe5e63c6",
+      "steps": 101,
+      "type": "DeltaP"
+    },
+    {
       "kind": "deterministic",
       "path": "atomic/ext_basic.json",
       "sha256": "033a84b3654a199bb0b4875810a998fd234e10cc0442d2272d3617d8c785d97e",

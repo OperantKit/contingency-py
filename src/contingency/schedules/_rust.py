@@ -13,9 +13,9 @@ The single schedule classes (ratio, interval, time-based,
 differential, Lag, adjusting, interlocking, aversive), the compound
 schedule classes and the trial-based classes run only on the Rust
 engine. A compound or trial-based schedule takes only components that
-run there (:func:`component_specs`). Two cases still run in this
-package's Python implementation: Percentile on a non-IRT target, and a
-ProgressiveRatio over a custom step function. ``engine``
+run there (:func:`component_specs`). Three cases run in this package's
+Python implementation: Percentile on a non-IRT target, a
+ProgressiveRatio over a custom step function, and DeltaP. ``engine``
 on each instance tells which one runs (``"rust"`` or ``"python"``).
 """
 

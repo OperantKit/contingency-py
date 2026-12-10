@@ -15,6 +15,7 @@ from contingency.schedules.aversive import (
 )
 from contingency.schedules.concurrent import Concurrent
 from contingency.schedules.conjunctive import Conjunctive
+from contingency.schedules.delta_p import DeltaP
 from contingency.schedules.differential import DRH, DRL, DRO
 from contingency.schedules.interlocking import InterlockingSchedule
 from contingency.schedules.interpolate import Interpolate
@@ -67,6 +68,7 @@ __all__ = [
     "Mixed",
     "Percentile",
     "Lag",
+    "DeltaP",
     "ProgressiveRatio",
     "arithmetic",
     "geometric",

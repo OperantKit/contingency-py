@@ -14,6 +14,11 @@ Re-running this script must produce byte-identical JSON, so:
 Usage::
 
     .venv/bin/python scripts/generate_conformance.py
+    .venv/bin/python scripts/generate_conformance.py --check
+
+``--check`` writes nothing and exits 1 if a committed fixture or the
+index differs from what the script would write, or a fixture outside
+``respondent/`` and ``dsl/`` is not one the script writes.
 
 Writes ``conformance/**/*.json`` and ``conformance-index.json``. The
 generated files are the authoritative conformance corpus and are
@@ -23,8 +28,10 @@ committed to the repository. The spec-to-schedule mapping lives in
 
 from __future__ import annotations
 
+import argparse
 import hashlib
 import json
+import sys
 from collections.abc import Iterable
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -154,12 +161,8 @@ def _sort_keys(value: Any, *, keep_order: bool = False) -> Any:
     return value
 
 
-def _write(path: Path, payload: dict[str, Any]) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(
-        json.dumps(_sort_keys(payload), indent=2) + "\n",
-        encoding="utf-8",
-    )
+def _render(payload: dict[str, Any]) -> str:
+    return json.dumps(_sort_keys(payload), indent=2) + "\n"
 
 
 # ---------------------------------------------------------------------------
@@ -311,6 +314,140 @@ def define_fixtures() -> list[tuple[Path, FixtureSpec]]:
     for t in [float(i) * 0.5 for i in range(0, 81)]:  # 0..40 s, 0.5s ticks
         rt_seeded.add(now=t, event=None)
     fixtures.append((CONFORMANCE_DIR / "atomic" / "rt_seeded_11.json", rt_seeded))
+
+    # --- DeltaP (Hammond, 1980) ---------------------------------------
+    #
+    # The cycles are anchored at the first step and decided on the first
+    # step at or after their end, so every fixture ticks at the cycle ends.
+
+    def delta_p_session(fx: FixtureSpec, responses: set[float], end: float) -> None:
+        """Tick every 0.5 and respond at ``responses`` (none on a tick)."""
+        times = sorted({i * 0.5 for i in range(int(end * 2) + 1)} | set(responses))
+        for t in times:
+            fx.add(now=t, event={"time": t, "operandum": "main"} if t in responses else None)
+
+    # Responses in the even cycles only, at 0.3 s into the cycle.
+    alternate = {float(k) + 0.3 for k in range(0, 40, 2)}
+
+    dp_zero = FixtureSpec(
+        name="delta-p-zero-seed1",
+        description=(
+            "DeltaP t=1, p_r=p_nor=0.3, seed=1: zero contingency. Responses in "
+            "the even cycles only; a cycle is reinforced with the same "
+            "probability whether or not it had a response."
+        ),
+        schedule={
+            "type": "DeltaP",
+            "params": {"interval": 1.0, "p_r": 0.3, "p_nor": 0.3, "seed": 1},
+        },
+    )
+    delta_p_session(dp_zero, alternate, 40.0)
+    fixtures.append((CONFORMANCE_DIR / "atomic" / "delta_p_zero_seed1.json", dp_zero))
+
+    dp_zero_other_seed = FixtureSpec(
+        name="delta-p-zero-seed7",
+        description=(
+            "DeltaP t=1, p_r=p_nor=0.3, seed=7: the delta-p-zero-seed1 session "
+            "with another seed, which reinforces other cycles."
+        ),
+        schedule={
+            "type": "DeltaP",
+            "params": {"interval": 1.0, "p_r": 0.3, "p_nor": 0.3, "seed": 7},
+        },
+    )
+    delta_p_session(dp_zero_other_seed, alternate, 40.0)
+    fixtures.append((CONFORMANCE_DIR / "atomic" / "delta_p_zero_seed7.json", dp_zero_other_seed))
+
+    dp_pnor0 = FixtureSpec(
+        name="delta-p-pnor0-seed2",
+        description=(
+            "DeltaP t=1, p_r=0.5, p_nor=0, seed=2: only cycles with a response "
+            "are reinforced. Responses in the even cycles only."
+        ),
+        schedule={
+            "type": "DeltaP",
+            "params": {"interval": 1.0, "p_r": 0.5, "p_nor": 0.0, "seed": 2},
+        },
+    )
+    delta_p_session(dp_pnor0, alternate, 40.0)
+    fixtures.append((CONFORMANCE_DIR / "atomic" / "delta_p_pnor0_seed2.json", dp_pnor0))
+
+    dp_boundary = FixtureSpec(
+        name="delta-p-boundary-seed3",
+        description=(
+            "DeltaP t=2, p_r=1, p_nor=0, seed=3: a response exactly on a cycle "
+            "boundary, or less than 1e-6 cycle lengths (here 2e-6) before it, "
+            "belongs to the cycle that begins there, and the step that closes "
+            "a cycle does not count its own response for that cycle. Cycle "
+            "[0,2) has no response (2.0 closes it unreinforced); cycle [2,4) "
+            "has the response at 2.0 (4.0 reinforces); 5.9999999 is read as "
+            "6.0, so cycle [4,6) has none and cycle [6,8) has one (8.0); "
+            "9.99999 (1e-5 before 10) stays in cycle [8,10) (10.0 "
+            "reinforces); 11.9999985 (1.5e-6 before 12) is read as 12.0, so "
+            "cycle [10,12) has none and cycle [12,14) has one (14.0)."
+        ),
+        schedule={
+            "type": "DeltaP",
+            "params": {"interval": 2.0, "p_r": 1.0, "p_nor": 0.0, "seed": 3},
+        },
+    )
+    dp_boundary.add(now=0.0)
+    dp_boundary.add(now=2.0, event={"time": 2.0, "operandum": "main"})
+    dp_boundary.add(now=3.0)
+    dp_boundary.add(now=4.0)
+    dp_boundary.add(now=5.9999999, event={"time": 5.9999999, "operandum": "main"})
+    dp_boundary.add(now=6.0)
+    dp_boundary.add(now=8.0)
+    dp_boundary.add(now=9.99999, event={"time": 9.99999, "operandum": "main"})
+    dp_boundary.add(now=10.0)
+    dp_boundary.add(now=11.9999985, event={"time": 11.9999985, "operandum": "main"})
+    dp_boundary.add(now=12.0)
+    dp_boundary.add(now=14.0)
+    fixtures.append((CONFORMANCE_DIR / "atomic" / "delta_p_boundary_seed3.json", dp_boundary))
+
+    dp_late = FixtureSpec(
+        name="delta-p-late-step-seed4",
+        description=(
+            "DeltaP t=0.25, p_r=0.9, p_nor=0.6, seed=4: steps that arrive late "
+            "decide every cycle that ended, deliver at most one reinforcer, "
+            "and report in meta the first reinforced cycle, whether it had a "
+            "response, and cycles_due (above 1 when reinforcers were lost)."
+        ),
+        schedule={
+            "type": "DeltaP",
+            "params": {"interval": 0.25, "p_r": 0.9, "p_nor": 0.6, "seed": 4},
+        },
+    )
+    for t, responds in [
+        (0.0, False),
+        (0.1, True),
+        (1.3, False),
+        (1.4, True),
+        (1.5, False),
+        (3.0, True),
+        (3.25, False),
+        (5.0, False),
+        (5.1, True),
+        (7.75, False),
+    ]:
+        dp_late.add(now=t, event={"time": t, "operandum": "main"} if responds else None)
+    fixtures.append((CONFORMANCE_DIR / "atomic" / "delta_p_late_step_seed4.json", dp_late))
+
+    dp_negative = FixtureSpec(
+        name="delta-p-negative-seed-2p40",
+        description=(
+            "DeltaP t=1, p_r=0.1, p_nor=0.6, seed=2**40+5: negative contingency "
+            "(a cycle without a response is reinforced more often). The seed "
+            "needs two 32-bit words, as Python's Random(seed) splits it. "
+            "Responses in the even cycles only."
+        ),
+        schedule={
+            "type": "DeltaP",
+            "params": {"interval": 1.0, "p_r": 0.1, "p_nor": 0.6, "seed": 2**40 + 5},
+        },
+    )
+    delta_p_session(dp_negative, alternate, 40.0)
+    fixtures.append((CONFORMANCE_DIR / "atomic" / "delta_p_negative_seed_2p40.json", dp_negative))
 
     # --- LimitedHold --------------------------------------------------
 
@@ -1444,30 +1581,71 @@ def define_fixtures() -> list[tuple[Path, FixtureSpec]]:
 # ---------------------------------------------------------------------------
 
 
-def _write_index(paths: list[Path]) -> None:
+def _index(rendered: dict[Path, str]) -> dict[str, Any]:
     entries: list[dict[str, Any]] = []
-    for path in sorted(paths):
-        data = json.loads(path.read_text(encoding="utf-8"))
+    for path in sorted(rendered):
+        text = rendered[path]
+        data = json.loads(text)
         entries.append(
             {
                 "path": path.relative_to(CONFORMANCE_DIR).as_posix(),
                 "kind": "stochastic" if is_stochastic(data["schedule"]) else "deterministic",
                 "type": data["schedule"]["type"],
                 "steps": len(data["steps"]),
-                "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+                "sha256": hashlib.sha256(text.encode("utf-8")).hexdigest(),
             }
         )
-    _write(INDEX_PATH, {"schema": INDEX_SCHEMA, "fixtures": entries})
+    return {"schema": INDEX_SCHEMA, "fixtures": entries}
 
 
-def main() -> None:
+# Subdirectories of conformance/ that other generators own.
+OTHER_CORPORA = ("respondent", "dsl")
+
+
+def _stale(expected: dict[Path, str]) -> list[Path]:
+    """Files whose bytes differ from ``expected``, are missing, or are not generated."""
+    stale = [
+        path
+        for path, text in expected.items()
+        if not path.is_file() or path.read_bytes() != text.encode("utf-8")
+    ]
+    for path in sorted(CONFORMANCE_DIR.rglob("*.json")):
+        rel = path.relative_to(CONFORMANCE_DIR)
+        if rel.parts[0] not in OTHER_CORPORA and path not in expected:
+            stale.append(path)
+    return stale
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    parser.add_argument(
+        "--check",
+        action="store_true",
+        help=(
+            "write nothing; exit 1 if a fixture or the index differs from what "
+            "would be written, or a fixture is not generated by this script"
+        ),
+    )
+    args = parser.parse_args(argv)
     fixtures = define_fixtures()
-    for path, fx in fixtures:
-        payload = _run_fixture(fx)
-        _write(path, payload)
-    _write_index([path for path, _ in fixtures])
+    expected = {path: _render(_run_fixture(fx)) for path, fx in fixtures}
+    expected[INDEX_PATH] = _render(_index(expected))
+    if args.check:
+        stale = _stale(expected)
+        for path in stale:
+            kind = "stale" if path in expected else "not generated"
+            print(f"{kind}: {path.relative_to(ROOT).as_posix()}")
+        if stale:
+            print("Run scripts/generate_conformance.py to regenerate.")
+            return 1
+        print(f"OK: {len(fixtures)} fixtures and {INDEX_PATH.name} are up to date")
+        return 0
+    for path, text in expected.items():
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8", newline="\n")
     print(f"Wrote {len(fixtures)} fixtures under {CONFORMANCE_DIR} and {INDEX_PATH.name}")
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

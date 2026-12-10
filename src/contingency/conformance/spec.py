@@ -32,6 +32,7 @@ from contingency.schedules import (
     Chained,
     Concurrent,
     Conjunctive,
+    DeltaP,
     DiscriminatedAvoidance,
     Escape,
     GoNoGo,
@@ -205,6 +206,13 @@ def build_schedule_from_spec(spec: dict[str, Any]) -> Schedule:
         )
     if stype == "RT":
         return RT(float(params["mean_interval"]), seed=params.get("seed"))
+    if stype == "DeltaP":
+        return DeltaP(
+            float(params["interval"]),
+            float(params["p_r"]),
+            float(params["p_nor"]),
+            seed=params.get("seed"),
+        )
     if stype == "LimitedHold":
         inner = build_schedule_from_spec(params["inner"])
         return LimitedHold(inner, float(params["hold"]))  # type: ignore[arg-type]
