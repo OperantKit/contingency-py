@@ -32,22 +32,13 @@ https://doi.org/10.1901/jeab.1980.34-297
 from __future__ import annotations
 
 import math
-import random
+from typing import Any
 
-from contingency.entities import Outcome, Reinforcer, ResponseEvent
-from contingency.errors import ScheduleConfigError, ScheduleStateError
-from contingency.schedules._rust import fresh_seed, require_core
+from contingency.entities import Outcome, ResponseEvent
+from contingency.errors import ScheduleConfigError
+from contingency.schedules._rust import core_too_old, fresh_seed, rust_schedule
 
 __all__ = ["DeltaP"]
-
-_TIME_TOL = 1e-9
-
-# The boundary tolerance as a fraction of the cycle. It has to absorb the
-# rounding error of a clock that adds ticks up, which grows over a session.
-_BOUNDARY_TOL = 1e-6
-
-# The coarsest clock that is accepted, as a fraction of the cycle.
-_COARSEST_CLOCK = 1e-3
 
 
 def _probability(name: str, value: float) -> float:
@@ -64,6 +55,15 @@ def _cycle_length(value: float) -> float:
     if not (math.isfinite(value) and value > 0):
         raise ScheduleConfigError(f"DeltaP requires a finite interval > 0, got {value!r}")
     return float(value)
+
+
+def _core_lacks_delta_p() -> bool:
+    """Whether an installed ``contingency_core`` predates the DeltaP schedule."""
+    try:
+        import contingency_core  # type: ignore[import-untyped]
+    except ImportError:
+        return False
+    return "DeltaP" not in getattr(contingency_core, "SPEC_TYPES", ())
 
 
 def _resolved_seed(seed: int | None) -> int:
@@ -121,22 +121,22 @@ class DeltaP:
     that called for a reinforcer on this step; above 1 means that
     reinforcers were lost to late stepping).
 
-    This schedule runs in Python, so it cannot be a component of a
-    compound schedule.
+    The Rust engine runs the schedule; the constructor checks the
+    arguments and keeps them in Python. As a component of a compound,
+    the compound decides what reaches the schedule and what it
+    delivers: in ``Concurrent`` only responses on the component's own
+    operandum count, and the changeover delay and the other components
+    can hold back or replace its reinforcer; ``Alternative`` and
+    ``Conjunctive`` return their own ``meta``, without ``cycle`` and the
+    other keys above. As a component of ``Alternative`` or
+    ``Conjunctive``, a reinforcer of the compound returns the schedule to
+    its post-construction state, as it does an ``RT`` or ``VT``
+    component: the next step anchors a new cycle and the draws start
+    again from the beginning of the sequence, so the cycles from one
+    compound reinforcer to the next repeat the same draws.
     """
 
-    __slots__ = (
-        "_interval",
-        "_p_r",
-        "_p_nor",
-        "_seed",
-        "_tol",
-        "_rng",
-        "_start",
-        "_cycle",
-        "_responded",
-        "_last_now",
-    )
+    __slots__ = ("_interval", "_p_r", "_p_nor", "_seed", "_rust")
 
     def __init__(
         self,
@@ -149,16 +149,18 @@ class DeltaP:
         self._p_r: float = _probability("p_r", p_r)
         self._p_nor: float = _probability("p_nor", p_nor)
         self._seed: int = _resolved_seed(seed)
-        self._tol: float = self._interval * _BOUNDARY_TOL
-        # Every schedule class needs contingency_core, also one that runs in
-        # Python, so that a missing engine is reported the same way.
-        require_core()
-        self._rng: random.Random
-        self._start: float | None
-        self._cycle: int
-        self._responded: bool
-        self._last_now: float | None
-        self.reset()
+        params: dict[str, Any] = {
+            "interval": self._interval,
+            "p_r": self._p_r,
+            "p_nor": self._p_nor,
+            "seed": self._seed,
+        }
+        try:
+            self._rust = rust_schedule({"type": "DeltaP", "params": params})
+        except ScheduleConfigError as exc:
+            if _core_lacks_delta_p():
+                raise core_too_old("it has no DeltaP schedule") from exc
+            raise
 
     @property
     def interval(self) -> float:
@@ -187,63 +189,12 @@ class DeltaP:
 
     @property
     def engine(self) -> str:
-        """Always ``"python"``: the Rust engine does not have this schedule."""
-        return "python"
+        """Always ``"rust"``: the Rust engine runs this schedule."""
+        return "rust"
 
     def step(self, now: float, event: ResponseEvent | None = None) -> Outcome:
-        now = float(now)
-        self._check(now, event)
-        if self._start is None:
-            self._start = now
-        self._last_now = now
-        outcome = self._close_cycles(self._start, now)
-        if event is not None:
-            self._responded = True
-        return outcome
+        return self._rust.step(now, event)  # type: ignore[no-any-return]
 
     def reset(self) -> None:
         """Return to the post-construction state, with the same random sequence."""
-        self._rng = random.Random(self._seed)
-        self._start = None
-        self._cycle = 0
-        self._responded = False
-        self._last_now = None
-
-    def _check(self, now: float, event: ResponseEvent | None) -> None:
-        if not math.isfinite(now):
-            raise ScheduleStateError(f"DeltaP requires a finite now, got {now!r}")
-        if math.ulp(now) > self._interval * _COARSEST_CLOCK:
-            raise ScheduleStateError(
-                f"DeltaP cannot resolve a cycle of {self._interval!r} at now={now!r}"
-            )
-        if self._last_now is not None and now < self._last_now - _TIME_TOL:
-            raise ScheduleStateError(
-                f"Non-monotonic time: new now={now!r} precedes previous now={self._last_now!r}"
-            )
-        if event is not None and not abs(event.time - now) <= _TIME_TOL:
-            raise ScheduleStateError(
-                f"event.time ({event.time!r}) must equal now ({now!r}) within {_TIME_TOL}"
-            )
-
-    def _close_cycles(self, start: float, now: float) -> Outcome:
-        """Decide every cycle that has ended by ``now``."""
-        due = 0
-        first: tuple[int, bool] | None = None
-        # The end is computed from the cycle index, not by adding up
-        # intervals, so that rounding errors do not accumulate.
-        while now >= start + (self._cycle + 1) * self._interval - self._tol:
-            probability = self._p_r if self._responded else self._p_nor
-            if self._rng.random() < probability:
-                due += 1
-                if first is None:
-                    first = (self._cycle, self._responded)
-            self._cycle += 1
-            self._responded = False
-        if first is None:
-            return Outcome()
-        cycle, responded = first
-        return Outcome(
-            reinforced=True,
-            reinforcer=Reinforcer(time=now),
-            meta={"cycle": cycle, "cycle_responded": responded, "cycles_due": due},
-        )
+        self._rust.reset()

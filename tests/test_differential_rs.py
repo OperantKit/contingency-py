@@ -18,7 +18,7 @@ Known differences are listed in :data:`KNOWN_DIFFERENCES`; a listed entry
 that no longer produces a mismatch fails, so the list cannot go stale.
 
 The single, compound and trial-based schedule classes (ratio, interval,
-time-based, differential, Lag, adjusting, interlocking, aversive,
+time-based, DeltaP, differential, Lag, adjusting, interlocking, aversive,
 ProgressiveRatio over a factory step, every compound, MatchingToSample
 and GoNoGo) have no Python implementation and ignore ``_FORCE_PYTHON``:
 a spec built only from them runs on the Rust engine on both sides, so it
@@ -32,7 +32,7 @@ classes are pinned by the recorded traces under
 ``tests/fixtures/compound_traces/`` instead.
 
 The test runs once per outermost type (every type in
-``contingency_core.SPEC_TYPES``) with ``DIFFERENTIAL_EXAMPLES / 37``
+``contingency_core.SPEC_TYPES``) with ``DIFFERENTIAL_EXAMPLES / 38``
 examples each (at least 5; ``DIFFERENTIAL_EXAMPLES`` defaults to 200).
 ``scripts/differential_report.py`` runs the same comparison without
 failing and writes every mismatch as a fixture-shaped record.

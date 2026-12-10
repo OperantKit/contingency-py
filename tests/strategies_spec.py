@@ -25,7 +25,9 @@ from hypothesis import strategies as st
 Spec = dict[str, Any]
 Step = tuple[float, str | None, bool]
 
-SEEDED_TYPES = frozenset({"VR", "RR", "VI", "RI", "VT", "RT", "MatchingToSample", "GoNoGo"})
+SEEDED_TYPES = frozenset(
+    {"VR", "RR", "VI", "RI", "VT", "RT", "DeltaP", "MatchingToSample", "GoNoGo"}
+)
 
 seeds = st.integers(0, 2**32 - 1)
 seconds = st.one_of(
@@ -123,6 +125,9 @@ def _leaf_strategies() -> dict[str, st.SearchStrategy[Spec]]:
         "FT": _spec("FT", interval=seconds),
         "VT": _spec("VT", mean_interval=seconds, n_intervals=n_intervals, seed=seeds),
         "RT": _spec("RT", mean_interval=seconds, seed=seeds),
+        "DeltaP": _spec(
+            "DeltaP", interval=seconds, p_r=probabilities, p_nor=probabilities, seed=seeds
+        ),
         "DRO": _spec(
             "DRO", interval=seconds, dro_type=st.sampled_from([None, "resetting", "momentary"])
         ),

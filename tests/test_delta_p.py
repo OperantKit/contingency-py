@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import copy
+import itertools
 import math
 import random
 from typing import Any
@@ -15,7 +16,7 @@ import contingency.engine as engine
 from contingency.entities import Outcome, ResponseEvent
 from contingency.errors import ScheduleConfigError, ScheduleStateError
 from contingency.interfaces import Schedule
-from contingency.schedules import FR, Alternative, DeltaP
+from contingency.schedules import EXT, FR, Alternative, Concurrent, Conjunctive, DeltaP
 
 pytestmark = pytest.mark.unit
 
@@ -319,7 +320,7 @@ def test_attributes_and_protocol() -> None:
     assert isinstance(s, Schedule)
     assert (s.interval, s.p_r, s.p_nor, s.seed) == (1.0, 0.5, 0.2, 1)
     assert s.delta_p == pytest.approx(0.3)
-    assert s.engine == "python"
+    assert s.engine == "rust"
     assert s.step(0.0) == Outcome()
 
 
@@ -335,6 +336,15 @@ def test_bad_probability_raises(bad: Any) -> None:
         DeltaP(1.0, bad, 0.5)
     with pytest.raises(ScheduleConfigError, match="p_nor"):
         DeltaP(1.0, 0.5, bad)
+
+
+@pytest.mark.parametrize("seed", [0, 2**32 + 1, 2**63 + 5, 2**64 - 1])
+def test_seed_draws_the_sequence_of_random_random(seed: int) -> None:
+    # Without responses and with p_r == p_nor == p, cycle k is reinforced
+    # exactly when the k-th draw of random.Random(seed) is below p.
+    rng = random.Random(seed)
+    expected = [rng.random() < 0.5 for _ in range(200)]
+    assert run_cycles(DeltaP(1.0, 0.5, 0.5, seed=seed), [False] * 200) == expected
 
 
 @pytest.mark.parametrize("bad", [True, 1.0, "1", -1, 2**64])
@@ -384,6 +394,92 @@ def test_building_without_the_extension_raises(monkeypatch: pytest.MonkeyPatch) 
         DeltaP(1.0, 0.5, 0.5)
 
 
-def test_it_cannot_be_a_component_of_a_compound() -> None:
-    with pytest.raises(ScheduleConfigError, match="Rust engine"):
-        Alternative(FR(3), DeltaP(1.0, 0.5, 0.5))
+def test_an_engine_without_delta_p_says_how_to_install(monkeypatch: pytest.MonkeyPatch) -> None:
+    core = pytest.importorskip("contingency_core")
+
+    def unknown_type(spec: dict[str, Any]) -> Any:
+        if spec["type"] == "DeltaP":
+            raise ValueError("unknown schedule type: DeltaP")
+        return real_from_spec(spec)
+
+    real_from_spec = engine.from_spec
+    monkeypatch.setattr(engine, "from_spec", unknown_type)
+    monkeypatch.setattr(core, "SPEC_TYPES", tuple(t for t in core.SPEC_TYPES if t != "DeltaP"))
+    with pytest.raises(ScheduleConfigError, match="too old.*no DeltaP schedule.*pip install"):
+        DeltaP(1.0, 0.5, 0.5)
+
+
+# --- as a component of a compound ---------------------------------------
+
+
+def _cycle_ends(schedule: Schedule, n: int) -> list[Outcome]:
+    """Tick ``schedule`` at 0 and at the end of ``n`` cycles of 1.0, without responses."""
+    schedule.step(0.0)
+    return [schedule.step(float(k + 1)) for k in range(n)]
+
+
+def test_it_runs_as_a_component_of_alternative() -> None:
+    # FR 1000 never completes, so the compound reinforces exactly the
+    # cycles that DeltaP alone reinforces up to its first reinforcer.
+    alone = _cycle_ends(DeltaP(1.0, 0.0, 0.3, seed=5), 40)
+    first = next(k for k, o in enumerate(alone) if o.reinforced)
+    compound = _cycle_ends(Alternative(FR(1000), DeltaP(1.0, 0.0, 0.3, seed=5)), 40)
+    assert compound[first].reinforced
+    assert not any(o.reinforced for o in compound[:first])
+
+
+def test_it_runs_as_a_component_of_conjunctive() -> None:
+    # Conjunctive reinforces when both components reinforce on one step:
+    # FR 1 on the response, DeltaP on the step that closes a cycle. With
+    # p_nor = 0 that happens only when the closed cycle had a response.
+    def closed_by_a_response(respond_in_cycle: bool) -> bool:
+        compound = Conjunctive(FR(1), DeltaP(1.0, 1.0, 0.0, seed=1))
+        compound.step(0.0)
+        if respond_in_cycle:
+            compound.step(0.5, ResponseEvent(0.5))
+        return compound.step(1.0, ResponseEvent(1.0)).reinforced
+
+    assert closed_by_a_response(True)
+    assert not closed_by_a_response(False)
+
+
+def test_in_concurrent_a_component_counts_only_its_own_operandum() -> None:
+    # On its own DeltaP counts a response on any operandum; in Concurrent
+    # it receives only the responses on its own key. p_nor = 0 on the left
+    # key, so its cycle is reinforced only after a left response.
+    conc = Concurrent({"left": DeltaP(1.0, 1.0, 0.0, seed=2), "right": EXT()})
+    conc.step(0.0)
+    conc.step(0.5, ResponseEvent(0.5, "left"))
+    first = conc.step(1.0)
+    assert first.reinforced
+    assert first.meta["cycle_responded"] is True
+    conc.step(1.5, ResponseEvent(1.5, "right"))
+    assert not conc.step(2.0).reinforced
+
+
+def test_the_component_object_is_not_stepped_by_the_compound() -> None:
+    component = DeltaP(1.0, 0.0, 1.0, seed=4)
+    compound = Alternative(FR(1000), component)
+    _cycle_ends(compound, 3)
+    # The component still anchors its cycles on its own first step.
+    assert not component.step(10.0).reinforced
+    assert component.step(11.0).reinforced
+
+
+@pytest.mark.xfail(
+    strict=True,
+    reason=(
+        "as a component of Alternative or Conjunctive, a compound reinforcer "
+        "resets DeltaP, so its draws start again from the beginning of the "
+        "sequence (as RT and VT components do); whether a component should "
+        "keep drawing is not decided yet"
+    ),
+)
+def test_a_component_keeps_drawing_after_a_compound_reinforcer() -> None:
+    # p_r = p_nor = 0.5 with no responses: on its own the cycles between
+    # reinforcers vary; a component that restarts its draws after each
+    # reinforcer repeats one gap.
+    out = _cycle_ends(Alternative(FR(10**6), DeltaP(1.0, 0.5, 0.5, seed=11)), 400)
+    reinforced = [k for k, o in enumerate(out) if o.reinforced]
+    gaps = {b - a for a, b in itertools.pairwise(reinforced)}
+    assert len(gaps) > 1
