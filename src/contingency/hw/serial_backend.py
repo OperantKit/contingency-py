@@ -50,7 +50,7 @@ except ImportError:  # pragma: no cover - exercised when pyserial is not install
 
 _PYSERIAL_MISSING_MSG = (
     "pyserial is required for SerialApparatus; "
-    "install with `pip install contingency-py[hw-serial]`"
+    "install with `pip install operantkit-contingency-py[hw-serial]`"
 )
 
 

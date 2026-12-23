@@ -83,7 +83,7 @@ jobs:
           for dep in $OPERANTKIT_SIBLINGS; do
             SETUPTOOLS_SCM_PRETEND_VERSION="$OPERANTKIT_SIBLING_VERSION" \
               python -m pip install --no-cache-dir \
-                "$dep @ git+https://github.com/OperantKit/$dep@$OPERANTKIT_SIBLING_REF"
+                "git+https://github.com/OperantKit/$dep@$OPERANTKIT_SIBLING_REF"
           done
 
       - uses: actions/download-artifact@v4
