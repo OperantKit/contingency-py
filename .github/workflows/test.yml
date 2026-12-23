@@ -137,8 +137,9 @@ jobs:
       - name: Compare the installed packages with the lock
         run: |
           python -m pip freeze > "$RUNNER_TEMP/freeze.txt"
-          # OperantKit packages are the lines with "-e " or " @ "; the lock has none.
-          grep -vE '^(#|-e )| @ ' "$RUNNER_TEMP/freeze.txt" | LC_ALL=C sort > "$RUNNER_TEMP/installed.txt"
+          # The lock has no OperantKit packages: leave out the lines with "-e ",
+          # " @ " (from GitHub) and "operantkit-" (from PyPI).
+          grep -vE '^(#|-e |operantkit-)| @ ' "$RUNNER_TEMP/freeze.txt" | LC_ALL=C sort > "$RUNNER_TEMP/installed.txt"
           grep -vE '^(#|$)' requirements.lock | LC_ALL=C sort > "$RUNNER_TEMP/locked.txt"
           if ! diff -u "$RUNNER_TEMP/locked.txt" "$RUNNER_TEMP/installed.txt"; then
             echo "::error file=requirements.lock::requirements.lock is not what .[test,gym] installs (lines with + are missing from it, lines with - are not needed)"
