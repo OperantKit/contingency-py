@@ -3,7 +3,7 @@ requires = ["hatchling", "hatch-vcs"]
 build-backend = "hatchling.build"
 
 [project]
-name = "contingency-py"
+name = "operantkit-contingency-py"
 dynamic = ["version"]
 description = "Python reinforcement schedule engine for operant contingencies. Bridges contingency-dsl AST to runtime Schedule objects."
 readme = "README.md"
@@ -28,7 +28,7 @@ classifiers = [
   "Topic :: Scientific/Engineering",
 ]
 dependencies = [
-  "contingency-dsl-py>=0.1.1,<0.2",
+  "operantkit-contingency-dsl-py>=0.1.1,<0.2",
 ]
 
 [project.optional-dependencies]
@@ -38,7 +38,7 @@ test = [
   "hypothesis>=6",
 ]
 dev = [
-  "contingency-py[test,gym]",
+  "operantkit-contingency-py[test,gym]",
   "mypy>=1.10",
   "ruff>=0.5",
   "mutmut>=3.3,<4",

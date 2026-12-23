@@ -23,7 +23,9 @@ LOCK = ROOT / "requirements.lock"
 #: Extras the lock is made from, the same ones CI installs.
 EXTRAS = ("test", "gym")
 #: OperantKit packages, which are installed from GitHub or from a built wheel.
-UNLOCKED = frozenset({"contingency-py", "contingency-dsl-py", "contingency-core"})
+UNLOCKED = frozenset(
+    {"operantkit-contingency-py", "operantkit-contingency-dsl-py", "contingency-core"}
+)
 #: Environment markers are evaluated for this platform, whatever runs the test.
 MARKER_ENV = {
     "python_version": "3.11",
