@@ -13,16 +13,14 @@ contingency-py is a Python library that decides when a reinforcer is delivered. 
 ## Installation
 
 
-Python 3.11 or newer. contingency-py is not on PyPI yet. Install it from GitHub together with its parser, [contingency-dsl-py](https://github.com/OperantKit/contingency-dsl-py):
+Python 3.11 or newer. Install from PyPI. The distribution is named `operantkit-contingency-py`; the import name is `contingency`. Its parser, [contingency-dsl-py](https://github.com/OperantKit/contingency-dsl-py), is installed with it:
 
 ```bash
-# Until the PyPI release, install from GitHub together with its OperantKit dependencies.
-pip install git+https://github.com/OperantKit/contingency-dsl-py \
-            git+https://github.com/OperantKit/contingency-py
+pip install operantkit-contingency-py
 pip install gymnasium numpy     # optional: only for the Gymnasium environments
 ```
 
-pip resolves the dependencies between them, and `pip check` reports nothing. To install the test and Gymnasium dependencies at fixed versions, run `pip install -c requirements.lock -e ".[test,gym]"` in a clone after installing contingency-dsl-py; `requirements.lock` does not pin the OperantKit packages.
+To install the test and Gymnasium dependencies at fixed versions, run `pip install -c requirements.lock -e ".[test,gym]"` in a clone; `requirements.lock` does not pin the OperantKit packages.
 
 ## Example
 
@@ -112,7 +110,7 @@ print(n_sr)  # 21
 
 ## Limitations
 
-- Not on PyPI yet, and the API can still change (development status: alpha).
+- The API can still change (development status: alpha).
 - This is a library, not a session program: it has no clock of its own. Your program calls `step` with the current time; timing accuracy depends on that program and on the hardware.
 - The seeded fixtures (VR, VI, VT, RR, RI, RT, matching-to-sample, go/no-go) are pinned to Python's `random.Random(seed)`. An implementation with another random number generator can match them only approximately.
 - The virtual and Gymnasium subjects are models. They show that the program delivers the schedule you wrote, not what an animal will do.
@@ -143,8 +141,7 @@ These are recorded, not fixed: neither implementation is changed to match the ot
 ```bash
 git clone https://github.com/OperantKit/contingency-py && cd contingency-py
 python -m venv .venv
-.venv/bin/python -m pip install --no-deps git+https://github.com/OperantKit/contingency-dsl-py -e .
-.venv/bin/python -m pip install pytest pytest-cov hypothesis gymnasium numpy
+.venv/bin/python -m pip install -e ".[test,gym]"
 .venv/bin/pytest
 ```
 

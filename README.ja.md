@@ -13,16 +13,14 @@ contingency-py は、強化子をいつ提示するかを決める Python のラ
 ## インストール
 
 
-Python 3.11 以上が必要です。contingency-py はまだ PyPI に登録されていません。本体と、式を読む [contingency-dsl-py](https://github.com/OperantKit/contingency-dsl-py) を一緒に GitHub から入れます。
+Python 3.11 以上が必要です。PyPI から入れます。配布名は `operantkit-contingency-py`、import 名は `contingency` です。式を読む [contingency-dsl-py](https://github.com/OperantKit/contingency-dsl-py) も一緒に入ります。
 
 ```bash
-# PyPI に公開されるまでは、OperantKit の依存と一緒に GitHub から入れる。
-pip install git+https://github.com/OperantKit/contingency-dsl-py \
-            git+https://github.com/OperantKit/contingency-py
+pip install operantkit-contingency-py
 pip install gymnasium numpy     # 任意: Gymnasium 環境を使うときだけ
 ```
 
-依存は pip が解決するので、`pip check` は何も報告しません。テストと Gymnasium の依存を固定版で入れるときは、contingency-dsl-py を入れた後に、clone した中で `pip install -c requirements.lock -e ".[test,gym]"` を実行します。`requirements.lock` は OperantKit のパッケージの版を固定しません。
+テストと Gymnasium の依存を固定版で入れるときは、clone した中で `pip install -c requirements.lock -e ".[test,gym]"` を実行します。`requirements.lock` は OperantKit のパッケージの版を固定しません。
 
 ## 例
 
@@ -112,7 +110,7 @@ print(n_sr)  # 21
 
 ## 制限
 
-- まだ PyPI に登録されておらず、API は変わることがあります（開発段階: alpha）。
+- API は変わることがあります（開発段階: alpha）。
 - これはライブラリであって、セッションを動かすプログラムではありません。自前の時計を持たず、呼び出す側のプログラムが現在時刻を付けて `step` を呼びます。時間の精度はそのプログラムとハードウェアで決まります。
 - 種付きの fixture（VR・VI・VT・RR・RI・RT・見本合わせ・Go/No-Go）は Python の `random.Random(seed)` に合わせて固定されています。別の乱数生成器を使う実装は、これらと近似的にしか一致しません。
 - 仮想被験体と Gymnasium の被験体はモデルです。書いたスケジュールどおりにプログラムが強化子を提示することは示しますが、動物がどう振る舞うかは示しません。
@@ -143,8 +141,7 @@ Swift 原典にあるのは FR・CRF・EXT・FI・FT・VI・VR・VT・Alternativ
 ```bash
 git clone https://github.com/OperantKit/contingency-py && cd contingency-py
 python -m venv .venv
-.venv/bin/python -m pip install --no-deps git+https://github.com/OperantKit/contingency-dsl-py -e .
-.venv/bin/python -m pip install pytest pytest-cov hypothesis gymnasium numpy
+.venv/bin/python -m pip install -e ".[test,gym]"
 .venv/bin/pytest
 ```
 

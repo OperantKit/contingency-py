@@ -7,9 +7,7 @@ contingency-py is part of OperantKit, a set of Python/Rust packages for designin
 ## Install
 
 ```bash
-# Until the PyPI release, install from GitHub together with its OperantKit dependencies.
-pip install git+https://github.com/OperantKit/contingency-dsl-py \
-            git+https://github.com/OperantKit/contingency-py
+pip install operantkit-contingency-py
 ```
 
 ## Minimal example
