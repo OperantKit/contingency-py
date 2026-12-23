@@ -134,6 +134,7 @@ print(n_sr)  # 21
 - API は変わることがあります（開発段階: alpha）。
 - これはライブラリであって、セッションを動かすプログラムではありません。自前の時計を持たず、呼び出す側のプログラムが現在時刻を付けて `step` を呼びます。時間の精度はそのプログラムとハードウェアで決まります。
 - 種付きの fixture (VR・VI・VT・RR・RI・RT・見本合わせ・Go/No-Go) は Python の `random.Random(seed)` に合わせて固定されています。別の乱数生成器を使う実装は、これらと近似的にしか一致しません。
+- 同じ種を与えると、エンジンが引く値は CPython 3.11・3.12・3.13・3.14 で、実行中の Python の `random.Random` と一致します (macOS arm64。`tests/test_running_python_rng.py`)。Python の公式文書が版をまたいで同じ列になると[約束している](https://docs.python.org/3/library/random.html#notes-on-reproducibility)のは、互換の種の与え方をした `random()` だけです。エンジンが同じく移植している `randrange`・`shuffle`・`expovariate`・`getrandbits` の一致は、このテストで確かめた範囲に限ります。
 - 仮想被験体と Gymnasium の被験体はモデルです。書いたスケジュールどおりにプログラムが強化子を提示することは示しますが、動物がどう振る舞うかは示しません。
 
 ## MED-PC の記録で再生した結果

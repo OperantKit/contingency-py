@@ -134,6 +134,7 @@ print(n_sr)  # 21
 - The API can still change (development status: alpha).
 - This is a library, not a session program: it has no clock of its own. Your program calls `step` with the current time; timing accuracy depends on that program and on the hardware.
 - The seeded fixtures (VR, VI, VT, RR, RI, RT, matching-to-sample, go/no-go) are pinned to Python's `random.Random(seed)`. An implementation with another random number generator can match them only approximately.
+- Given the same seed, the engine draws the same values as the running interpreter's `random.Random` on CPython 3.11, 3.12, 3.13 and 3.14 (macOS arm64; `tests/test_running_python_rng.py`). Python's documentation [promises](https://docs.python.org/3/library/random.html#notes-on-reproducibility) a stable sequence across versions only for `random()` with the compatible seeder; for `randrange`, `shuffle`, `expovariate` and `getrandbits`, which the engine also ports, the match is only what those tests check.
 - The virtual and Gymnasium subjects are models. They show that the program delivers the schedule you wrote, not what an animal will do.
 
 ## Replayed against MED-PC session records
