@@ -3,18 +3,35 @@
 #
 #     maturin build --release
 #
-# The distribution is named `contingency-core` so that it never shadows the
-# `contingency` package of contingency-py in the same environment.
+# The distribution carries the `operantkit-` prefix of the OperantKit packages;
+# the module it installs is `contingency_core`. A release is a `core-vX.Y.Z` tag
+# with the same version as below (.github/workflows/publish-core.yml).
 [build-system]
 requires = ["maturin>=1.5,<2"]
 build-backend = "maturin"
 
 [project]
-name = "contingency-core"
-version = "0.0.0"
+name = "operantkit-contingency-core"
+version = "0.1.0"
 description = "contingency-rs reinforcement contingency engine as the contingency_core Python extension module."
 requires-python = ">=3.11"
-license = { text = "MIT" }
+readme = "README.md"
+license = { file = "LICENSE" }
+authors = [
+  { name = "OperantKit contributors" },
+]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Science/Research",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Rust",
+  "Topic :: Scientific/Engineering",
+]
+
+[project.urls]
+Homepage = "https://github.com/OperantKit"
+Repository = "https://github.com/OperantKit/contingency-py"
 
 [tool.maturin]
 module-name = "contingency_core"

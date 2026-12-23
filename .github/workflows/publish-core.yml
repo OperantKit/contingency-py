@@ -1,0 +1,57 @@
+# Publish the contingency_core extension module to PyPI as
+# operantkit-contingency-core. Push a `core-vX.Y.Z` tag whose version is the one
+# in core/pyproject.toml. contingency-py itself is released by publish.yml from
+# `v*` tags; it depends on this package, so release the core first.
+name: publish-core
+
+on:
+  push:
+    tags: ["core-v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  wheels:
+    uses: ./.github/workflows/wheels.yml
+
+  sdist:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Check that the tag is the version in core/pyproject.toml
+        run: |
+          version="$(python -c "import tomllib; print(tomllib.load(open('core/pyproject.toml', 'rb'))['project']['version'])")"
+          test "$GITHUB_REF_NAME" = "core-v$version"
+
+      - name: Build sdist
+        uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
+        with:
+          working-directory: core
+          command: sdist
+          args: --out dist
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: wheel-sdist
+          path: core/dist/*.tar.gz
+          if-no-files-found: error
+
+  pypi-publish:
+    needs: [wheels, sdist]
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: wheel-*
+          merge-multiple: true
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1

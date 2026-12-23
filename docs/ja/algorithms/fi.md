@@ -1,4 +1,4 @@
-# FI — 固定間隔 (Fixed Interval)
+# FI — 固定時隔 (Fixed Interval)
 
 ## 参考文献
 
@@ -12,19 +12,19 @@ the responding maintained by interval schedules of reinforcement.
 
 ## 数学的定義
 
-構築時（または前回の強化子以降）から `interval` 時間単位以上経過
+構築時 (または前回の強化子以降) から `interval` 時間単位以上経過
 した後に最初に発せられた反応が強化される。間隔中の反応はクロックを
 リセットせず、強化もされない。Tick (`event=None`) は決して強化
 しない — スケジュールは反応を要求する。
 
-判定基準（Swift オリジナル）: `numOfResponses > previousNumOfResponses
+判定基準 (Swift オリジナル): `numOfResponses > previousNumOfResponses
 AND elapsed >= interval`。
 
 ## 状態変数
 
 | 名前 | 型 | 用途 |
 |---|---|---|
-| `interval` | float (const) | 固定間隔長 (`> 0`)。 |
+| `interval` | float (const) | 固定時隔長 (`> 0`)。 |
 | `arm_time` | float | 次の反応が強化可能になる絶対時刻。`interval` に初期化。 |
 | `last_now` | float? | 単調時間チェック用。 |
 
@@ -59,12 +59,11 @@ fn step(now, event):
 - 境界等価性: `now == arm_time` の反応は強化される (`TIME_TOL` の
   余裕を伴う包含的比較)。
 
-## LimitedHold フック
+## LimitedHold の内側として
 
-- `_arm_time` (read) — 現在アーム中の失効時刻。
-- `_withdraw_and_rearm(now)` — 強化子を発生させずに
-  `arm_time = now + interval` を設定する。`LimitedHold` がウィンドウ
-  失効時に使用。
+`LimitedHold` は FI を内側に取れる。ウィンドウが失効すると、エンジンは
+強化子を出さずに `arm_time = now + interval` にする
+([limited-hold.md](limited-hold.md) 参照)。
 
 ## 決定性
 

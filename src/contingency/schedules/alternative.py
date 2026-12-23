@@ -3,8 +3,8 @@
 An Alternative schedule presents two component schedules concurrently
 on a single operandum. Both components run in parallel; reinforcement
 is delivered as soon as **either** component's criterion is met. When
-a reinforcer is delivered, **both** components are reset so that the
-next cycle starts cleanly.
+a reinforcer is delivered, **both** components start their next cycle
+from it.
 
 The canonical example combines a response-based schedule with a
 time-based schedule, e.g. ``Alternative(FR(10), FT(60.0))`` — the
@@ -33,14 +33,18 @@ Tie-breaking
 ------------
 If both components would reinforce on the same step — a rare but
 possible situation — the first component wins deterministically. The
-second component is still reset along with the first.
+second component still starts its next cycle along with the first.
 
-Reset semantics
----------------
-After a win, :meth:`reset` is invoked on **both** components so that
-each returns to its post-construction state. An external
-:meth:`reset` call clears the same state plus the Alternative's own
-monotonic-time bookkeeping.
+After a reinforcer
+------------------
+Interval components (FI, VI, RI, with or without a limited hold) time
+their next interval from the reinforcer, whichever component delivered
+it: a fixed interval is "measured from the preceding reinforcement"
+(Ferster & Skinner, 1957, chapter 2). VI and RI take the next interval
+of their series. Every other component returns to its post-construction
+state. An external :meth:`reset` call returns both components to their
+post-construction state and clears the Alternative's own monotonic-time
+bookkeeping.
 
 References
 ----------
@@ -53,29 +57,11 @@ from __future__ import annotations
 from typing import Any
 
 from contingency.entities import Outcome, ResponseEvent
-from contingency.errors import ScheduleConfigError, ScheduleStateError
+from contingency.errors import ScheduleConfigError
 from contingency.interfaces import Schedule
-from contingency.schedules._rust import engine_name, rust_compound, specs_of
+from contingency.schedules._rust import component_specs, compound_schedule
 
 __all__ = ["Alternative"]
-
-_TIME_TOL = 1e-9
-
-
-def _check_time(last_now: float | None, now: float) -> None:
-    """Raise :class:`ScheduleStateError` if ``now`` moves backwards."""
-    if last_now is not None and now < last_now - _TIME_TOL:
-        raise ScheduleStateError(
-            f"Non-monotonic time: new now={now!r} precedes previous now={last_now!r}"
-        )
-
-
-def _check_event(now: float, event: ResponseEvent | None) -> None:
-    """Raise :class:`ScheduleStateError` if ``event.time`` disagrees with ``now``."""
-    if event is not None and abs(event.time - now) > _TIME_TOL:
-        raise ScheduleStateError(
-            f"event.time ({event.time!r}) must equal now ({now!r}) within {_TIME_TOL}"
-        )
 
 
 class Alternative:
@@ -92,10 +78,16 @@ class Alternative:
     -----
     Both components are stepped on every call with the same ``now`` and
     ``event``. If either returns a reinforced :class:`Outcome`, both
-    components are reset and the reinforced outcome is propagated with
-    ``meta["alternative_winner"]`` set to ``"first"`` or ``"second"``.
-    If both would reinforce simultaneously, the first component wins;
-    both are still reset.
+    components start their next cycle and the reinforced outcome is
+    propagated with ``meta["alternative_winner"]`` set to ``"first"`` or
+    ``"second"``. If both would reinforce simultaneously, the first
+    component wins; both still start their next cycle.
+
+    The compound runs on the Rust engine. Its components must be
+    schedules of this package that run there, not yet stepped, and
+    distinct objects; otherwise the constructor raises
+    :class:`ScheduleConfigError`. The component objects themselves are
+    not stepped: the engine runs its own copies built from their specs.
 
     References
     ----------
@@ -103,7 +95,7 @@ class Alternative:
     reinforcement*. Appleton-Century-Crofts.
     """
 
-    __slots__ = ("_first", "_second", "_last_now", "_rust")
+    __slots__ = ("_first", "_second", "_rust")
 
     def __init__(self, first: Schedule, second: Schedule) -> None:
         if not isinstance(first, Schedule):
@@ -118,8 +110,7 @@ class Alternative:
             )
         self._first: Schedule = first
         self._second: Schedule = second
-        self._last_now: float | None = None
-        self._rust: Any = rust_compound(self._rust_spec())
+        self._rust: Any = compound_schedule(self._rust_spec())
 
     @property
     def first(self) -> Schedule:
@@ -131,54 +122,19 @@ class Alternative:
         """The second component schedule."""
         return self._second
 
-    def _rust_spec(self) -> dict[str, Any] | None:
-        specs = specs_of([self._first, self._second])
-        if specs is None:
-            return None
-        return {"type": "Alternative", "params": {"first": specs[0], "second": specs[1]}}
+    def _rust_spec(self) -> dict[str, Any]:
+        first, second = component_specs("Alternative", [self._first, self._second])
+        return {"type": "Alternative", "params": {"first": first, "second": second}}
 
     @property
     def engine(self) -> str:
-        """``"rust"`` when the Rust engine runs this schedule, else ``"python"``."""
-        return engine_name(self._rust)
+        """Always ``"rust"``: the Rust engine runs this schedule."""
+        return "rust"
 
     def step(self, now: float, event: ResponseEvent | None = None) -> Outcome:
-        if self._rust is not None:
-            return self._rust.step(now, event)  # type: ignore[no-any-return]
-        _check_time(self._last_now, now)
-        _check_event(now, event)
-        self._last_now = now
-
-        # Forward the same (now, event) to both components so each
-        # maintains its own state independently.
-        first_outcome = self._first.step(now, event)
-        second_outcome = self._second.step(now, event)
-
-        if first_outcome.reinforced:
-            self._first.reset()
-            self._second.reset()
-            return Outcome(
-                reinforced=True,
-                reinforcer=first_outcome.reinforcer,
-                meta={"alternative_winner": "first"},
-            )
-        if second_outcome.reinforced:
-            self._first.reset()
-            self._second.reset()
-            return Outcome(
-                reinforced=True,
-                reinforcer=second_outcome.reinforcer,
-                meta={"alternative_winner": "second"},
-            )
-        return Outcome()
+        return self._rust.step(now, event)  # type: ignore[no-any-return]
 
     def reset(self) -> None:
-        if self._rust is not None:
-            for component in (self._first, self._second):
-                component.reset()
-            self._rust = rust_compound(self._rust_spec())
-            if self._rust is not None:
-                return
-        self._first.reset()
-        self._second.reset()
-        self._last_now = None
+        for component in (self._first, self._second):
+            component.reset()
+        self._rust = compound_schedule(self._rust_spec())

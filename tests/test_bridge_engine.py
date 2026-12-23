@@ -54,13 +54,13 @@ _needs_core = pytest.mark.skipif(
 
 @pytest.mark.unit
 @pytest.mark.parametrize(("source", "cls"), _DEFAULT_PROGRAMS)
-def test_default_engine_runs_in_python_without_the_extension(
+def test_default_engine_raises_without_the_extension(
     source: str, cls: type, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    program = parse(source)
     monkeypatch.setattr(_engine, "rust_engine_available", lambda: False)
-    schedule = from_dsl(parse(source))
-    assert isinstance(schedule, cls)
-    assert schedule.engine == "python"
+    with pytest.raises(ScheduleConfigError, match="contingency_core"):
+        from_dsl(program)
 
 
 @_needs_core
@@ -84,9 +84,9 @@ def test_rust_engine_returns_the_bare_rust_schedule(source: str, cls: type) -> N
 
 @_needs_core
 @pytest.mark.integration
-def test_default_engine_keeps_a_class_rust_cannot_run_in_python() -> None:
-    # The geometric progressive ratio rounds differently in contingency-rs,
-    # so the class keeps its Python implementation even with the module.
+def test_default_engine_runs_a_geometric_pr_on_rust() -> None:
+    # contingency-rs rounds the geometric requirement half to even, as
+    # Python's round() does, so the class runs it on the Rust engine.
     schedule = from_dsl(parse("PR(geometric, start=1, ratio=2)"))
     assert isinstance(schedule, _schedules.ProgressiveRatio)
-    assert schedule.engine == "python"
+    assert schedule.engine == "rust"

@@ -44,9 +44,8 @@ from contingency.errors import ScheduleConfigError, ScheduleStateError
 __all__ = ["RustSchedule", "from_spec", "rust_engine_available"]
 
 _INSTALL_HINT = (
-    "the Rust engine needs the contingency_core extension module; build "
-    "and install it from the core/ directory of contingency-py with "
-    "maturin (see the Development section of the README)"
+    "the Rust engine needs the contingency_core extension module; install "
+    "it with: pip install operantkit-contingency-core"
 )
 
 

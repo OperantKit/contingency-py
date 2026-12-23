@@ -2,10 +2,13 @@
 
 from __future__ import annotations
 
+from typing import Any
+
 import pytest
 
 from contingency import ResponseEvent
 from contingency.engine import rust_engine_available
+from contingency.errors import ScheduleConfigError
 from contingency.schedules import (
     CRF,
     DRH,
@@ -72,12 +75,15 @@ def test_reset_replays_the_same_trace(name: str, factory: object) -> None:
     assert _trace(schedule) == first, name
 
 
-def test_without_the_extension_the_class_runs_in_python(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_without_the_extension_the_class_raises(monkeypatch: pytest.MonkeyPatch) -> None:
     import contingency.engine as engine
 
+    fi = FI(2.0)
     monkeypatch.setattr(engine, "rust_engine_available", lambda: False)
-    assert FR(3).engine == "python"
-    assert LimitedHold(FI(2.0), 1.0).engine == "python"
+    with pytest.raises(ScheduleConfigError, match="contingency_core"):
+        FR(3)
+    with pytest.raises(ScheduleConfigError, match="contingency_core"):
+        LimitedHold(fi, 1.0)
 
 
 def test_deepcopy_keeps_the_state() -> None:
@@ -91,7 +97,7 @@ def test_deepcopy_keeps_the_state() -> None:
     assert schedule.step(3.0, ResponseEvent(time=3.0)).reinforced
 
 
-def test_random_schedules_with_a_seed_run_on_rust_and_match_the_python_rng() -> None:
+def test_random_schedules_with_an_rng_run_on_rust_with_a_seed_drawn_from_it() -> None:
     import random
 
     for make in (
@@ -99,11 +105,24 @@ def test_random_schedules_with_a_seed_run_on_rust_and_match_the_python_rng() -> 
         lambda **kw: RI(2.0, **kw),
         lambda **kw: RT(2.0, **kw),
     ):
-        seeded = make(seed=7)
-        python = make(rng=random.Random(7))
-        assert seeded.engine == "rust"
-        assert python.engine == "python"
-        assert _trace(seeded) == _trace(python)
+        rng = random.Random(7)
+        from_rng = make(rng=rng)
+        assert from_rng.engine == "rust"
+        # One 63-bit draw, which advances the caller's rng once.
+        expected = random.Random(7)
+        seed = expected.getrandbits(63)
+        assert rng.getstate() == expected.getstate()
+        first = _trace(from_rng)
+        assert first == _trace(make(seed=seed))
+        from_rng.reset()
+        assert _trace(from_rng) == first
+
+
+def test_random_schedules_reject_an_rng_without_getrandbits() -> None:
+    from contingency.errors import ScheduleConfigError
+
+    with pytest.raises(ScheduleConfigError, match="random.Random"):
+        RR(0.5, rng=object())  # type: ignore[arg-type]
 
 
 def test_random_schedules_reject_rng_with_seed() -> None:
@@ -113,14 +132,15 @@ def test_random_schedules_reject_rng_with_seed() -> None:
 
     with pytest.raises(ScheduleConfigError):
         RR(0.5, rng=random.Random(1), seed=1)
-    # A seed the Rust engine cannot take keeps the schedule in Python.
-    assert RR(0.5, seed=-1).engine == "python"
+    # A seed the Rust engine cannot take raises.
+    with pytest.raises(ScheduleConfigError, match="Rust engine"):
+        RR(0.5, seed=-1)
 
 
 def test_progressive_ratio_runs_on_rust_for_the_factory_steps() -> None:
     from contingency.schedules import ProgressiveRatio, arithmetic, geometric, richardson_roberts
 
-    for step_fn in (arithmetic(2, 3), richardson_roberts()):
+    for step_fn in (arithmetic(2, 3), geometric(2, 1.5), richardson_roberts()):
         schedule = ProgressiveRatio(step_fn)
         assert schedule.engine == "rust"
         reinforced = 0
@@ -133,8 +153,20 @@ def test_progressive_ratio_runs_on_rust_for_the_factory_steps() -> None:
         schedule.reset()
         assert schedule.reinforcement_index == 0
     assert ProgressiveRatio(lambda n: n + 1).engine == "python"
-    # Rust rounds halves away from zero, Python to even: geometric stays in Python.
-    assert ProgressiveRatio(geometric(1, 2.5)).engine == "python"
+
+
+def test_geometric_pr_rounds_halves_to_even_on_rust() -> None:
+    from contingency.schedules import ProgressiveRatio, geometric
+
+    # 1, 2.5 -> 2, 6.25 -> 6, 15.625 -> 16 (halves to even, as round()).
+    step_fn = geometric(1, 2.5)
+    assert [step_fn(n) for n in range(4)] == [1, 2, 6, 16]
+    schedule = ProgressiveRatio(step_fn)
+    assert schedule.engine == "rust"
+    reinforced_at = [
+        i for i in range(1, 26) if schedule.step(float(i), ResponseEvent(time=float(i))).reinforced
+    ]
+    assert reinforced_at == [1, 3, 9, 25]
 
 
 @pytest.mark.parametrize(
@@ -179,10 +211,14 @@ def test_concurrent_cod_holds_a_rust_component_reinforcer() -> None:
     assert inside_cod == 0
 
 
-def test_arguments_beyond_the_rust_integer_width_run_in_python() -> None:
-    assert FR(2**64).engine == "python"
-    assert DRH(2**32, 1.0).engine == "python"
-    assert FI(float("inf")).engine == "python"
+@pytest.mark.parametrize(
+    "build",
+    [lambda: FR(2**64), lambda: DRH(2**32, 1.0), lambda: FI(float("inf"))],
+    ids=["FR", "DRH", "FI"],
+)
+def test_arguments_beyond_the_rust_integer_width_raise(build: Any) -> None:
+    with pytest.raises(ScheduleConfigError, match="Rust engine"):
+        build()
 
 
 def test_unseeded_schedules_leave_the_module_random_alone() -> None:

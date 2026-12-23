@@ -1,16 +1,19 @@
 """The aversive, adjusting, interlocking, percentile and trial-based
-schedule classes run on the Rust engine when it is installed.
+schedule classes run on the Rust engine.
 
-Each schedule is built twice from the same arguments: once with the Rust
-engine and once with the extension hidden (the Python implementation).
-Both must give the same outcomes, the same meta and the same public
-state on the same trajectory.
+Their trajectories (outcomes, meta and public state) are checked against
+traces recorded from the Python implementation they used to have, when
+it agreed with the Rust engine step for step
+(``fixtures/single_schedule_traces/remaining.json``).
 """
 
 from __future__ import annotations
 
 import copy
+import dataclasses
+import json
 from collections.abc import Callable
+from pathlib import Path
 from typing import Any
 
 import pytest
@@ -18,6 +21,7 @@ import pytest
 import contingency.engine as engine
 from contingency import ResponseEvent
 from contingency.engine import rust_engine_available
+from contingency.errors import ScheduleConfigError
 from contingency.schedules import FR, VR
 from contingency.schedules.adjusting import AdjustingSchedule
 from contingency.schedules.aversive import DiscriminatedAvoidance, Escape, Sidman
@@ -128,11 +132,12 @@ CASES: list[tuple[str, Factory, tuple[str, ...], tuple[str, ...]]] = [
 
 IDS = [c[0] for c in CASES]
 
+_RECORDED: dict[str, list[Any]] = json.loads(
+    (Path(__file__).parent / "fixtures" / "single_schedule_traces" / "remaining.json").read_text(
+        encoding="utf-8"
+    )
+)
 
-def _python(factory: Factory, monkeypatch: pytest.MonkeyPatch) -> Any:
-    with monkeypatch.context() as m:
-        m.setattr(engine, "rust_engine_available", lambda: False)
-        return factory()
 
 
 def _trace(schedule: Any, operanda: tuple[str, ...], attrs: tuple[str, ...]) -> list[Any]:
@@ -162,19 +167,36 @@ def test_schedule_runs_on_rust(
     assert factory().engine == "rust", name
 
 
+def _json_default(value: Any) -> Any:
+    if dataclasses.is_dataclass(value) and not isinstance(value, type):
+        return dataclasses.asdict(value)  # a TrialType
+    raise TypeError(f"not JSON serialisable: {type(value).__name__}")
+
+
+def _as_recorded(trace: list[Any]) -> list[Any]:
+    """``trace`` in the JSON shape of the recorded traces."""
+    return json.loads(
+        json.dumps(
+            [
+                [reinforced, None if r is None else list(r), meta, list(state)]
+                for reinforced, r, meta, state in trace
+            ],
+            default=_json_default,
+        )
+    )
+
+
+def test_every_case_has_a_recorded_trace() -> None:
+    assert sorted(_RECORDED) == sorted(IDS)
+
+
 @pytest.mark.parametrize(("name", "factory", "operanda", "attrs"), CASES, ids=IDS)
-def test_rust_and_python_agree(
-    name: str,
-    factory: Factory,
-    operanda: tuple[str, ...],
-    attrs: tuple[str, ...],
-    monkeypatch: pytest.MonkeyPatch,
+def test_matches_the_recorded_trace(
+    name: str, factory: Factory, operanda: tuple[str, ...], attrs: tuple[str, ...]
 ) -> None:
-    python = _python(factory, monkeypatch)
-    assert python.engine == "python"
-    rust_trace = _trace(factory(), operanda, attrs)
-    assert any(step[0] for step in rust_trace), name
-    assert rust_trace == _trace(python, operanda, attrs), name
+    trace = _trace(factory(), operanda, attrs)
+    assert any(step[0] for step in trace), name
+    assert _as_recorded(trace) == _RECORDED[name], name
 
 
 @pytest.mark.parametrize(("name", "factory", "operanda", "attrs"), CASES, ids=IDS)
@@ -215,7 +237,18 @@ def test_non_irt_percentile_stays_in_python() -> None:
     assert Percentile("latency", 50, 3).engine == "python"
 
 
-def test_a_python_consequence_keeps_the_trial_schedule_in_python() -> None:
+def test_rank_zero_percentile_runs_on_rust_and_inside_a_compound() -> None:
+    from contingency.schedules.overlay import Overlay
+
+    s = Percentile("IRT", 0, 2)
+    assert s.engine == "rust"
+    outcomes = [s.step(t, ResponseEvent(time=t)) for t in (0.0, 1.0, 3.0, 3.5, 5.5, 5.9)]
+    assert [o.reinforced for o in outcomes] == [False, False, False, False, True, False]
+    assert outcomes[4].meta["percentile_threshold"] == 0.5
+    Overlay(Percentile("IRT", 0, 2), FR(2))  # a Rust-run component: no error
+
+
+def test_a_python_consequence_is_rejected() -> None:
     class Custom:
         def step(self, now: float, event: ResponseEvent | None = None) -> Any:
             return FR(1).step(now, event)
@@ -223,22 +256,49 @@ def test_a_python_consequence_keeps_the_trial_schedule_in_python() -> None:
         def reset(self) -> None:
             pass
 
-    assert MatchingToSample(3, consequence=Custom(), seed=1).engine == "python"  # type: ignore[arg-type]
-    assert GoNoGo(false_alarm=Custom(), seed=1).engine == "python"  # type: ignore[arg-type]
+    with pytest.raises(ScheduleConfigError, match="run on the Rust engine"):
+        MatchingToSample(3, consequence=Custom(), seed=1)  # type: ignore[arg-type]
+    with pytest.raises(ScheduleConfigError, match="run on the Rust engine"):
+        GoNoGo(false_alarm=Custom(), seed=1)  # type: ignore[arg-type]
 
 
-def test_without_the_extension_they_run_in_python(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_a_stepped_or_shared_consequence_is_rejected() -> None:
+    stepped = FR(2)
+    stepped.step(1.0, ResponseEvent(time=1.0))
+    with pytest.raises(ScheduleConfigError, match="reset"):
+        MatchingToSample(3, consequence=stepped, seed=1)
+    shared = FR(1)
+    with pytest.raises(ScheduleConfigError, match="same FR object twice"):
+        GoNoGo(correct_go_schedule=shared, false_alarm=shared, seed=1)
+    stepped.reset()
+    assert MatchingToSample(3, consequence=stepped, seed=1).engine == "rust"
+
+
+def test_the_consequence_object_is_not_stepped() -> None:
+    consequence = FR(2)
+    mts = MatchingToSample(2, consequence=consequence, iti=0.0, seed=1)
+    for t in range(1, 6):
+        mts.step(float(t), ResponseEvent(time=float(t), operandum=mts.correct_operandum))
+    assert consequence.engine == "rust"
+    assert not consequence._rust._history
+
+
+def test_without_the_extension_they_raise(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(engine, "rust_engine_available", lambda: False)
-    assert Sidman(2.0, 5.0).engine == "python"
-    assert MatchingToSample(3, seed=1).engine == "python"
+    with pytest.raises(ScheduleConfigError, match="contingency_core"):
+        Sidman(2.0, 5.0)
+    with pytest.raises(ScheduleConfigError, match="contingency_core"):
+        MatchingToSample(3, seed=1)
 
 
-def test_an_old_extension_without_state_keeps_them_in_python(
+def test_an_old_extension_without_state_raises(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.setattr(engine.RustSchedule, "has_state", lambda self: False)
-    assert Sidman(2.0, 5.0).engine == "python"
-    assert GoNoGo(seed=1).engine == "python"
+    with pytest.raises(ScheduleConfigError, match="too old"):
+        Sidman(2.0, 5.0)
+    with pytest.raises(ScheduleConfigError, match="too old"):
+        GoNoGo(seed=1)
 
 
 def test_reset_without_a_seed_draws_a_new_sequence() -> None:
@@ -250,32 +310,29 @@ def test_reset_without_a_seed_draws_a_new_sequence() -> None:
     assert first != second
 
 
-def test_an_extension_whose_state_lacks_the_keys_keeps_them_in_python(
+def test_an_extension_whose_state_lacks_the_keys_raises(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     # A contingency_core built before these schedule types reported
     # state has state() but returns an empty dict for them.
     monkeypatch.setattr(engine.RustSchedule, "state", lambda self: {})
-    for schedule in (
-        Sidman(2.0, 5.0),
-        Escape(2.0, 3.0),
-        AdjustingSchedule("ratio", 2, 1),
-        InterlockingSchedule(5, 10.0),
-        Percentile("irt", 50, 3),
-        MatchingToSample(3, seed=1),
-        GoNoGo(seed=1),
+    for build in (
+        lambda: Sidman(2.0, 5.0),
+        lambda: Escape(2.0, 3.0),
+        lambda: AdjustingSchedule("ratio", 2, 1),
+        lambda: InterlockingSchedule(5, 10.0),
+        lambda: Percentile("irt", 50, 3),
+        lambda: MatchingToSample(3, seed=1),
+        lambda: GoNoGo(seed=1),
     ):
-        assert schedule.engine == "python", type(schedule).__name__
-        assert schedule.step(1.0, ResponseEvent(time=1.0)) is not None
+        with pytest.raises(ScheduleConfigError, match="too old"):
+            build()
 
 
-def test_mts_without_a_sample_phase_starts_in_choice(monkeypatch: pytest.MonkeyPatch) -> None:
-    # As after reset, and as on the Rust engine.
-    python = _python(lambda: MatchingToSample(3, seed=1), monkeypatch)
-    assert python.phase == "choice"
-    python.reset()
-    assert python.phase == "choice"
-    assert MatchingToSample(3, seed=1).phase == "choice"
-    assert _python(lambda: MatchingToSample(3, sample_duration=1.0, seed=1), monkeypatch).phase == (
-        "sample"
-    )
+def test_mts_without_a_sample_phase_starts_in_choice() -> None:
+    # As after reset.
+    schedule = MatchingToSample(3, seed=1)
+    assert schedule.phase == "choice"
+    schedule.reset()
+    assert schedule.phase == "choice"
+    assert MatchingToSample(3, sample_duration=1.0, seed=1).phase == "sample"

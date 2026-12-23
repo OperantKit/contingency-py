@@ -24,7 +24,7 @@ LOCK = ROOT / "requirements.lock"
 EXTRAS = ("test", "gym")
 #: OperantKit packages, which are installed from GitHub or from a built wheel.
 UNLOCKED = frozenset(
-    {"operantkit-contingency-py", "operantkit-contingency-dsl-py", "contingency-core"}
+    {"operantkit-contingency-py", "operantkit-contingency-dsl-py", "operantkit-contingency-core"}
 )
 #: Environment markers are evaluated for this platform, whatever runs the test.
 MARKER_ENV = {

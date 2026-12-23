@@ -5,7 +5,8 @@
 # wheel per platform covers every supported Python version.
 #
 # Targets:
-#   - Linux x86_64, manylinux2014 (built in the manylinux container)
+#   - Linux x86_64 and aarch64, manylinux2014 (built in the manylinux container,
+#     each on a runner of its own architecture)
 #   - macOS x86_64 and arm64 (both built on an arm64 runner; x86_64 is
 #     cross-compiled)
 #   - Windows x86_64
@@ -26,6 +27,8 @@ on:
       - "core/**"
       - ".github/workflows/wheels.yml"
   workflow_dispatch:
+  # publish-core.yml builds the wheels of a release with this workflow.
+  workflow_call:
 
 permissions:
   contents: read
@@ -41,6 +44,11 @@ jobs:
           - name: linux-x86_64
             os: ubuntu-latest
             target: x86_64-unknown-linux-gnu
+            manylinux: "2014"
+            smoke: true
+          - name: linux-aarch64
+            os: ubuntu-24.04-arm
+            target: aarch64-unknown-linux-gnu
             manylinux: "2014"
             smoke: true
           - name: macos-x86_64
@@ -71,7 +79,7 @@ jobs:
           working-directory: core
           target: ${{ matrix.target }}
           manylinux: ${{ matrix.manylinux || 'off' }}
-          args: --release --out dist
+          args: --release --locked --out dist
 
       - name: Import the wheel in a clean venv
         if: matrix.smoke
@@ -83,7 +91,7 @@ jobs:
           else
             py="$RUNNER_TEMP/smoke/bin/python"
           fi
-          "$py" -m pip install --no-index --find-links core/dist contingency-core
+          "$py" -m pip install --no-index --find-links core/dist operantkit-contingency-core
           "$py" -c "import contingency_core; assert len(contingency_core.SPEC_TYPES) > 0; print(len(contingency_core.SPEC_TYPES), 'spec types')"
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4

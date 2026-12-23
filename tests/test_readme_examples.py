@@ -56,6 +56,10 @@ def test_readme_has_python_examples(name: str) -> None:
 )
 def test_readme_example_runs(name: str, index: int) -> None:
     block = _blocks(name)[index]
+    if "gymnasium" in block:
+        # The Gymnasium examples need the optional ``gym`` extra.
+        pytest.importorskip("gymnasium")
+        pytest.importorskip("numpy")
     out = io.StringIO()
     with contextlib.redirect_stdout(out):
         exec(compile(block, f"{name}#{index}", "exec"), {})
