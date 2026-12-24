@@ -1,0 +1,329 @@
+{
+  "description": "MatchingToSample(n_comparisons=2, sample_duration=1, retention_interval=2, choice_timeout=3, iti=1, seed=7, correction=1): the retention interval runs from the end of the sample to the onset of the comparisons, and responses during it have no effect. The draws are those of mts-n2-seed7 (choice_1, choice_0, choice_1). Trial 0 (choice_1): sample 0-1, retention 1-3; the correct comparison at t=1 (the end of the sample) and at t=2 is ignored and at t=3, the end of the interval, is correct (default CRF). Trial 1 (choice_0) starts at t=4: retention 5-7; the wrong comparison at t=6 is ignored and at t=7.5 is incorrect. Trial 2 repeats it from t=8.5 with its own interval 9.5-11.5; choice_0 at t=10 is ignored and at t=12 is correct. Trial 3 (choice_1) starts at t=13; the comparisons come on at t=16 and the tick at t=19.5 times the choice out at t=19 as incorrect. Trial 4 repeats it from t=20.",
+  "name": "mts-retention-seed7",
+  "schedule": {
+    "params": {
+      "choice_timeout": 3.0,
+      "consequence": null,
+      "correction": {
+        "limit": 1,
+        "mode": "bounded"
+      },
+      "incorrect": null,
+      "iti": 1.0,
+      "n_comparisons": 2,
+      "retention_interval": 2.0,
+      "sample_duration": 1.0,
+      "seed": 7
+    },
+    "type": "MatchingToSample"
+  },
+  "steps": [
+    {
+      "event": null,
+      "expect": {
+        "meta": {
+          "correction_trial": false,
+          "phase": "sample",
+          "trial_index": 0
+        },
+        "reinforced": false
+      },
+      "now": 0.0
+    },
+    {
+      "event": {
+        "operandum": "choice_1",
+        "time": 1.0
+      },
+      "expect": {
+        "meta": {
+          "correction_trial": false,
+          "phase": "retention",
+          "trial_index": 0
+        },
+        "reinforced": false
+      },
+      "now": 1.0
+    },
+    {
+      "event": {
+        "operandum": "choice_1",
+        "time": 2.0
+      },
+      "expect": {
+        "meta": {
+          "correction_trial": false,
+          "phase": "retention",
+          "trial_index": 0
+        },
+        "reinforced": false
+      },
+      "now": 2.0
+    },
+    {
+      "event": {
+        "operandum": "sample",
+        "time": 2.5
+      },
+      "expect": {
+        "meta": {
+          "correction_trial": false,
+          "phase": "retention",
+          "trial_index": 0
+        },
+        "reinforced": false
+      },
+      "now": 2.5
+    },
+    {
+      "event": {
+        "operandum": "choice_1",
+        "time": 3.0
+      },
+      "expect": {
+        "meta": {
+          "correction_trial": false,
+          "phase": "iti",
+          "retention_interval": 2.0,
+          "trial_index": 0,
+          "trial_outcome": "correct"
+        },
+        "reinforced": true,
+        "reinforcer": {
+          "label": "SR+",
+          "magnitude": 1.0,
+          "time": 3.0
+        }
+      },
+      "now": 3.0
+    },
+    {
+      "event": null,
+      "expect": {
+        "meta": {
+          "correction_trial": false,
+          "phase": "sample",
+          "trial_index": 1
+        },
+        "reinforced": false
+      },
+      "now": 4.0
+    },
+    {
+      "event": null,
+      "expect": {
+        "meta": {
+          "correction_trial": false,
+          "phase": "retention",
+          "trial_index": 1
+        },
+        "reinforced": false
+      },
+      "now": 5.0
+    },
+    {
+      "event": {
+        "operandum": "choice_1",
+        "time": 6.0
+      },
+      "expect": {
+        "meta": {
+          "correction_trial": false,
+          "phase": "retention",
+          "trial_index": 1
+        },
+        "reinforced": false
+      },
+      "now": 6.0
+    },
+    {
+      "event": null,
+      "expect": {
+        "meta": {
+          "correction_trial": false,
+          "phase": "choice",
+          "trial_index": 1
+        },
+        "reinforced": false
+      },
+      "now": 7.0
+    },
+    {
+      "event": {
+        "operandum": "choice_1",
+        "time": 7.5
+      },
+      "expect": {
+        "meta": {
+          "correction_trial": false,
+          "phase": "iti",
+          "retention_interval": 2.0,
+          "trial_index": 1,
+          "trial_outcome": "incorrect"
+        },
+        "reinforced": false
+      },
+      "now": 7.5
+    },
+    {
+      "event": null,
+      "expect": {
+        "meta": {
+          "correction_trial": true,
+          "phase": "sample",
+          "trial_index": 2
+        },
+        "reinforced": false
+      },
+      "now": 8.5
+    },
+    {
+      "event": null,
+      "expect": {
+        "meta": {
+          "correction_trial": true,
+          "phase": "retention",
+          "trial_index": 2
+        },
+        "reinforced": false
+      },
+      "now": 9.5
+    },
+    {
+      "event": {
+        "operandum": "choice_0",
+        "time": 10.0
+      },
+      "expect": {
+        "meta": {
+          "correction_trial": true,
+          "phase": "retention",
+          "trial_index": 2
+        },
+        "reinforced": false
+      },
+      "now": 10.0
+    },
+    {
+      "event": null,
+      "expect": {
+        "meta": {
+          "correction_trial": true,
+          "phase": "choice",
+          "trial_index": 2
+        },
+        "reinforced": false
+      },
+      "now": 11.5
+    },
+    {
+      "event": {
+        "operandum": "choice_0",
+        "time": 12.0
+      },
+      "expect": {
+        "meta": {
+          "correction_trial": true,
+          "phase": "iti",
+          "retention_interval": 2.0,
+          "trial_index": 2,
+          "trial_outcome": "correct"
+        },
+        "reinforced": true,
+        "reinforcer": {
+          "label": "SR+",
+          "magnitude": 1.0,
+          "time": 12.0
+        }
+      },
+      "now": 12.0
+    },
+    {
+      "event": null,
+      "expect": {
+        "meta": {
+          "correction_trial": false,
+          "phase": "sample",
+          "trial_index": 3
+        },
+        "reinforced": false
+      },
+      "now": 13.0
+    },
+    {
+      "event": null,
+      "expect": {
+        "meta": {
+          "correction_trial": false,
+          "phase": "retention",
+          "trial_index": 3
+        },
+        "reinforced": false
+      },
+      "now": 14.0
+    },
+    {
+      "event": null,
+      "expect": {
+        "meta": {
+          "correction_trial": false,
+          "phase": "choice",
+          "trial_index": 3
+        },
+        "reinforced": false
+      },
+      "now": 16.0
+    },
+    {
+      "event": null,
+      "expect": {
+        "meta": {
+          "correction_trial": false,
+          "phase": "choice",
+          "trial_index": 3
+        },
+        "reinforced": false
+      },
+      "now": 19.0
+    },
+    {
+      "event": null,
+      "expect": {
+        "meta": {
+          "correction_trial": false,
+          "phase": "iti",
+          "retention_interval": 2.0,
+          "trial_index": 3,
+          "trial_outcome": "incorrect"
+        },
+        "reinforced": false
+      },
+      "now": 19.5
+    },
+    {
+      "event": null,
+      "expect": {
+        "meta": {
+          "correction_trial": true,
+          "phase": "sample",
+          "trial_index": 4
+        },
+        "reinforced": false
+      },
+      "now": 20.0
+    },
+    {
+      "event": null,
+      "expect": {
+        "meta": {
+          "correction_trial": true,
+          "phase": "retention",
+          "trial_index": 4
+        },
+        "reinforced": false
+      },
+      "now": 21.0
+    }
+  ]
+}

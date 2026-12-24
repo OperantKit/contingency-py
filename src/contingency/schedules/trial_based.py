@@ -25,8 +25,9 @@ Design notes
 * The state machines are driven by two kinds of input: ticks (calls to
   ``step`` with ``event=None``) that advance the internal clock, and
   response events that are evaluated during response-eligible phases.
-* During inter-trial intervals (ITI) and sample presentation, responses
-  are ignored but ticks drive phase transitions.
+* During inter-trial intervals (ITI), sample presentation and the
+  retention interval, responses are ignored but ticks drive phase
+  transitions.
 * Consequence delivery is delegated to a nested schedule: a correct
   choice fires a synthetic response event into the consequence
   schedule, returning whatever outcome it yields (typically an immediate
@@ -255,7 +256,9 @@ def _trial_schedule(spec: dict[str, Any]) -> Any:
 class MatchingToSample:
     """Matching-to-sample (MTS) discrete-trial schedule.
 
-    A trial unfolds as ``sample -> choice -> iti``:
+    A trial unfolds as ``sample -> choice -> iti``, with a retention
+    interval between the sample and the choice when ``retention_interval``
+    is above 0 (delayed matching-to-sample):
 
     1. **Sample phase** (``sample_duration`` seconds): a sample stimulus
        is presented; response events are ignored.
@@ -323,7 +326,9 @@ class MatchingToSample:
     observing_response:
         ``True``: the sample phase lasts until a response on the operandum
         ``"sample"``, which presents the comparisons (the sample stays
-        on). Requires ``sample_duration == 0``. Default ``False``.
+        on) or, with a ``retention_interval``, ends the sample and starts
+        the interval. Requires ``sample_duration == 0``. Default
+        ``False``.
     ignore_noncomparison_responses:
         ``True``: during the choice, a response to an operandum other than
         ``choice_0`` ... ``choice_{N-1}`` (such as ``"sample"``) has no
@@ -342,6 +347,19 @@ class MatchingToSample:
         in the order listed (``comparisons[0]`` on ``choice_0``), so
         listing each arrangement as its own trial type balances the
         positions within a block. ``False`` requires ``trial_types``.
+    retention_interval:
+        Time from the end of the sample to the onset of the comparisons
+        (Berryman et al., 1963; White, 1985). ``phase`` reports
+        ``"retention"``; responses have no effect and do not change the
+        interval, and one at its very end falls in the choice.
+        ``choice_timeout`` counts from the onset of the comparisons.
+        Correction trials have the interval too. Without a sample time
+        (``sample_duration == 0``, no ``observing_response``) it starts
+        with the trial. When it is above 0, the ``meta`` of the outcome
+        that scores a trial reports ``retention_interval``. ``0``
+        (default) presents the comparisons at the end of the sample.
+        Blough (1959) repeated the sample after a response during the
+        interval; this class does not offer that.
 
     Notes
     -----
@@ -361,6 +379,14 @@ class MatchingToSample:
 
     References
     ----------
+    Berryman, R., Cumming, W. W., & Nevin, J. A. (1963). Acquisition of
+    delayed matching in the pigeon. *Journal of the Experimental Analysis
+    of Behavior*, 6(1), 101-107. https://doi.org/10.1901/jeab.1963.6-101
+
+    Blough, D. S. (1959). Delayed matching in the pigeon. *Journal of the
+    Experimental Analysis of Behavior*, 2(2), 151-160.
+    https://doi.org/10.1901/jeab.1959.2-151
+
     Cumming, W. W., & Berryman, R. (1961). Some data on matching behavior
     in the pigeon. *Journal of the Experimental Analysis of Behavior*,
     4(3), 281-284. https://doi.org/10.1901/jeab.1961.4-281
@@ -369,6 +395,10 @@ class MatchingToSample:
     operant: Studies of matching-to-sample and related problems. In
     D. I. Mostofsky (Ed.), *Stimulus Generalization* (pp. 284-330).
     Stanford University Press.
+
+    White, K. G. (1985). Characteristics of forgetting functions in
+    delayed matching to sample. *Journal of the Experimental Analysis of
+    Behavior*, 44(1), 15-34. https://doi.org/10.1901/jeab.1985.44-15
     """
 
     __slots__ = (
@@ -388,6 +418,7 @@ class MatchingToSample:
         "_consequence_duration",
         "_incorrect_duration",
         "_shuffle_positions",
+        "_retention_interval",
     )
 
     def __init__(
@@ -408,6 +439,7 @@ class MatchingToSample:
         consequence_duration: float = 0.0,
         incorrect_duration: float = 0.0,
         shuffle_positions: bool = True,
+        retention_interval: float = 0.0,
     ) -> None:
         if isinstance(n_comparisons, bool) or not isinstance(n_comparisons, int):
             raise ScheduleConfigError(
@@ -441,6 +473,9 @@ class MatchingToSample:
             "incorrect_duration", incorrect_duration
         )
         self._shuffle_positions: bool = _require_bool("shuffle_positions", shuffle_positions)
+        self._retention_interval: float = _require_finite_nonnegative(
+            "retention_interval", retention_interval
+        )
         self._iti: float = _require_nonnegative("iti", iti)
         self._consequence: Schedule | None = consequence
         self._incorrect: Schedule | None = incorrect
@@ -476,6 +511,8 @@ class MatchingToSample:
         An engine that predates the settings of Cumming & Berryman (1961)
         reads past their keys too; when any of them is set, an engine
         built with ``observing_response`` must wait in the sample phase.
+        Likewise an engine built with ``retention_interval`` must start in
+        the retention phase.
         """
         spec = self._rust_spec()
         rust = _trial_schedule(spec)
@@ -490,6 +527,15 @@ class MatchingToSample:
                 raise core_too_old(
                     "MatchingToSample runs without the settings of Cumming & Berryman (1961)"
                 )
+        if self._retention_interval:
+            marker = rust_schedule(
+                {
+                    "type": "MatchingToSample",
+                    "params": {"n_comparisons": 2, "retention_interval": 1.0, "seed": 0},
+                }
+            )
+            if marker.step(0.0, None).meta.get("phase") != "retention":
+                raise core_too_old("MatchingToSample runs without the retention interval")
         if self._correction is False:
             return rust
         probe = rust_schedule(spec)
@@ -531,6 +577,8 @@ class MatchingToSample:
             params["incorrect_duration"] = self._incorrect_duration
         if not self._shuffle_positions:
             params["shuffle_positions"] = False
+        if self._retention_interval:
+            params["retention_interval"] = self._retention_interval
         _optional_specs(
             "MatchingToSample",
             params,
@@ -586,6 +634,11 @@ class MatchingToSample:
     def choice_timeout(self) -> float | None:
         """The choice limit; ``None`` keeps the comparisons on until a choice."""
         return self._choice_timeout
+
+    @property
+    def retention_interval(self) -> float:
+        """Time from the end of the sample to the comparisons; ``0`` without one."""
+        return self._retention_interval
 
     @property
     def current_trial_type(self) -> TrialType | None:

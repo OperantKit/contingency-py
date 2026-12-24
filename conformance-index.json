@@ -359,6 +359,13 @@
     },
     {
       "kind": "stochastic",
+      "path": "trial/mts_retention_seed7.json",
+      "sha256": "a95b61cebebe49cb2b3db85a73d29c125f620f5e107a2f4f11acc1300df213ad",
+      "steps": 22,
+      "type": "MatchingToSample"
+    },
+    {
+      "kind": "stochastic",
       "path": "trial/mts_trialtypes_seed3.json",
       "sha256": "0de91b35401e9133fa19becf9626ffc657785936e683c855403cbab3b3c5d58b",
       "steps": 13,

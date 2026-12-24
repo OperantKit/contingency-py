@@ -1539,6 +1539,67 @@ def define_fixtures() -> list[tuple[Path, FixtureSpec]]:
         (CONFORMANCE_DIR / "trial" / "mts_n2_seed7_correction1.json", mts_corr)
     )
 
+    mts_ret = FixtureSpec(
+        name="mts-retention-seed7",
+        description=(
+            "MatchingToSample(n_comparisons=2, sample_duration=1, "
+            "retention_interval=2, choice_timeout=3, iti=1, seed=7, "
+            "correction=1): the retention interval runs from the end of the "
+            "sample to the onset of the comparisons, and responses during it "
+            "have no effect. The draws are those of mts-n2-seed7 (choice_1, "
+            "choice_0, choice_1). Trial 0 (choice_1): sample 0-1, retention "
+            "1-3; the correct comparison at t=1 (the end of the sample) and "
+            "at t=2 is ignored and at t=3, the end of the interval, is "
+            "correct (default CRF). Trial 1 (choice_0) starts at t=4: "
+            "retention 5-7; the wrong comparison at t=6 is ignored and at "
+            "t=7.5 is incorrect. Trial 2 repeats it from t=8.5 with its own "
+            "interval 9.5-11.5; choice_0 at t=10 is ignored and at t=12 is "
+            "correct. Trial 3 (choice_1) starts at t=13; the comparisons "
+            "come on at t=16 and the tick at t=19.5 times the choice out at "
+            "t=19 as incorrect. Trial 4 repeats it from t=20."
+        ),
+        schedule={
+            "type": "MatchingToSample",
+            "params": {
+                "n_comparisons": 2,
+                "sample_duration": 1.0,
+                "retention_interval": 2.0,
+                "choice_timeout": 3.0,
+                "consequence": None,
+                "incorrect": None,
+                "iti": 1.0,
+                "seed": 7,
+                "correction": {"mode": "bounded", "limit": 1},
+            },
+        },
+    )
+    for t, op in (
+        (0.0, None),
+        (1.0, "choice_1"),
+        (2.0, "choice_1"),
+        (2.5, "sample"),
+        (3.0, "choice_1"),
+        (4.0, None),
+        (5.0, None),
+        (6.0, "choice_1"),
+        (7.0, None),
+        (7.5, "choice_1"),
+        (8.5, None),
+        (9.5, None),
+        (10.0, "choice_0"),
+        (11.5, None),
+        (12.0, "choice_0"),
+        (13.0, None),
+        (14.0, None),
+        (16.0, None),
+        (19.0, None),
+        (19.5, None),
+        (20.0, None),
+        (21.0, None),
+    ):
+        mts_ret.add(now=t, event=None if op is None else {"time": t, "operandum": op})
+    fixtures.append((CONFORMANCE_DIR / "trial" / "mts_retention_seed7.json", mts_ret))
+
     gonogo = FixtureSpec(
         name="gonogo-p05-seed1",
         description=(

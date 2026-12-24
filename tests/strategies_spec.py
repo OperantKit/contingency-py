@@ -179,6 +179,9 @@ def _mts(inner: st.SearchStrategy[Spec]) -> st.SearchStrategy[Spec]:
         {"n_comparisons": st.integers(2, 4), "seed": seeds},
         {
             "sample_duration": st.one_of(st.just("__absent__"), st.sampled_from([0.0, 0.5, 1.0])),
+            "retention_interval": st.one_of(
+                st.just("__absent__"), st.sampled_from([0.0, 0.5, 2.0])
+            ),
             "choice_timeout": st.one_of(st.just("__absent__"), seconds),
             "iti": st.one_of(st.just("__absent__"), st.sampled_from([0.5, 1.0, 2.0])),
             "consequence": _optional_nested(inner),

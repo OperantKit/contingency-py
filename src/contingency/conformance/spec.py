@@ -386,6 +386,7 @@ def build_schedule_from_spec(spec: dict[str, Any]) -> Schedule:
             ),
             correction=_correction_from_spec(params.get("correction")),
             observing_response=params.get("observing_response", False),
+            retention_interval=params.get("retention_interval", 0.0),
             ignore_noncomparison_responses=params.get(
                 "ignore_noncomparison_responses", False
             ),
