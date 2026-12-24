@@ -26,7 +26,10 @@ Spec = dict[str, Any]
 Step = tuple[float, str | None, bool]
 
 SEEDED_TYPES = frozenset(
-    {"VR", "RR", "VI", "RI", "VT", "RT", "DeltaP", "MatchingToSample", "GoNoGo"}
+    {
+        "VR", "RR", "VI", "RI", "VT", "RT", "DeltaP",
+        "MatchingToSample", "GoNoGo", "ProbabilisticReversal",
+    }
 )
 
 seeds = st.integers(0, 2**32 - 1)
@@ -112,9 +115,33 @@ def _adjusting() -> st.SearchStrategy[Spec]:
     return build()
 
 
+def _reversal() -> st.SearchStrategy[Spec]:
+    @st.composite
+    def build(draw: st.DrawFn) -> Spec:
+        params: dict[str, Any] = {
+            "iti": draw(st.sampled_from([0.0, 0.5, 5.0])),
+            "high_probability": draw(st.floats(0.5, 1.0, allow_nan=False)),
+            "low_probability": draw(st.floats(0.0, 0.4, allow_nan=False)),
+            "criterion": draw(st.integers(1, 4)),
+            "omission_resets_count": draw(st.booleans()),
+            "seed": draw(seeds),
+        }
+        if draw(st.booleans()):
+            params["choice_timeout"] = draw(seconds)
+            params["omission_timeout"] = draw(st.sampled_from([0.0, 2.0]))
+        if draw(st.booleans()):
+            params["max_reversals"] = draw(st.integers(0, 3))
+        if draw(st.booleans()):
+            params["initial_high"] = draw(st.integers(0, 1))
+        return {"type": "ProbabilisticReversal", "params": params}
+
+    return build()
+
+
 def _leaf_strategies() -> dict[str, st.SearchStrategy[Spec]]:
     return {
         "FR": _spec("FR", n=counts),
+        "ProbabilisticReversal": _reversal(),
         "CRF": _spec("CRF"),
         "EXT": _spec("EXT"),
         "VR": _spec("VR", mean=st.integers(1, 20).map(float), n_intervals=n_intervals, seed=seeds),

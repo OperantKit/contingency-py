@@ -1,0 +1,3061 @@
+{
+  "description": "ProbabilisticReversal(high_probability=0.8, low_probability=0.2, criterion=8, iti=15, choice_timeout=10, omission_resets_count=true, seed=5). Order of the draws: the first high side, then one draw per choice. Each trial has one tick 1 after its start or a choice; the side chosen changes every eleven trials, and every nineteenth trial is omitted, which sets the count to 0.",
+  "name": "reversal-p80-criterion8-seed5",
+  "schedule": {
+    "params": {
+      "choice_timeout": 10.0,
+      "criterion": 8,
+      "high_probability": 0.8,
+      "iti": 15.0,
+      "low_probability": 0.2,
+      "omission_resets_count": true,
+      "seed": 5
+    },
+    "type": "ProbabilisticReversal"
+  },
+  "steps": [
+    {
+      "event": {
+        "operandum": "choice_0",
+        "time": 1.0
+      },
+      "expect": {
+        "meta": {
+          "choice": "choice_0",
+          "consecutive_high": 0,
+          "high_operandum": "choice_1",
+          "omissions": 0,
+          "phase": "iti",
+          "reversals": 0,
+          "reversed": false,
+          "trial_ended": 1.0,
+          "trial_index": 0,
+          "trial_outcome": "low",
+          "trial_started": 1.0
+        },
+        "reinforced": false
+      },
+      "now": 1.0
+    },
+    {
+      "event": {
+        "operandum": "choice_0",
+        "time": 17.0
+      },
+      "expect": {
+        "meta": {
+          "choice": "choice_0",
+          "consecutive_high": 0,
+          "high_operandum": "choice_1",
+          "omissions": 0,
+          "phase": "iti",
+          "reversals": 0,
+          "reversed": false,
+          "trial_ended": 17.0,
+          "trial_index": 1,
+          "trial_outcome": "low",
+          "trial_started": 16.0
+        },
+        "reinforced": false
+      },
+      "now": 17.0
+    },
+    {
+      "event": {
+        "operandum": "choice_0",
+        "time": 33.0
+      },
+      "expect": {
+        "meta": {
+          "choice": "choice_0",
+          "consecutive_high": 0,
+          "high_operandum": "choice_1",
+          "omissions": 0,
+          "phase": "iti",
+          "reversals": 0,
+          "reversed": false,
+          "trial_ended": 33.0,
+          "trial_index": 2,
+          "trial_outcome": "low",
+          "trial_started": 32.0
+        },
+        "reinforced": false
+      },
+      "now": 33.0
+    },
+    {
+      "event": {
+        "operandum": "choice_0",
+        "time": 49.0
+      },
+      "expect": {
+        "meta": {
+          "choice": "choice_0",
+          "consecutive_high": 0,
+          "high_operandum": "choice_1",
+          "omissions": 0,
+          "phase": "iti",
+          "reversals": 0,
+          "reversed": false,
+          "trial_ended": 49.0,
+          "trial_index": 3,
+          "trial_outcome": "low",
+          "trial_started": 48.0
+        },
+        "reinforced": false
+      },
+      "now": 49.0
+    },
+    {
+      "event": {
+        "operandum": "choice_0",
+        "time": 65.0
+      },
+      "expect": {
+        "meta": {
+          "choice": "choice_0",
+          "consecutive_high": 0,
+          "high_operandum": "choice_1",
+          "omissions": 0,
+          "phase": "iti",
+          "reversals": 0,
+          "reversed": false,
+          "trial_ended": 65.0,
+          "trial_index": 4,
+          "trial_outcome": "low",
+          "trial_started": 64.0
+        },
+        "reinforced": false
+      },
+      "now": 65.0
+    },
+    {
+      "event": {
+        "operandum": "choice_0",
+        "time": 81.0
+      },
+      "expect": {
+        "meta": {
+          "choice": "choice_0",
+          "consecutive_high": 0,
+          "high_operandum": "choice_1",
+          "omissions": 0,
+          "phase": "iti",
+          "reversals": 0,
+          "reversed": false,
+          "trial_ended": 81.0,
+          "trial_index": 5,
+          "trial_outcome": "low",
+          "trial_started": 80.0
+        },
+        "reinforced": true,
+        "reinforcer": {
+          "label": "SR+",
+          "magnitude": 1.0,
+          "time": 81.0
+        }
+      },
+      "now": 81.0
+    },
+    {
+      "event": {
+        "operandum": "choice_0",
+        "time": 97.0
+      },
+      "expect": {
+        "meta": {
+          "choice": "choice_0",
+          "consecutive_high": 0,
+          "high_operandum": "choice_1",
+          "omissions": 0,
+          "phase": "iti",
+          "reversals": 0,
+          "reversed": false,
+          "trial_ended": 97.0,
+          "trial_index": 6,
+          "trial_outcome": "low",
+          "trial_started": 96.0
+        },
+        "reinforced": false
+      },
+      "now": 97.0
+    },
+    {
+      "event": {
+        "operandum": "choice_0",
+        "time": 113.0
+      },
+      "expect": {
+        "meta": {
+          "choice": "choice_0",
+          "consecutive_high": 0,
+          "high_operandum": "choice_1",
+          "omissions": 0,
+          "phase": "iti",
+          "reversals": 0,
+          "reversed": false,
+          "trial_ended": 113.0,
+          "trial_index": 7,
+          "trial_outcome": "low",
+          "trial_started": 112.0
+        },
+        "reinforced": false
+      },
+      "now": 113.0
+    },
+    {
+      "event": {
+        "operandum": "choice_0",
+        "time": 129.0
+      },
+      "expect": {
+        "meta": {
+          "choice": "choice_0",
+          "consecutive_high": 0,
+          "high_operandum": "choice_1",
+          "omissions": 0,
+          "phase": "iti",
+          "reversals": 0,
+          "reversed": false,
+          "trial_ended": 129.0,
+          "trial_index": 8,
+          "trial_outcome": "low",
+          "trial_started": 128.0
+        },
+        "reinforced": false
+      },
+      "now": 129.0
+    },
+    {
+      "event": {
+        "operandum": "choice_0",
+        "time": 145.0
+      },
+      "expect": {
+        "meta": {
+          "choice": "choice_0",
+          "consecutive_high": 0,
+          "high_operandum": "choice_1",
+          "omissions": 0,
+          "phase": "iti",
+          "reversals": 0,
+          "reversed": false,
+          "trial_ended": 145.0,
+          "trial_index": 9,
+          "trial_outcome": "low",
+          "trial_started": 144.0
+        },
+        "reinforced": false
+      },
+      "now": 145.0
+    },
+    {
+      "event": {
+        "operandum": "choice_0",
+        "time": 161.0
+      },
+      "expect": {
+        "meta": {
+          "choice": "choice_0",
+          "consecutive_high": 0,
+          "high_operandum": "choice_1",
+          "omissions": 0,
+          "phase": "iti",
+          "reversals": 0,
+          "reversed": false,
+          "trial_ended": 161.0,
+          "trial_index": 10,
+          "trial_outcome": "low",
+          "trial_started": 160.0
+        },
+        "reinforced": true,
+        "reinforcer": {
+          "label": "SR+",
+          "magnitude": 1.0,
+          "time": 161.0
+        }
+      },
+      "now": 161.0
+    },
+    {
+      "event": {
+        "operandum": "choice_1",
+        "time": 177.0
+      },
+      "expect": {
+        "meta": {
+          "choice": "choice_1",
+          "consecutive_high": 1,
+          "high_operandum": "choice_1",
+          "omissions": 0,
+          "phase": "iti",
+          "reversals": 0,
+          "reversed": false,
+          "trial_ended": 177.0,
+          "trial_index": 11,
+          "trial_outcome": "high",
+          "trial_started": 176.0
+        },
+        "reinforced": true,
+        "reinforcer": {
+          "label": "SR+",
+          "magnitude": 1.0,
+          "time": 177.0
+        }
+      },
+      "now": 177.0
+    },
+    {
+      "event": {
+        "operandum": "choice_1",
+        "time": 193.0
+      },
+      "expect": {
+        "meta": {
+          "choice": "choice_1",
+          "consecutive_high": 2,
+          "high_operandum": "choice_1",
+          "omissions": 0,
+          "phase": "iti",
+          "reversals": 0,
+          "reversed": false,
+          "trial_ended": 193.0,
+          "trial_index": 12,
+          "trial_outcome": "high",
+          "trial_started": 192.0
+        },
+        "reinforced": true,
+        "reinforcer": {
+          "label": "SR+",
+          "magnitude": 1.0,
+          "time": 193.0
+        }
+      },
+      "now": 193.0
+    },
+    {
+      "event": {
+        "operandum": "choice_1",
+        "time": 209.0
+      },
+      "expect": {
+        "meta": {
+          "choice": "choice_1",
+          "consecutive_high": 3,
+          "high_operandum": "choice_1",
+          "omissions": 0,
+          "phase": "iti",
+          "reversals": 0,
+          "reversed": false,
+          "trial_ended": 209.0,
+          "trial_index": 13,
+          "trial_outcome": "high",
+          "trial_started": 208.0
+        },
+        "reinforced": true,
+        "reinforcer": {
+          "label": "SR+",
+          "magnitude": 1.0,
+          "time": 209.0
+        }
+      },
+      "now": 209.0
+    },
+    {
+      "event": {
+        "operandum": "choice_1",
+        "time": 225.0
+      },
+      "expect": {
+        "meta": {
+          "choice": "choice_1",
+          "consecutive_high": 4,
+          "high_operandum": "choice_1",
+          "omissions": 0,
+          "phase": "iti",
+          "reversals": 0,
+          "reversed": false,
+          "trial_ended": 225.0,
+          "trial_index": 14,
+          "trial_outcome": "high",
+          "trial_started": 224.0
+        },
+        "reinforced": true,
+        "reinforcer": {
+          "label": "SR+",
+          "magnitude": 1.0,
+          "time": 225.0
+        }
+      },
+      "now": 225.0
+    },
+    {
+      "event": {
+        "operandum": "choice_1",
+        "time": 241.0
+      },
+      "expect": {
+        "meta": {
+          "choice": "choice_1",
+          "consecutive_high": 5,
+          "high_operandum": "choice_1",
+          "omissions": 0,
+          "phase": "iti",
+          "reversals": 0,
+          "reversed": false,
+          "trial_ended": 241.0,
+          "trial_index": 15,
+          "trial_outcome": "high",
+          "trial_started": 240.0
+        },
+        "reinforced": true,
+        "reinforcer": {
+          "label": "SR+",
+          "magnitude": 1.0,
+          "time": 241.0
+        }
+      },
+      "now": 241.0
+    },
+    {
+      "event": {
+        "operandum": "choice_1",
+        "time": 257.0
+      },
+      "expect": {
+        "meta": {
+          "choice": "choice_1",
+          "consecutive_high": 6,
+          "high_operandum": "choice_1",
+          "omissions": 0,
+          "phase": "iti",
+          "reversals": 0,
+          "reversed": false,
+          "trial_ended": 257.0,
+          "trial_index": 16,
+          "trial_outcome": "high",
+          "trial_started": 256.0
+        },
+        "reinforced": true,
+        "reinforcer": {
+          "label": "SR+",
+          "magnitude": 1.0,
+          "time": 257.0
+        }
+      },
+      "now": 257.0
+    },
+    {
+      "event": {
+        "operandum": "choice_1",
+        "time": 273.0
+      },
+      "expect": {
+        "meta": {
+          "choice": "choice_1",
+          "consecutive_high": 7,
+          "high_operandum": "choice_1",
+          "omissions": 0,
+          "phase": "iti",
+          "reversals": 0,
+          "reversed": false,
+          "trial_ended": 273.0,
+          "trial_index": 17,
+          "trial_outcome": "high",
+          "trial_started": 272.0
+        },
+        "reinforced": true,
+        "reinforcer": {
+          "label": "SR+",
+          "magnitude": 1.0,
+          "time": 273.0
+        }
+      },
+      "now": 273.0
+    },
+    {
+      "event": null,
+      "expect": {
+        "meta": {
+          "consecutive_high": 7,
+          "high_operandum": "choice_1",
+          "omissions": 0,
+          "phase": "trial",
+          "reversals": 0,
+          "trial_index": 18,
+          "trial_started": 288.0
+        },
+        "reinforced": false
+      },
+      "now": 289.0
+    },
+    {
+      "event": {
+        "operandum": "choice_1",
+        "time": 314.0
+      },
+      "expect": {
+        "meta": {
+          "choice": "choice_1",
+          "consecutive_high": 1,
+          "high_operandum": "choice_1",
+          "omissions": 1,
+          "phase": "iti",
+          "reversals": 0,
+          "reversed": false,
+          "trial_ended": 314.0,
+          "trial_index": 19,
+          "trial_outcome": "high",
+          "trial_started": 313.0
+        },
+        "reinforced": false
+      },
+      "now": 314.0
+    },
+    {
+      "event": {
+        "operandum": "choice_1",
+        "time": 330.0
+      },
+      "expect": {
+        "meta": {
+          "choice": "choice_1",
+          "consecutive_high": 2,
+          "high_operandum": "choice_1",
+          "omissions": 1,
+          "phase": "iti",
+          "reversals": 0,
+          "reversed": false,
+          "trial_ended": 330.0,
+          "trial_index": 20,
+          "trial_outcome": "high",
+          "trial_started": 329.0
+        },
+        "reinforced": true,
+        "reinforcer": {
+          "label": "SR+",
+          "magnitude": 1.0,
+          "time": 330.0
+        }
+      },
+      "now": 330.0
+    },
+    {
+      "event": {
+        "operandum": "choice_1",
+        "time": 346.0
+      },
+      "expect": {
+        "meta": {
+          "choice": "choice_1",
+          "consecutive_high": 3,
+          "high_operandum": "choice_1",
+          "omissions": 1,
+          "phase": "iti",
+          "reversals": 0,
+          "reversed": false,
+          "trial_ended": 346.0,
+          "trial_index": 21,
+          "trial_outcome": "high",
+          "trial_started": 345.0
+        },
+        "reinforced": true,
+        "reinforcer": {
+          "label": "SR+",
+          "magnitude": 1.0,
+          "time": 346.0
+        }
+      },
+      "now": 346.0
+    },
+    {
+      "event": {
+        "operandum": "choice_0",
+        "time": 362.0
+      },
+      "expect": {
+        "meta": {
+          "choice": "choice_0",
+          "consecutive_high": 0,
+          "high_operandum": "choice_1",
+          "omissions": 1,
+          "phase": "iti",
+          "reversals": 0,
+          "reversed": false,
+          "trial_ended": 362.0,
+          "trial_index": 22,
+          "trial_outcome": "low",
+          "trial_started": 361.0
+        },
+        "reinforced": false
+      },
+      "now": 362.0
+    },
+    {
+      "event": {
+        "operandum": "choice_0",
+        "time": 378.0
+      },
+      "expect": {
+        "meta": {
+          "choice": "choice_0",
+          "consecutive_high": 0,
+          "high_operandum": "choice_1",
+          "omissions": 1,
+          "phase": "iti",
+          "reversals": 0,
+          "reversed": false,
+          "trial_ended": 378.0,
+          "trial_index": 23,
+          "trial_outcome": "low",
+          "trial_started": 377.0
+        },
+        "reinforced": true,
+        "reinforcer": {
+          "label": "SR+",
+          "magnitude": 1.0,
+          "time": 378.0
+        }
+      },
+      "now": 378.0
+    },
+    {
+      "event": {
+        "operandum": "choice_0",
+        "time": 394.0
+      },
+      "expect": {
+        "meta": {
+          "choice": "choice_0",
+          "consecutive_high": 0,
+          "high_operandum": "choice_1",
+          "omissions": 1,
+          "phase": "iti",
+          "reversals": 0,
+          "reversed": false,
+          "trial_ended": 394.0,
+          "trial_index": 24,
+          "trial_outcome": "low",
+          "trial_started": 393.0
+        },
+        "reinforced": false
+      },
+      "now": 394.0
+    },
+    {
+      "event": {
+        "operandum": "choice_0",
+        "time": 410.0
+      },
+      "expect": {
+        "meta": {
+          "choice": "choice_0",
+          "consecutive_high": 0,
+          "high_operandum": "choice_1",
+          "omissions": 1,
+          "phase": "iti",
+          "reversals": 0,
+          "reversed": false,
+          "trial_ended": 410.0,
+          "trial_index": 25,
+          "trial_outcome": "low",
+          "trial_started": 409.0
+        },
+        "reinforced": true,
+        "reinforcer": {
+          "label": "SR+",
+          "magnitude": 1.0,
+          "time": 410.0
+        }
+      },
+      "now": 410.0
+    },
+    {
+      "event": {
+        "operandum": "choice_0",
+        "time": 426.0
+      },
+      "expect": {
+        "meta": {
+          "choice": "choice_0",
+          "consecutive_high": 0,
+          "high_operandum": "choice_1",
+          "omissions": 1,
+          "phase": "iti",
+          "reversals": 0,
+          "reversed": false,
+          "trial_ended": 426.0,
+          "trial_index": 26,
+          "trial_outcome": "low",
+          "trial_started": 425.0
+        },
+        "reinforced": true,
+        "reinforcer": {
+          "label": "SR+",
+          "magnitude": 1.0,
+          "time": 426.0
+        }
+      },
+      "now": 426.0
+    },
+    {
+      "event": {
+        "operandum": "choice_0",
+        "time": 442.0
+      },
+      "expect": {
+        "meta": {
+          "choice": "choice_0",
+          "consecutive_high": 0,
+          "high_operandum": "choice_1",
+          "omissions": 1,
+          "phase": "iti",
+          "reversals": 0,
+          "reversed": false,
+          "trial_ended": 442.0,
+          "trial_index": 27,
+          "trial_outcome": "low",
+          "trial_started": 441.0
+        },
+        "reinforced": false
+      },
+      "now": 442.0
+    },
+    {
+      "event": {
+        "operandum": "choice_0",
+        "time": 458.0
+      },
+      "expect": {
+        "meta": {
+          "choice": "choice_0",
+          "consecutive_high": 0,
+          "high_operandum": "choice_1",
+          "omissions": 1,
+          "phase": "iti",
+          "reversals": 0,
+          "reversed": false,
+          "trial_ended": 458.0,
+          "trial_index": 28,
+          "trial_outcome": "low",
+          "trial_started": 457.0
+        },
+        "reinforced": false
+      },
+      "now": 458.0
+    },
+    {
+      "event": {
+        "operandum": "choice_0",
+        "time": 474.0
+      },
+      "expect": {
+        "meta": {
+          "choice": "choice_0",
+          "consecutive_high": 0,
+          "high_operandum": "choice_1",
+          "omissions": 1,
+          "phase": "iti",
+          "reversals": 0,
+          "reversed": false,
+          "trial_ended": 474.0,
+          "trial_index": 29,
+          "trial_outcome": "low",
+          "trial_started": 473.0
+        },
+        "reinforced": false
+      },
+      "now": 474.0
+    },
+    {
+      "event": {
+        "operandum": "choice_0",
+        "time": 490.0
+      },
+      "expect": {
+        "meta": {
+          "choice": "choice_0",
+          "consecutive_high": 0,
+          "high_operandum": "choice_1",
+          "omissions": 1,
+          "phase": "iti",
+          "reversals": 0,
+          "reversed": false,
+          "trial_ended": 490.0,
+          "trial_index": 30,
+          "trial_outcome": "low",
+          "trial_started": 489.0
+        },
+        "reinforced": false
+      },
+      "now": 490.0
+    },
+    {
+      "event": {
+        "operandum": "choice_0",
+        "time": 506.0
+      },
+      "expect": {
+        "meta": {
+          "choice": "choice_0",
+          "consecutive_high": 0,
+          "high_operandum": "choice_1",
+          "omissions": 1,
+          "phase": "iti",
+          "reversals": 0,
+          "reversed": false,
+          "trial_ended": 506.0,
+          "trial_index": 31,
+          "trial_outcome": "low",
+          "trial_started": 505.0
+        },
+        "reinforced": false
+      },
+      "now": 506.0
+    },
+    {
+      "event": {
+        "operandum": "choice_0",
+        "time": 522.0
+      },
+      "expect": {
+        "meta": {
+          "choice": "choice_0",
+          "consecutive_high": 0,
+          "high_operandum": "choice_1",
+          "omissions": 1,
+          "phase": "iti",
+          "reversals": 0,
+          "reversed": false,
+          "trial_ended": 522.0,
+          "trial_index": 32,
+          "trial_outcome": "low",
+          "trial_started": 521.0
+        },
+        "reinforced": false
+      },
+      "now": 522.0
+    },
+    {
+      "event": {
+        "operandum": "choice_1",
+        "time": 538.0
+      },
+      "expect": {
+        "meta": {
+          "choice": "choice_1",
+          "consecutive_high": 1,
+          "high_operandum": "choice_1",
+          "omissions": 1,
+          "phase": "iti",
+          "reversals": 0,
+          "reversed": false,
+          "trial_ended": 538.0,
+          "trial_index": 33,
+          "trial_outcome": "high",
+          "trial_started": 537.0
+        },
+        "reinforced": false
+      },
+      "now": 538.0
+    },
+    {
+      "event": {
+        "operandum": "choice_1",
+        "time": 554.0
+      },
+      "expect": {
+        "meta": {
+          "choice": "choice_1",
+          "consecutive_high": 2,
+          "high_operandum": "choice_1",
+          "omissions": 1,
+          "phase": "iti",
+          "reversals": 0,
+          "reversed": false,
+          "trial_ended": 554.0,
+          "trial_index": 34,
+          "trial_outcome": "high",
+          "trial_started": 553.0
+        },
+        "reinforced": true,
+        "reinforcer": {
+          "label": "SR+",
+          "magnitude": 1.0,
+          "time": 554.0
+        }
+      },
+      "now": 554.0
+    },
+    {
+      "event": {
+        "operandum": "choice_1",
+        "time": 570.0
+      },
+      "expect": {
+        "meta": {
+          "choice": "choice_1",
+          "consecutive_high": 3,
+          "high_operandum": "choice_1",
+          "omissions": 1,
+          "phase": "iti",
+          "reversals": 0,
+          "reversed": false,
+          "trial_ended": 570.0,
+          "trial_index": 35,
+          "trial_outcome": "high",
+          "trial_started": 569.0
+        },
+        "reinforced": true,
+        "reinforcer": {
+          "label": "SR+",
+          "magnitude": 1.0,
+          "time": 570.0
+        }
+      },
+      "now": 570.0
+    },
+    {
+      "event": {
+        "operandum": "choice_1",
+        "time": 586.0
+      },
+      "expect": {
+        "meta": {
+          "choice": "choice_1",
+          "consecutive_high": 4,
+          "high_operandum": "choice_1",
+          "omissions": 1,
+          "phase": "iti",
+          "reversals": 0,
+          "reversed": false,
+          "trial_ended": 586.0,
+          "trial_index": 36,
+          "trial_outcome": "high",
+          "trial_started": 585.0
+        },
+        "reinforced": true,
+        "reinforcer": {
+          "label": "SR+",
+          "magnitude": 1.0,
+          "time": 586.0
+        }
+      },
+      "now": 586.0
+    },
+    {
+      "event": null,
+      "expect": {
+        "meta": {
+          "consecutive_high": 4,
+          "high_operandum": "choice_1",
+          "omissions": 1,
+          "phase": "trial",
+          "reversals": 0,
+          "trial_index": 37,
+          "trial_started": 601.0
+        },
+        "reinforced": false
+      },
+      "now": 602.0
+    },
+    {
+      "event": {
+        "operandum": "choice_1",
+        "time": 627.0
+      },
+      "expect": {
+        "meta": {
+          "choice": "choice_1",
+          "consecutive_high": 1,
+          "high_operandum": "choice_1",
+          "omissions": 2,
+          "phase": "iti",
+          "reversals": 0,
+          "reversed": false,
+          "trial_ended": 627.0,
+          "trial_index": 38,
+          "trial_outcome": "high",
+          "trial_started": 626.0
+        },
+        "reinforced": false
+      },
+      "now": 627.0
+    },
+    {
+      "event": {
+        "operandum": "choice_1",
+        "time": 643.0
+      },
+      "expect": {
+        "meta": {
+          "choice": "choice_1",
+          "consecutive_high": 2,
+          "high_operandum": "choice_1",
+          "omissions": 2,
+          "phase": "iti",
+          "reversals": 0,
+          "reversed": false,
+          "trial_ended": 643.0,
+          "trial_index": 39,
+          "trial_outcome": "high",
+          "trial_started": 642.0
+        },
+        "reinforced": true,
+        "reinforcer": {
+          "label": "SR+",
+          "magnitude": 1.0,
+          "time": 643.0
+        }
+      },
+      "now": 643.0
+    },
+    {
+      "event": {
+        "operandum": "choice_1",
+        "time": 659.0
+      },
+      "expect": {
+        "meta": {
+          "choice": "choice_1",
+          "consecutive_high": 3,
+          "high_operandum": "choice_1",
+          "omissions": 2,
+          "phase": "iti",
+          "reversals": 0,
+          "reversed": false,
+          "trial_ended": 659.0,
+          "trial_index": 40,
+          "trial_outcome": "high",
+          "trial_started": 658.0
+        },
+        "reinforced": false
+      },
+      "now": 659.0
+    },
+    {
+      "event": {
+        "operandum": "choice_1",
+        "time": 675.0
+      },
+      "expect": {
+        "meta": {
+          "choice": "choice_1",
+          "consecutive_high": 4,
+          "high_operandum": "choice_1",
+          "omissions": 2,
+          "phase": "iti",
+          "reversals": 0,
+          "reversed": false,
+          "trial_ended": 675.0,
+          "trial_index": 41,
+          "trial_outcome": "high",
+          "trial_started": 674.0
+        },
+        "reinforced": false
+      },
+      "now": 675.0
+    },
+    {
+      "event": {
+        "operandum": "choice_1",
+        "time": 691.0
+      },
+      "expect": {
+        "meta": {
+          "choice": "choice_1",
+          "consecutive_high": 5,
+          "high_operandum": "choice_1",
+          "omissions": 2,
+          "phase": "iti",
+          "reversals": 0,
+          "reversed": false,
+          "trial_ended": 691.0,
+          "trial_index": 42,
+          "trial_outcome": "high",
+          "trial_started": 690.0
+        },
+        "reinforced": true,
+        "reinforcer": {
+          "label": "SR+",
+          "magnitude": 1.0,
+          "time": 691.0
+        }
+      },
+      "now": 691.0
+    },
+    {
+      "event": {
+        "operandum": "choice_1",
+        "time": 707.0
+      },
+      "expect": {
+        "meta": {
+          "choice": "choice_1",
+          "consecutive_high": 6,
+          "high_operandum": "choice_1",
+          "omissions": 2,
+          "phase": "iti",
+          "reversals": 0,
+          "reversed": false,
+          "trial_ended": 707.0,
+          "trial_index": 43,
+          "trial_outcome": "high",
+          "trial_started": 706.0
+        },
+        "reinforced": true,
+        "reinforcer": {
+          "label": "SR+",
+          "magnitude": 1.0,
+          "time": 707.0
+        }
+      },
+      "now": 707.0
+    },
+    {
+      "event": {
+        "operandum": "choice_0",
+        "time": 723.0
+      },
+      "expect": {
+        "meta": {
+          "choice": "choice_0",
+          "consecutive_high": 0,
+          "high_operandum": "choice_1",
+          "omissions": 2,
+          "phase": "iti",
+          "reversals": 0,
+          "reversed": false,
+          "trial_ended": 723.0,
+          "trial_index": 44,
+          "trial_outcome": "low",
+          "trial_started": 722.0
+        },
+        "reinforced": true,
+        "reinforcer": {
+          "label": "SR+",
+          "magnitude": 1.0,
+          "time": 723.0
+        }
+      },
+      "now": 723.0
+    },
+    {
+      "event": {
+        "operandum": "choice_0",
+        "time": 739.0
+      },
+      "expect": {
+        "meta": {
+          "choice": "choice_0",
+          "consecutive_high": 0,
+          "high_operandum": "choice_1",
+          "omissions": 2,
+          "phase": "iti",
+          "reversals": 0,
+          "reversed": false,
+          "trial_ended": 739.0,
+          "trial_index": 45,
+          "trial_outcome": "low",
+          "trial_started": 738.0
+        },
+        "reinforced": true,
+        "reinforcer": {
+          "label": "SR+",
+          "magnitude": 1.0,
+          "time": 739.0
+        }
+      },
+      "now": 739.0
+    },
+    {
+      "event": {
+        "operandum": "choice_0",
+        "time": 755.0
+      },
+      "expect": {
+        "meta": {
+          "choice": "choice_0",
+          "consecutive_high": 0,
+          "high_operandum": "choice_1",
+          "omissions": 2,
+          "phase": "iti",
+          "reversals": 0,
+          "reversed": false,
+          "trial_ended": 755.0,
+          "trial_index": 46,
+          "trial_outcome": "low",
+          "trial_started": 754.0
+        },
+        "reinforced": true,
+        "reinforcer": {
+          "label": "SR+",
+          "magnitude": 1.0,
+          "time": 755.0
+        }
+      },
+      "now": 755.0
+    },
+    {
+      "event": {
+        "operandum": "choice_0",
+        "time": 771.0
+      },
+      "expect": {
+        "meta": {
+          "choice": "choice_0",
+          "consecutive_high": 0,
+          "high_operandum": "choice_1",
+          "omissions": 2,
+          "phase": "iti",
+          "reversals": 0,
+          "reversed": false,
+          "trial_ended": 771.0,
+          "trial_index": 47,
+          "trial_outcome": "low",
+          "trial_started": 770.0
+        },
+        "reinforced": false
+      },
+      "now": 771.0
+    },
+    {
+      "event": {
+        "operandum": "choice_0",
+        "time": 787.0
+      },
+      "expect": {
+        "meta": {
+          "choice": "choice_0",
+          "consecutive_high": 0,
+          "high_operandum": "choice_1",
+          "omissions": 2,
+          "phase": "iti",
+          "reversals": 0,
+          "reversed": false,
+          "trial_ended": 787.0,
+          "trial_index": 48,
+          "trial_outcome": "low",
+          "trial_started": 786.0
+        },
+        "reinforced": false
+      },
+      "now": 787.0
+    },
+    {
+      "event": {
+        "operandum": "choice_0",
+        "time": 803.0
+      },
+      "expect": {
+        "meta": {
+          "choice": "choice_0",
+          "consecutive_high": 0,
+          "high_operandum": "choice_1",
+          "omissions": 2,
+          "phase": "iti",
+          "reversals": 0,
+          "reversed": false,
+          "trial_ended": 803.0,
+          "trial_index": 49,
+          "trial_outcome": "low",
+          "trial_started": 802.0
+        },
+        "reinforced": true,
+        "reinforcer": {
+          "label": "SR+",
+          "magnitude": 1.0,
+          "time": 803.0
+        }
+      },
+      "now": 803.0
+    },
+    {
+      "event": {
+        "operandum": "choice_0",
+        "time": 819.0
+      },
+      "expect": {
+        "meta": {
+          "choice": "choice_0",
+          "consecutive_high": 0,
+          "high_operandum": "choice_1",
+          "omissions": 2,
+          "phase": "iti",
+          "reversals": 0,
+          "reversed": false,
+          "trial_ended": 819.0,
+          "trial_index": 50,
+          "trial_outcome": "low",
+          "trial_started": 818.0
+        },
+        "reinforced": false
+      },
+      "now": 819.0
+    },
+    {
+      "event": {
+        "operandum": "choice_0",
+        "time": 835.0
+      },
+      "expect": {
+        "meta": {
+          "choice": "choice_0",
+          "consecutive_high": 0,
+          "high_operandum": "choice_1",
+          "omissions": 2,
+          "phase": "iti",
+          "reversals": 0,
+          "reversed": false,
+          "trial_ended": 835.0,
+          "trial_index": 51,
+          "trial_outcome": "low",
+          "trial_started": 834.0
+        },
+        "reinforced": false
+      },
+      "now": 835.0
+    },
+    {
+      "event": {
+        "operandum": "choice_0",
+        "time": 851.0
+      },
+      "expect": {
+        "meta": {
+          "choice": "choice_0",
+          "consecutive_high": 0,
+          "high_operandum": "choice_1",
+          "omissions": 2,
+          "phase": "iti",
+          "reversals": 0,
+          "reversed": false,
+          "trial_ended": 851.0,
+          "trial_index": 52,
+          "trial_outcome": "low",
+          "trial_started": 850.0
+        },
+        "reinforced": false
+      },
+      "now": 851.0
+    },
+    {
+      "event": {
+        "operandum": "choice_0",
+        "time": 867.0
+      },
+      "expect": {
+        "meta": {
+          "choice": "choice_0",
+          "consecutive_high": 0,
+          "high_operandum": "choice_1",
+          "omissions": 2,
+          "phase": "iti",
+          "reversals": 0,
+          "reversed": false,
+          "trial_ended": 867.0,
+          "trial_index": 53,
+          "trial_outcome": "low",
+          "trial_started": 866.0
+        },
+        "reinforced": false
+      },
+      "now": 867.0
+    },
+    {
+      "event": {
+        "operandum": "choice_0",
+        "time": 883.0
+      },
+      "expect": {
+        "meta": {
+          "choice": "choice_0",
+          "consecutive_high": 0,
+          "high_operandum": "choice_1",
+          "omissions": 2,
+          "phase": "iti",
+          "reversals": 0,
+          "reversed": false,
+          "trial_ended": 883.0,
+          "trial_index": 54,
+          "trial_outcome": "low",
+          "trial_started": 882.0
+        },
+        "reinforced": false
+      },
+      "now": 883.0
+    },
+    {
+      "event": {
+        "operandum": "choice_1",
+        "time": 899.0
+      },
+      "expect": {
+        "meta": {
+          "choice": "choice_1",
+          "consecutive_high": 1,
+          "high_operandum": "choice_1",
+          "omissions": 2,
+          "phase": "iti",
+          "reversals": 0,
+          "reversed": false,
+          "trial_ended": 899.0,
+          "trial_index": 55,
+          "trial_outcome": "high",
+          "trial_started": 898.0
+        },
+        "reinforced": true,
+        "reinforcer": {
+          "label": "SR+",
+          "magnitude": 1.0,
+          "time": 899.0
+        }
+      },
+      "now": 899.0
+    },
+    {
+      "event": null,
+      "expect": {
+        "meta": {
+          "consecutive_high": 1,
+          "high_operandum": "choice_1",
+          "omissions": 2,
+          "phase": "trial",
+          "reversals": 0,
+          "trial_index": 56,
+          "trial_started": 914.0
+        },
+        "reinforced": false
+      },
+      "now": 915.0
+    },
+    {
+      "event": {
+        "operandum": "choice_1",
+        "time": 940.0
+      },
+      "expect": {
+        "meta": {
+          "choice": "choice_1",
+          "consecutive_high": 1,
+          "high_operandum": "choice_1",
+          "omissions": 3,
+          "phase": "iti",
+          "reversals": 0,
+          "reversed": false,
+          "trial_ended": 940.0,
+          "trial_index": 57,
+          "trial_outcome": "high",
+          "trial_started": 939.0
+        },
+        "reinforced": true,
+        "reinforcer": {
+          "label": "SR+",
+          "magnitude": 1.0,
+          "time": 940.0
+        }
+      },
+      "now": 940.0
+    },
+    {
+      "event": {
+        "operandum": "choice_1",
+        "time": 956.0
+      },
+      "expect": {
+        "meta": {
+          "choice": "choice_1",
+          "consecutive_high": 2,
+          "high_operandum": "choice_1",
+          "omissions": 3,
+          "phase": "iti",
+          "reversals": 0,
+          "reversed": false,
+          "trial_ended": 956.0,
+          "trial_index": 58,
+          "trial_outcome": "high",
+          "trial_started": 955.0
+        },
+        "reinforced": true,
+        "reinforcer": {
+          "label": "SR+",
+          "magnitude": 1.0,
+          "time": 956.0
+        }
+      },
+      "now": 956.0
+    },
+    {
+      "event": {
+        "operandum": "choice_1",
+        "time": 972.0
+      },
+      "expect": {
+        "meta": {
+          "choice": "choice_1",
+          "consecutive_high": 3,
+          "high_operandum": "choice_1",
+          "omissions": 3,
+          "phase": "iti",
+          "reversals": 0,
+          "reversed": false,
+          "trial_ended": 972.0,
+          "trial_index": 59,
+          "trial_outcome": "high",
+          "trial_started": 971.0
+        },
+        "reinforced": true,
+        "reinforcer": {
+          "label": "SR+",
+          "magnitude": 1.0,
+          "time": 972.0
+        }
+      },
+      "now": 972.0
+    },
+    {
+      "event": {
+        "operandum": "choice_1",
+        "time": 988.0
+      },
+      "expect": {
+        "meta": {
+          "choice": "choice_1",
+          "consecutive_high": 4,
+          "high_operandum": "choice_1",
+          "omissions": 3,
+          "phase": "iti",
+          "reversals": 0,
+          "reversed": false,
+          "trial_ended": 988.0,
+          "trial_index": 60,
+          "trial_outcome": "high",
+          "trial_started": 987.0
+        },
+        "reinforced": false
+      },
+      "now": 988.0
+    },
+    {
+      "event": {
+        "operandum": "choice_1",
+        "time": 1004.0
+      },
+      "expect": {
+        "meta": {
+          "choice": "choice_1",
+          "consecutive_high": 5,
+          "high_operandum": "choice_1",
+          "omissions": 3,
+          "phase": "iti",
+          "reversals": 0,
+          "reversed": false,
+          "trial_ended": 1004.0,
+          "trial_index": 61,
+          "trial_outcome": "high",
+          "trial_started": 1003.0
+        },
+        "reinforced": true,
+        "reinforcer": {
+          "label": "SR+",
+          "magnitude": 1.0,
+          "time": 1004.0
+        }
+      },
+      "now": 1004.0
+    },
+    {
+      "event": {
+        "operandum": "choice_1",
+        "time": 1020.0
+      },
+      "expect": {
+        "meta": {
+          "choice": "choice_1",
+          "consecutive_high": 6,
+          "high_operandum": "choice_1",
+          "omissions": 3,
+          "phase": "iti",
+          "reversals": 0,
+          "reversed": false,
+          "trial_ended": 1020.0,
+          "trial_index": 62,
+          "trial_outcome": "high",
+          "trial_started": 1019.0
+        },
+        "reinforced": true,
+        "reinforcer": {
+          "label": "SR+",
+          "magnitude": 1.0,
+          "time": 1020.0
+        }
+      },
+      "now": 1020.0
+    },
+    {
+      "event": {
+        "operandum": "choice_1",
+        "time": 1036.0
+      },
+      "expect": {
+        "meta": {
+          "choice": "choice_1",
+          "consecutive_high": 7,
+          "high_operandum": "choice_1",
+          "omissions": 3,
+          "phase": "iti",
+          "reversals": 0,
+          "reversed": false,
+          "trial_ended": 1036.0,
+          "trial_index": 63,
+          "trial_outcome": "high",
+          "trial_started": 1035.0
+        },
+        "reinforced": false
+      },
+      "now": 1036.0
+    },
+    {
+      "event": {
+        "operandum": "choice_1",
+        "time": 1052.0
+      },
+      "expect": {
+        "meta": {
+          "choice": "choice_1",
+          "consecutive_high": 0,
+          "high_operandum": "choice_1",
+          "omissions": 3,
+          "phase": "iti",
+          "reversals": 1,
+          "reversed": true,
+          "trial_ended": 1052.0,
+          "trial_index": 64,
+          "trial_outcome": "high",
+          "trial_started": 1051.0
+        },
+        "reinforced": true,
+        "reinforcer": {
+          "label": "SR+",
+          "magnitude": 1.0,
+          "time": 1052.0
+        }
+      },
+      "now": 1052.0
+    },
+    {
+      "event": {
+        "operandum": "choice_1",
+        "time": 1068.0
+      },
+      "expect": {
+        "meta": {
+          "choice": "choice_1",
+          "consecutive_high": 0,
+          "high_operandum": "choice_0",
+          "omissions": 3,
+          "phase": "iti",
+          "reversals": 1,
+          "reversed": false,
+          "trial_ended": 1068.0,
+          "trial_index": 65,
+          "trial_outcome": "low",
+          "trial_started": 1067.0
+        },
+        "reinforced": false
+      },
+      "now": 1068.0
+    },
+    {
+      "event": {
+        "operandum": "choice_0",
+        "time": 1084.0
+      },
+      "expect": {
+        "meta": {
+          "choice": "choice_0",
+          "consecutive_high": 1,
+          "high_operandum": "choice_0",
+          "omissions": 3,
+          "phase": "iti",
+          "reversals": 1,
+          "reversed": false,
+          "trial_ended": 1084.0,
+          "trial_index": 66,
+          "trial_outcome": "high",
+          "trial_started": 1083.0
+        },
+        "reinforced": true,
+        "reinforcer": {
+          "label": "SR+",
+          "magnitude": 1.0,
+          "time": 1084.0
+        }
+      },
+      "now": 1084.0
+    },
+    {
+      "event": {
+        "operandum": "choice_0",
+        "time": 1100.0
+      },
+      "expect": {
+        "meta": {
+          "choice": "choice_0",
+          "consecutive_high": 2,
+          "high_operandum": "choice_0",
+          "omissions": 3,
+          "phase": "iti",
+          "reversals": 1,
+          "reversed": false,
+          "trial_ended": 1100.0,
+          "trial_index": 67,
+          "trial_outcome": "high",
+          "trial_started": 1099.0
+        },
+        "reinforced": true,
+        "reinforcer": {
+          "label": "SR+",
+          "magnitude": 1.0,
+          "time": 1100.0
+        }
+      },
+      "now": 1100.0
+    },
+    {
+      "event": {
+        "operandum": "choice_0",
+        "time": 1116.0
+      },
+      "expect": {
+        "meta": {
+          "choice": "choice_0",
+          "consecutive_high": 3,
+          "high_operandum": "choice_0",
+          "omissions": 3,
+          "phase": "iti",
+          "reversals": 1,
+          "reversed": false,
+          "trial_ended": 1116.0,
+          "trial_index": 68,
+          "trial_outcome": "high",
+          "trial_started": 1115.0
+        },
+        "reinforced": true,
+        "reinforcer": {
+          "label": "SR+",
+          "magnitude": 1.0,
+          "time": 1116.0
+        }
+      },
+      "now": 1116.0
+    },
+    {
+      "event": {
+        "operandum": "choice_0",
+        "time": 1132.0
+      },
+      "expect": {
+        "meta": {
+          "choice": "choice_0",
+          "consecutive_high": 4,
+          "high_operandum": "choice_0",
+          "omissions": 3,
+          "phase": "iti",
+          "reversals": 1,
+          "reversed": false,
+          "trial_ended": 1132.0,
+          "trial_index": 69,
+          "trial_outcome": "high",
+          "trial_started": 1131.0
+        },
+        "reinforced": true,
+        "reinforcer": {
+          "label": "SR+",
+          "magnitude": 1.0,
+          "time": 1132.0
+        }
+      },
+      "now": 1132.0
+    },
+    {
+      "event": {
+        "operandum": "choice_0",
+        "time": 1148.0
+      },
+      "expect": {
+        "meta": {
+          "choice": "choice_0",
+          "consecutive_high": 5,
+          "high_operandum": "choice_0",
+          "omissions": 3,
+          "phase": "iti",
+          "reversals": 1,
+          "reversed": false,
+          "trial_ended": 1148.0,
+          "trial_index": 70,
+          "trial_outcome": "high",
+          "trial_started": 1147.0
+        },
+        "reinforced": true,
+        "reinforcer": {
+          "label": "SR+",
+          "magnitude": 1.0,
+          "time": 1148.0
+        }
+      },
+      "now": 1148.0
+    },
+    {
+      "event": {
+        "operandum": "choice_0",
+        "time": 1164.0
+      },
+      "expect": {
+        "meta": {
+          "choice": "choice_0",
+          "consecutive_high": 6,
+          "high_operandum": "choice_0",
+          "omissions": 3,
+          "phase": "iti",
+          "reversals": 1,
+          "reversed": false,
+          "trial_ended": 1164.0,
+          "trial_index": 71,
+          "trial_outcome": "high",
+          "trial_started": 1163.0
+        },
+        "reinforced": false
+      },
+      "now": 1164.0
+    },
+    {
+      "event": {
+        "operandum": "choice_0",
+        "time": 1180.0
+      },
+      "expect": {
+        "meta": {
+          "choice": "choice_0",
+          "consecutive_high": 7,
+          "high_operandum": "choice_0",
+          "omissions": 3,
+          "phase": "iti",
+          "reversals": 1,
+          "reversed": false,
+          "trial_ended": 1180.0,
+          "trial_index": 72,
+          "trial_outcome": "high",
+          "trial_started": 1179.0
+        },
+        "reinforced": true,
+        "reinforcer": {
+          "label": "SR+",
+          "magnitude": 1.0,
+          "time": 1180.0
+        }
+      },
+      "now": 1180.0
+    },
+    {
+      "event": {
+        "operandum": "choice_0",
+        "time": 1196.0
+      },
+      "expect": {
+        "meta": {
+          "choice": "choice_0",
+          "consecutive_high": 0,
+          "high_operandum": "choice_0",
+          "omissions": 3,
+          "phase": "iti",
+          "reversals": 2,
+          "reversed": true,
+          "trial_ended": 1196.0,
+          "trial_index": 73,
+          "trial_outcome": "high",
+          "trial_started": 1195.0
+        },
+        "reinforced": true,
+        "reinforcer": {
+          "label": "SR+",
+          "magnitude": 1.0,
+          "time": 1196.0
+        }
+      },
+      "now": 1196.0
+    },
+    {
+      "event": {
+        "operandum": "choice_0",
+        "time": 1212.0
+      },
+      "expect": {
+        "meta": {
+          "choice": "choice_0",
+          "consecutive_high": 0,
+          "high_operandum": "choice_1",
+          "omissions": 3,
+          "phase": "iti",
+          "reversals": 2,
+          "reversed": false,
+          "trial_ended": 1212.0,
+          "trial_index": 74,
+          "trial_outcome": "low",
+          "trial_started": 1211.0
+        },
+        "reinforced": false
+      },
+      "now": 1212.0
+    },
+    {
+      "event": null,
+      "expect": {
+        "meta": {
+          "consecutive_high": 0,
+          "high_operandum": "choice_1",
+          "omissions": 3,
+          "phase": "trial",
+          "reversals": 2,
+          "trial_index": 75,
+          "trial_started": 1227.0
+        },
+        "reinforced": false
+      },
+      "now": 1228.0
+    },
+    {
+      "event": {
+        "operandum": "choice_0",
+        "time": 1253.0
+      },
+      "expect": {
+        "meta": {
+          "choice": "choice_0",
+          "consecutive_high": 0,
+          "high_operandum": "choice_1",
+          "omissions": 4,
+          "phase": "iti",
+          "reversals": 2,
+          "reversed": false,
+          "trial_ended": 1253.0,
+          "trial_index": 76,
+          "trial_outcome": "low",
+          "trial_started": 1252.0
+        },
+        "reinforced": false
+      },
+      "now": 1253.0
+    },
+    {
+      "event": {
+        "operandum": "choice_1",
+        "time": 1269.0
+      },
+      "expect": {
+        "meta": {
+          "choice": "choice_1",
+          "consecutive_high": 1,
+          "high_operandum": "choice_1",
+          "omissions": 4,
+          "phase": "iti",
+          "reversals": 2,
+          "reversed": false,
+          "trial_ended": 1269.0,
+          "trial_index": 77,
+          "trial_outcome": "high",
+          "trial_started": 1268.0
+        },
+        "reinforced": true,
+        "reinforcer": {
+          "label": "SR+",
+          "magnitude": 1.0,
+          "time": 1269.0
+        }
+      },
+      "now": 1269.0
+    },
+    {
+      "event": {
+        "operandum": "choice_1",
+        "time": 1285.0
+      },
+      "expect": {
+        "meta": {
+          "choice": "choice_1",
+          "consecutive_high": 2,
+          "high_operandum": "choice_1",
+          "omissions": 4,
+          "phase": "iti",
+          "reversals": 2,
+          "reversed": false,
+          "trial_ended": 1285.0,
+          "trial_index": 78,
+          "trial_outcome": "high",
+          "trial_started": 1284.0
+        },
+        "reinforced": true,
+        "reinforcer": {
+          "label": "SR+",
+          "magnitude": 1.0,
+          "time": 1285.0
+        }
+      },
+      "now": 1285.0
+    },
+    {
+      "event": {
+        "operandum": "choice_1",
+        "time": 1301.0
+      },
+      "expect": {
+        "meta": {
+          "choice": "choice_1",
+          "consecutive_high": 3,
+          "high_operandum": "choice_1",
+          "omissions": 4,
+          "phase": "iti",
+          "reversals": 2,
+          "reversed": false,
+          "trial_ended": 1301.0,
+          "trial_index": 79,
+          "trial_outcome": "high",
+          "trial_started": 1300.0
+        },
+        "reinforced": true,
+        "reinforcer": {
+          "label": "SR+",
+          "magnitude": 1.0,
+          "time": 1301.0
+        }
+      },
+      "now": 1301.0
+    },
+    {
+      "event": {
+        "operandum": "choice_1",
+        "time": 1317.0
+      },
+      "expect": {
+        "meta": {
+          "choice": "choice_1",
+          "consecutive_high": 4,
+          "high_operandum": "choice_1",
+          "omissions": 4,
+          "phase": "iti",
+          "reversals": 2,
+          "reversed": false,
+          "trial_ended": 1317.0,
+          "trial_index": 80,
+          "trial_outcome": "high",
+          "trial_started": 1316.0
+        },
+        "reinforced": true,
+        "reinforcer": {
+          "label": "SR+",
+          "magnitude": 1.0,
+          "time": 1317.0
+        }
+      },
+      "now": 1317.0
+    },
+    {
+      "event": {
+        "operandum": "choice_1",
+        "time": 1333.0
+      },
+      "expect": {
+        "meta": {
+          "choice": "choice_1",
+          "consecutive_high": 5,
+          "high_operandum": "choice_1",
+          "omissions": 4,
+          "phase": "iti",
+          "reversals": 2,
+          "reversed": false,
+          "trial_ended": 1333.0,
+          "trial_index": 81,
+          "trial_outcome": "high",
+          "trial_started": 1332.0
+        },
+        "reinforced": true,
+        "reinforcer": {
+          "label": "SR+",
+          "magnitude": 1.0,
+          "time": 1333.0
+        }
+      },
+      "now": 1333.0
+    },
+    {
+      "event": {
+        "operandum": "choice_1",
+        "time": 1349.0
+      },
+      "expect": {
+        "meta": {
+          "choice": "choice_1",
+          "consecutive_high": 6,
+          "high_operandum": "choice_1",
+          "omissions": 4,
+          "phase": "iti",
+          "reversals": 2,
+          "reversed": false,
+          "trial_ended": 1349.0,
+          "trial_index": 82,
+          "trial_outcome": "high",
+          "trial_started": 1348.0
+        },
+        "reinforced": true,
+        "reinforcer": {
+          "label": "SR+",
+          "magnitude": 1.0,
+          "time": 1349.0
+        }
+      },
+      "now": 1349.0
+    },
+    {
+      "event": {
+        "operandum": "choice_1",
+        "time": 1365.0
+      },
+      "expect": {
+        "meta": {
+          "choice": "choice_1",
+          "consecutive_high": 7,
+          "high_operandum": "choice_1",
+          "omissions": 4,
+          "phase": "iti",
+          "reversals": 2,
+          "reversed": false,
+          "trial_ended": 1365.0,
+          "trial_index": 83,
+          "trial_outcome": "high",
+          "trial_started": 1364.0
+        },
+        "reinforced": true,
+        "reinforcer": {
+          "label": "SR+",
+          "magnitude": 1.0,
+          "time": 1365.0
+        }
+      },
+      "now": 1365.0
+    },
+    {
+      "event": {
+        "operandum": "choice_1",
+        "time": 1381.0
+      },
+      "expect": {
+        "meta": {
+          "choice": "choice_1",
+          "consecutive_high": 0,
+          "high_operandum": "choice_1",
+          "omissions": 4,
+          "phase": "iti",
+          "reversals": 3,
+          "reversed": true,
+          "trial_ended": 1381.0,
+          "trial_index": 84,
+          "trial_outcome": "high",
+          "trial_started": 1380.0
+        },
+        "reinforced": false
+      },
+      "now": 1381.0
+    },
+    {
+      "event": {
+        "operandum": "choice_1",
+        "time": 1397.0
+      },
+      "expect": {
+        "meta": {
+          "choice": "choice_1",
+          "consecutive_high": 0,
+          "high_operandum": "choice_0",
+          "omissions": 4,
+          "phase": "iti",
+          "reversals": 3,
+          "reversed": false,
+          "trial_ended": 1397.0,
+          "trial_index": 85,
+          "trial_outcome": "low",
+          "trial_started": 1396.0
+        },
+        "reinforced": true,
+        "reinforcer": {
+          "label": "SR+",
+          "magnitude": 1.0,
+          "time": 1397.0
+        }
+      },
+      "now": 1397.0
+    },
+    {
+      "event": {
+        "operandum": "choice_1",
+        "time": 1413.0
+      },
+      "expect": {
+        "meta": {
+          "choice": "choice_1",
+          "consecutive_high": 0,
+          "high_operandum": "choice_0",
+          "omissions": 4,
+          "phase": "iti",
+          "reversals": 3,
+          "reversed": false,
+          "trial_ended": 1413.0,
+          "trial_index": 86,
+          "trial_outcome": "low",
+          "trial_started": 1412.0
+        },
+        "reinforced": false
+      },
+      "now": 1413.0
+    },
+    {
+      "event": {
+        "operandum": "choice_1",
+        "time": 1429.0
+      },
+      "expect": {
+        "meta": {
+          "choice": "choice_1",
+          "consecutive_high": 0,
+          "high_operandum": "choice_0",
+          "omissions": 4,
+          "phase": "iti",
+          "reversals": 3,
+          "reversed": false,
+          "trial_ended": 1429.0,
+          "trial_index": 87,
+          "trial_outcome": "low",
+          "trial_started": 1428.0
+        },
+        "reinforced": true,
+        "reinforcer": {
+          "label": "SR+",
+          "magnitude": 1.0,
+          "time": 1429.0
+        }
+      },
+      "now": 1429.0
+    },
+    {
+      "event": {
+        "operandum": "choice_0",
+        "time": 1445.0
+      },
+      "expect": {
+        "meta": {
+          "choice": "choice_0",
+          "consecutive_high": 1,
+          "high_operandum": "choice_0",
+          "omissions": 4,
+          "phase": "iti",
+          "reversals": 3,
+          "reversed": false,
+          "trial_ended": 1445.0,
+          "trial_index": 88,
+          "trial_outcome": "high",
+          "trial_started": 1444.0
+        },
+        "reinforced": true,
+        "reinforcer": {
+          "label": "SR+",
+          "magnitude": 1.0,
+          "time": 1445.0
+        }
+      },
+      "now": 1445.0
+    },
+    {
+      "event": {
+        "operandum": "choice_0",
+        "time": 1461.0
+      },
+      "expect": {
+        "meta": {
+          "choice": "choice_0",
+          "consecutive_high": 2,
+          "high_operandum": "choice_0",
+          "omissions": 4,
+          "phase": "iti",
+          "reversals": 3,
+          "reversed": false,
+          "trial_ended": 1461.0,
+          "trial_index": 89,
+          "trial_outcome": "high",
+          "trial_started": 1460.0
+        },
+        "reinforced": true,
+        "reinforcer": {
+          "label": "SR+",
+          "magnitude": 1.0,
+          "time": 1461.0
+        }
+      },
+      "now": 1461.0
+    },
+    {
+      "event": {
+        "operandum": "choice_0",
+        "time": 1477.0
+      },
+      "expect": {
+        "meta": {
+          "choice": "choice_0",
+          "consecutive_high": 3,
+          "high_operandum": "choice_0",
+          "omissions": 4,
+          "phase": "iti",
+          "reversals": 3,
+          "reversed": false,
+          "trial_ended": 1477.0,
+          "trial_index": 90,
+          "trial_outcome": "high",
+          "trial_started": 1476.0
+        },
+        "reinforced": false
+      },
+      "now": 1477.0
+    },
+    {
+      "event": {
+        "operandum": "choice_0",
+        "time": 1493.0
+      },
+      "expect": {
+        "meta": {
+          "choice": "choice_0",
+          "consecutive_high": 4,
+          "high_operandum": "choice_0",
+          "omissions": 4,
+          "phase": "iti",
+          "reversals": 3,
+          "reversed": false,
+          "trial_ended": 1493.0,
+          "trial_index": 91,
+          "trial_outcome": "high",
+          "trial_started": 1492.0
+        },
+        "reinforced": true,
+        "reinforcer": {
+          "label": "SR+",
+          "magnitude": 1.0,
+          "time": 1493.0
+        }
+      },
+      "now": 1493.0
+    },
+    {
+      "event": {
+        "operandum": "choice_0",
+        "time": 1509.0
+      },
+      "expect": {
+        "meta": {
+          "choice": "choice_0",
+          "consecutive_high": 5,
+          "high_operandum": "choice_0",
+          "omissions": 4,
+          "phase": "iti",
+          "reversals": 3,
+          "reversed": false,
+          "trial_ended": 1509.0,
+          "trial_index": 92,
+          "trial_outcome": "high",
+          "trial_started": 1508.0
+        },
+        "reinforced": false
+      },
+      "now": 1509.0
+    },
+    {
+      "event": {
+        "operandum": "choice_0",
+        "time": 1525.0
+      },
+      "expect": {
+        "meta": {
+          "choice": "choice_0",
+          "consecutive_high": 6,
+          "high_operandum": "choice_0",
+          "omissions": 4,
+          "phase": "iti",
+          "reversals": 3,
+          "reversed": false,
+          "trial_ended": 1525.0,
+          "trial_index": 93,
+          "trial_outcome": "high",
+          "trial_started": 1524.0
+        },
+        "reinforced": true,
+        "reinforcer": {
+          "label": "SR+",
+          "magnitude": 1.0,
+          "time": 1525.0
+        }
+      },
+      "now": 1525.0
+    },
+    {
+      "event": null,
+      "expect": {
+        "meta": {
+          "consecutive_high": 6,
+          "high_operandum": "choice_0",
+          "omissions": 4,
+          "phase": "trial",
+          "reversals": 3,
+          "trial_index": 94,
+          "trial_started": 1540.0
+        },
+        "reinforced": false
+      },
+      "now": 1541.0
+    },
+    {
+      "event": {
+        "operandum": "choice_0",
+        "time": 1566.0
+      },
+      "expect": {
+        "meta": {
+          "choice": "choice_0",
+          "consecutive_high": 1,
+          "high_operandum": "choice_0",
+          "omissions": 5,
+          "phase": "iti",
+          "reversals": 3,
+          "reversed": false,
+          "trial_ended": 1566.0,
+          "trial_index": 95,
+          "trial_outcome": "high",
+          "trial_started": 1565.0
+        },
+        "reinforced": true,
+        "reinforcer": {
+          "label": "SR+",
+          "magnitude": 1.0,
+          "time": 1566.0
+        }
+      },
+      "now": 1566.0
+    },
+    {
+      "event": {
+        "operandum": "choice_0",
+        "time": 1582.0
+      },
+      "expect": {
+        "meta": {
+          "choice": "choice_0",
+          "consecutive_high": 2,
+          "high_operandum": "choice_0",
+          "omissions": 5,
+          "phase": "iti",
+          "reversals": 3,
+          "reversed": false,
+          "trial_ended": 1582.0,
+          "trial_index": 96,
+          "trial_outcome": "high",
+          "trial_started": 1581.0
+        },
+        "reinforced": true,
+        "reinforcer": {
+          "label": "SR+",
+          "magnitude": 1.0,
+          "time": 1582.0
+        }
+      },
+      "now": 1582.0
+    },
+    {
+      "event": {
+        "operandum": "choice_0",
+        "time": 1598.0
+      },
+      "expect": {
+        "meta": {
+          "choice": "choice_0",
+          "consecutive_high": 3,
+          "high_operandum": "choice_0",
+          "omissions": 5,
+          "phase": "iti",
+          "reversals": 3,
+          "reversed": false,
+          "trial_ended": 1598.0,
+          "trial_index": 97,
+          "trial_outcome": "high",
+          "trial_started": 1597.0
+        },
+        "reinforced": true,
+        "reinforcer": {
+          "label": "SR+",
+          "magnitude": 1.0,
+          "time": 1598.0
+        }
+      },
+      "now": 1598.0
+    },
+    {
+      "event": {
+        "operandum": "choice_0",
+        "time": 1614.0
+      },
+      "expect": {
+        "meta": {
+          "choice": "choice_0",
+          "consecutive_high": 4,
+          "high_operandum": "choice_0",
+          "omissions": 5,
+          "phase": "iti",
+          "reversals": 3,
+          "reversed": false,
+          "trial_ended": 1614.0,
+          "trial_index": 98,
+          "trial_outcome": "high",
+          "trial_started": 1613.0
+        },
+        "reinforced": true,
+        "reinforcer": {
+          "label": "SR+",
+          "magnitude": 1.0,
+          "time": 1614.0
+        }
+      },
+      "now": 1614.0
+    },
+    {
+      "event": {
+        "operandum": "choice_1",
+        "time": 1630.0
+      },
+      "expect": {
+        "meta": {
+          "choice": "choice_1",
+          "consecutive_high": 0,
+          "high_operandum": "choice_0",
+          "omissions": 5,
+          "phase": "iti",
+          "reversals": 3,
+          "reversed": false,
+          "trial_ended": 1630.0,
+          "trial_index": 99,
+          "trial_outcome": "low",
+          "trial_started": 1629.0
+        },
+        "reinforced": true,
+        "reinforcer": {
+          "label": "SR+",
+          "magnitude": 1.0,
+          "time": 1630.0
+        }
+      },
+      "now": 1630.0
+    },
+    {
+      "event": {
+        "operandum": "choice_1",
+        "time": 1646.0
+      },
+      "expect": {
+        "meta": {
+          "choice": "choice_1",
+          "consecutive_high": 0,
+          "high_operandum": "choice_0",
+          "omissions": 5,
+          "phase": "iti",
+          "reversals": 3,
+          "reversed": false,
+          "trial_ended": 1646.0,
+          "trial_index": 100,
+          "trial_outcome": "low",
+          "trial_started": 1645.0
+        },
+        "reinforced": false
+      },
+      "now": 1646.0
+    },
+    {
+      "event": {
+        "operandum": "choice_1",
+        "time": 1662.0
+      },
+      "expect": {
+        "meta": {
+          "choice": "choice_1",
+          "consecutive_high": 0,
+          "high_operandum": "choice_0",
+          "omissions": 5,
+          "phase": "iti",
+          "reversals": 3,
+          "reversed": false,
+          "trial_ended": 1662.0,
+          "trial_index": 101,
+          "trial_outcome": "low",
+          "trial_started": 1661.0
+        },
+        "reinforced": false
+      },
+      "now": 1662.0
+    },
+    {
+      "event": {
+        "operandum": "choice_1",
+        "time": 1678.0
+      },
+      "expect": {
+        "meta": {
+          "choice": "choice_1",
+          "consecutive_high": 0,
+          "high_operandum": "choice_0",
+          "omissions": 5,
+          "phase": "iti",
+          "reversals": 3,
+          "reversed": false,
+          "trial_ended": 1678.0,
+          "trial_index": 102,
+          "trial_outcome": "low",
+          "trial_started": 1677.0
+        },
+        "reinforced": true,
+        "reinforcer": {
+          "label": "SR+",
+          "magnitude": 1.0,
+          "time": 1678.0
+        }
+      },
+      "now": 1678.0
+    },
+    {
+      "event": {
+        "operandum": "choice_1",
+        "time": 1694.0
+      },
+      "expect": {
+        "meta": {
+          "choice": "choice_1",
+          "consecutive_high": 0,
+          "high_operandum": "choice_0",
+          "omissions": 5,
+          "phase": "iti",
+          "reversals": 3,
+          "reversed": false,
+          "trial_ended": 1694.0,
+          "trial_index": 103,
+          "trial_outcome": "low",
+          "trial_started": 1693.0
+        },
+        "reinforced": true,
+        "reinforcer": {
+          "label": "SR+",
+          "magnitude": 1.0,
+          "time": 1694.0
+        }
+      },
+      "now": 1694.0
+    },
+    {
+      "event": {
+        "operandum": "choice_1",
+        "time": 1710.0
+      },
+      "expect": {
+        "meta": {
+          "choice": "choice_1",
+          "consecutive_high": 0,
+          "high_operandum": "choice_0",
+          "omissions": 5,
+          "phase": "iti",
+          "reversals": 3,
+          "reversed": false,
+          "trial_ended": 1710.0,
+          "trial_index": 104,
+          "trial_outcome": "low",
+          "trial_started": 1709.0
+        },
+        "reinforced": false
+      },
+      "now": 1710.0
+    },
+    {
+      "event": {
+        "operandum": "choice_1",
+        "time": 1726.0
+      },
+      "expect": {
+        "meta": {
+          "choice": "choice_1",
+          "consecutive_high": 0,
+          "high_operandum": "choice_0",
+          "omissions": 5,
+          "phase": "iti",
+          "reversals": 3,
+          "reversed": false,
+          "trial_ended": 1726.0,
+          "trial_index": 105,
+          "trial_outcome": "low",
+          "trial_started": 1725.0
+        },
+        "reinforced": false
+      },
+      "now": 1726.0
+    },
+    {
+      "event": {
+        "operandum": "choice_1",
+        "time": 1742.0
+      },
+      "expect": {
+        "meta": {
+          "choice": "choice_1",
+          "consecutive_high": 0,
+          "high_operandum": "choice_0",
+          "omissions": 5,
+          "phase": "iti",
+          "reversals": 3,
+          "reversed": false,
+          "trial_ended": 1742.0,
+          "trial_index": 106,
+          "trial_outcome": "low",
+          "trial_started": 1741.0
+        },
+        "reinforced": false
+      },
+      "now": 1742.0
+    },
+    {
+      "event": {
+        "operandum": "choice_1",
+        "time": 1758.0
+      },
+      "expect": {
+        "meta": {
+          "choice": "choice_1",
+          "consecutive_high": 0,
+          "high_operandum": "choice_0",
+          "omissions": 5,
+          "phase": "iti",
+          "reversals": 3,
+          "reversed": false,
+          "trial_ended": 1758.0,
+          "trial_index": 107,
+          "trial_outcome": "low",
+          "trial_started": 1757.0
+        },
+        "reinforced": false
+      },
+      "now": 1758.0
+    },
+    {
+      "event": {
+        "operandum": "choice_1",
+        "time": 1774.0
+      },
+      "expect": {
+        "meta": {
+          "choice": "choice_1",
+          "consecutive_high": 0,
+          "high_operandum": "choice_0",
+          "omissions": 5,
+          "phase": "iti",
+          "reversals": 3,
+          "reversed": false,
+          "trial_ended": 1774.0,
+          "trial_index": 108,
+          "trial_outcome": "low",
+          "trial_started": 1773.0
+        },
+        "reinforced": false
+      },
+      "now": 1774.0
+    },
+    {
+      "event": {
+        "operandum": "choice_1",
+        "time": 1790.0
+      },
+      "expect": {
+        "meta": {
+          "choice": "choice_1",
+          "consecutive_high": 0,
+          "high_operandum": "choice_0",
+          "omissions": 5,
+          "phase": "iti",
+          "reversals": 3,
+          "reversed": false,
+          "trial_ended": 1790.0,
+          "trial_index": 109,
+          "trial_outcome": "low",
+          "trial_started": 1789.0
+        },
+        "reinforced": false
+      },
+      "now": 1790.0
+    },
+    {
+      "event": {
+        "operandum": "choice_0",
+        "time": 1806.0
+      },
+      "expect": {
+        "meta": {
+          "choice": "choice_0",
+          "consecutive_high": 1,
+          "high_operandum": "choice_0",
+          "omissions": 5,
+          "phase": "iti",
+          "reversals": 3,
+          "reversed": false,
+          "trial_ended": 1806.0,
+          "trial_index": 110,
+          "trial_outcome": "high",
+          "trial_started": 1805.0
+        },
+        "reinforced": true,
+        "reinforcer": {
+          "label": "SR+",
+          "magnitude": 1.0,
+          "time": 1806.0
+        }
+      },
+      "now": 1806.0
+    },
+    {
+      "event": {
+        "operandum": "choice_0",
+        "time": 1822.0
+      },
+      "expect": {
+        "meta": {
+          "choice": "choice_0",
+          "consecutive_high": 2,
+          "high_operandum": "choice_0",
+          "omissions": 5,
+          "phase": "iti",
+          "reversals": 3,
+          "reversed": false,
+          "trial_ended": 1822.0,
+          "trial_index": 111,
+          "trial_outcome": "high",
+          "trial_started": 1821.0
+        },
+        "reinforced": true,
+        "reinforcer": {
+          "label": "SR+",
+          "magnitude": 1.0,
+          "time": 1822.0
+        }
+      },
+      "now": 1822.0
+    },
+    {
+      "event": {
+        "operandum": "choice_0",
+        "time": 1838.0
+      },
+      "expect": {
+        "meta": {
+          "choice": "choice_0",
+          "consecutive_high": 3,
+          "high_operandum": "choice_0",
+          "omissions": 5,
+          "phase": "iti",
+          "reversals": 3,
+          "reversed": false,
+          "trial_ended": 1838.0,
+          "trial_index": 112,
+          "trial_outcome": "high",
+          "trial_started": 1837.0
+        },
+        "reinforced": true,
+        "reinforcer": {
+          "label": "SR+",
+          "magnitude": 1.0,
+          "time": 1838.0
+        }
+      },
+      "now": 1838.0
+    },
+    {
+      "event": null,
+      "expect": {
+        "meta": {
+          "consecutive_high": 3,
+          "high_operandum": "choice_0",
+          "omissions": 5,
+          "phase": "trial",
+          "reversals": 3,
+          "trial_index": 113,
+          "trial_started": 1853.0
+        },
+        "reinforced": false
+      },
+      "now": 1854.0
+    },
+    {
+      "event": {
+        "operandum": "choice_0",
+        "time": 1879.0
+      },
+      "expect": {
+        "meta": {
+          "choice": "choice_0",
+          "consecutive_high": 1,
+          "high_operandum": "choice_0",
+          "omissions": 6,
+          "phase": "iti",
+          "reversals": 3,
+          "reversed": false,
+          "trial_ended": 1879.0,
+          "trial_index": 114,
+          "trial_outcome": "high",
+          "trial_started": 1878.0
+        },
+        "reinforced": false
+      },
+      "now": 1879.0
+    },
+    {
+      "event": {
+        "operandum": "choice_0",
+        "time": 1895.0
+      },
+      "expect": {
+        "meta": {
+          "choice": "choice_0",
+          "consecutive_high": 2,
+          "high_operandum": "choice_0",
+          "omissions": 6,
+          "phase": "iti",
+          "reversals": 3,
+          "reversed": false,
+          "trial_ended": 1895.0,
+          "trial_index": 115,
+          "trial_outcome": "high",
+          "trial_started": 1894.0
+        },
+        "reinforced": true,
+        "reinforcer": {
+          "label": "SR+",
+          "magnitude": 1.0,
+          "time": 1895.0
+        }
+      },
+      "now": 1895.0
+    },
+    {
+      "event": {
+        "operandum": "choice_0",
+        "time": 1911.0
+      },
+      "expect": {
+        "meta": {
+          "choice": "choice_0",
+          "consecutive_high": 3,
+          "high_operandum": "choice_0",
+          "omissions": 6,
+          "phase": "iti",
+          "reversals": 3,
+          "reversed": false,
+          "trial_ended": 1911.0,
+          "trial_index": 116,
+          "trial_outcome": "high",
+          "trial_started": 1910.0
+        },
+        "reinforced": true,
+        "reinforcer": {
+          "label": "SR+",
+          "magnitude": 1.0,
+          "time": 1911.0
+        }
+      },
+      "now": 1911.0
+    },
+    {
+      "event": {
+        "operandum": "choice_0",
+        "time": 1927.0
+      },
+      "expect": {
+        "meta": {
+          "choice": "choice_0",
+          "consecutive_high": 4,
+          "high_operandum": "choice_0",
+          "omissions": 6,
+          "phase": "iti",
+          "reversals": 3,
+          "reversed": false,
+          "trial_ended": 1927.0,
+          "trial_index": 117,
+          "trial_outcome": "high",
+          "trial_started": 1926.0
+        },
+        "reinforced": false
+      },
+      "now": 1927.0
+    },
+    {
+      "event": {
+        "operandum": "choice_0",
+        "time": 1943.0
+      },
+      "expect": {
+        "meta": {
+          "choice": "choice_0",
+          "consecutive_high": 5,
+          "high_operandum": "choice_0",
+          "omissions": 6,
+          "phase": "iti",
+          "reversals": 3,
+          "reversed": false,
+          "trial_ended": 1943.0,
+          "trial_index": 118,
+          "trial_outcome": "high",
+          "trial_started": 1942.0
+        },
+        "reinforced": true,
+        "reinforcer": {
+          "label": "SR+",
+          "magnitude": 1.0,
+          "time": 1943.0
+        }
+      },
+      "now": 1943.0
+    },
+    {
+      "event": {
+        "operandum": "choice_0",
+        "time": 1959.0
+      },
+      "expect": {
+        "meta": {
+          "choice": "choice_0",
+          "consecutive_high": 6,
+          "high_operandum": "choice_0",
+          "omissions": 6,
+          "phase": "iti",
+          "reversals": 3,
+          "reversed": false,
+          "trial_ended": 1959.0,
+          "trial_index": 119,
+          "trial_outcome": "high",
+          "trial_started": 1958.0
+        },
+        "reinforced": true,
+        "reinforcer": {
+          "label": "SR+",
+          "magnitude": 1.0,
+          "time": 1959.0
+        }
+      },
+      "now": 1959.0
+    }
+  ]
+}

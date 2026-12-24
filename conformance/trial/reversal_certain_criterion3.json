@@ -1,0 +1,599 @@
+{
+  "description": "ProbabilisticReversal(high_probability=1, low_probability=0, criterion=3, max_reversals=2, iti=5, choice_timeout=10, nonreinforcement_timeout=2, omission_timeout=1, initial_high=0, seed=1). Trials 0 and 1: two choices of the high side; trial 2: a choice of the low side sets the count to 0, and the response at t=18, in the ITI, has no effect. Trials 3 and 4: two choices of the high side; trial 5 is omitted: the response at t=52, the end of the time to choose, is too late, and the count stays at 2. Trial 6: the choice at t=59 is the third one, is reinforced and reverses the sides from trial 7 on. Trial 7: choice_0 is not reinforced any more. Trials 8 to 10 reverse again; after the second reversal, trials 11 to 14, the sides stay as they are. Each reversal is reported by the step of the choice that completes the criterion, so a session may end there.",
+  "name": "reversal-certain-criterion3",
+  "schedule": {
+    "params": {
+      "choice_timeout": 10.0,
+      "criterion": 3,
+      "high_probability": 1.0,
+      "initial_high": 0,
+      "iti": 5.0,
+      "low_probability": 0.0,
+      "max_reversals": 2,
+      "nonreinforcement_timeout": 2.0,
+      "omission_timeout": 1.0,
+      "seed": 1
+    },
+    "type": "ProbabilisticReversal"
+  },
+  "steps": [
+    {
+      "event": null,
+      "expect": {
+        "meta": {
+          "consecutive_high": 0,
+          "high_operandum": "choice_0",
+          "omissions": 0,
+          "phase": "trial",
+          "reversals": 0,
+          "trial_index": 0,
+          "trial_started": 0.0
+        },
+        "reinforced": false
+      },
+      "now": 0.0
+    },
+    {
+      "event": {
+        "operandum": "choice_0",
+        "time": 1.0
+      },
+      "expect": {
+        "meta": {
+          "choice": "choice_0",
+          "consecutive_high": 1,
+          "high_operandum": "choice_0",
+          "omissions": 0,
+          "phase": "iti",
+          "reversals": 0,
+          "reversed": false,
+          "trial_ended": 1.0,
+          "trial_index": 0,
+          "trial_outcome": "high",
+          "trial_started": 0.0
+        },
+        "reinforced": true,
+        "reinforcer": {
+          "label": "SR+",
+          "magnitude": 1.0,
+          "time": 1.0
+        }
+      },
+      "now": 1.0
+    },
+    {
+      "event": null,
+      "expect": {
+        "meta": {
+          "consecutive_high": 1,
+          "high_operandum": "choice_0",
+          "omissions": 0,
+          "phase": "trial",
+          "reversals": 0,
+          "trial_index": 1,
+          "trial_started": 6.0
+        },
+        "reinforced": false
+      },
+      "now": 6.0
+    },
+    {
+      "event": {
+        "operandum": "choice_0",
+        "time": 8.0
+      },
+      "expect": {
+        "meta": {
+          "choice": "choice_0",
+          "consecutive_high": 2,
+          "high_operandum": "choice_0",
+          "omissions": 0,
+          "phase": "iti",
+          "reversals": 0,
+          "reversed": false,
+          "trial_ended": 8.0,
+          "trial_index": 1,
+          "trial_outcome": "high",
+          "trial_started": 6.0
+        },
+        "reinforced": true,
+        "reinforcer": {
+          "label": "SR+",
+          "magnitude": 1.0,
+          "time": 8.0
+        }
+      },
+      "now": 8.0
+    },
+    {
+      "event": {
+        "operandum": "choice_1",
+        "time": 16.0
+      },
+      "expect": {
+        "meta": {
+          "choice": "choice_1",
+          "consecutive_high": 0,
+          "high_operandum": "choice_0",
+          "omissions": 0,
+          "phase": "iti",
+          "reversals": 0,
+          "reversed": false,
+          "trial_ended": 16.0,
+          "trial_index": 2,
+          "trial_outcome": "low",
+          "trial_started": 13.0
+        },
+        "reinforced": false
+      },
+      "now": 16.0
+    },
+    {
+      "event": {
+        "operandum": "choice_0",
+        "time": 18.0
+      },
+      "expect": {
+        "meta": {
+          "choice": "choice_1",
+          "consecutive_high": 0,
+          "high_operandum": "choice_0",
+          "omissions": 0,
+          "phase": "iti",
+          "reversals": 0,
+          "reversed": false,
+          "trial_ended": 16.0,
+          "trial_index": 2,
+          "trial_outcome": "low",
+          "trial_started": 13.0
+        },
+        "reinforced": false
+      },
+      "now": 18.0
+    },
+    {
+      "event": null,
+      "expect": {
+        "meta": {
+          "choice": "choice_1",
+          "consecutive_high": 0,
+          "high_operandum": "choice_0",
+          "omissions": 0,
+          "phase": "iti",
+          "reversals": 0,
+          "reversed": false,
+          "trial_ended": 16.0,
+          "trial_index": 2,
+          "trial_outcome": "low",
+          "trial_started": 13.0
+        },
+        "reinforced": false
+      },
+      "now": 22.5
+    },
+    {
+      "event": null,
+      "expect": {
+        "meta": {
+          "consecutive_high": 0,
+          "high_operandum": "choice_0",
+          "omissions": 0,
+          "phase": "trial",
+          "reversals": 0,
+          "trial_index": 3,
+          "trial_started": 23.0
+        },
+        "reinforced": false
+      },
+      "now": 23.0
+    },
+    {
+      "event": {
+        "operandum": "choice_0",
+        "time": 25.0
+      },
+      "expect": {
+        "meta": {
+          "choice": "choice_0",
+          "consecutive_high": 1,
+          "high_operandum": "choice_0",
+          "omissions": 0,
+          "phase": "iti",
+          "reversals": 0,
+          "reversed": false,
+          "trial_ended": 25.0,
+          "trial_index": 3,
+          "trial_outcome": "high",
+          "trial_started": 23.0
+        },
+        "reinforced": true,
+        "reinforcer": {
+          "label": "SR+",
+          "magnitude": 1.0,
+          "time": 25.0
+        }
+      },
+      "now": 25.0
+    },
+    {
+      "event": {
+        "operandum": "choice_0",
+        "time": 37.0
+      },
+      "expect": {
+        "meta": {
+          "choice": "choice_0",
+          "consecutive_high": 2,
+          "high_operandum": "choice_0",
+          "omissions": 0,
+          "phase": "iti",
+          "reversals": 0,
+          "reversed": false,
+          "trial_ended": 37.0,
+          "trial_index": 4,
+          "trial_outcome": "high",
+          "trial_started": 30.0
+        },
+        "reinforced": true,
+        "reinforcer": {
+          "label": "SR+",
+          "magnitude": 1.0,
+          "time": 37.0
+        }
+      },
+      "now": 37.0
+    },
+    {
+      "event": null,
+      "expect": {
+        "meta": {
+          "consecutive_high": 2,
+          "high_operandum": "choice_0",
+          "omissions": 0,
+          "phase": "trial",
+          "reversals": 0,
+          "trial_index": 5,
+          "trial_started": 42.0
+        },
+        "reinforced": false
+      },
+      "now": 42.0
+    },
+    {
+      "event": null,
+      "expect": {
+        "meta": {
+          "consecutive_high": 2,
+          "high_operandum": "choice_0",
+          "omissions": 0,
+          "phase": "trial",
+          "reversals": 0,
+          "trial_index": 5,
+          "trial_started": 42.0
+        },
+        "reinforced": false
+      },
+      "now": 51.5
+    },
+    {
+      "event": {
+        "operandum": "choice_0",
+        "time": 52.0
+      },
+      "expect": {
+        "meta": {
+          "consecutive_high": 2,
+          "high_operandum": "choice_0",
+          "omissions": 1,
+          "phase": "iti",
+          "reversals": 0,
+          "reversed": false,
+          "trial_ended": 52.0,
+          "trial_index": 5,
+          "trial_outcome": "omission",
+          "trial_started": 42.0
+        },
+        "reinforced": false
+      },
+      "now": 52.0
+    },
+    {
+      "event": null,
+      "expect": {
+        "meta": {
+          "consecutive_high": 2,
+          "high_operandum": "choice_0",
+          "omissions": 1,
+          "phase": "iti",
+          "reversals": 0,
+          "reversed": false,
+          "trial_ended": 52.0,
+          "trial_index": 5,
+          "trial_outcome": "omission",
+          "trial_started": 42.0
+        },
+        "reinforced": false
+      },
+      "now": 57.5
+    },
+    {
+      "event": null,
+      "expect": {
+        "meta": {
+          "consecutive_high": 2,
+          "high_operandum": "choice_0",
+          "omissions": 1,
+          "phase": "trial",
+          "reversals": 0,
+          "trial_index": 6,
+          "trial_started": 58.0
+        },
+        "reinforced": false
+      },
+      "now": 58.0
+    },
+    {
+      "event": {
+        "operandum": "choice_0",
+        "time": 59.0
+      },
+      "expect": {
+        "meta": {
+          "choice": "choice_0",
+          "consecutive_high": 0,
+          "high_operandum": "choice_0",
+          "omissions": 1,
+          "phase": "iti",
+          "reversals": 1,
+          "reversed": true,
+          "trial_ended": 59.0,
+          "trial_index": 6,
+          "trial_outcome": "high",
+          "trial_started": 58.0
+        },
+        "reinforced": true,
+        "reinforcer": {
+          "label": "SR+",
+          "magnitude": 1.0,
+          "time": 59.0
+        }
+      },
+      "now": 59.0
+    },
+    {
+      "event": {
+        "operandum": "choice_0",
+        "time": 64.0
+      },
+      "expect": {
+        "meta": {
+          "choice": "choice_0",
+          "consecutive_high": 0,
+          "high_operandum": "choice_1",
+          "omissions": 1,
+          "phase": "iti",
+          "reversals": 1,
+          "reversed": false,
+          "trial_ended": 64.0,
+          "trial_index": 7,
+          "trial_outcome": "low",
+          "trial_started": 64.0
+        },
+        "reinforced": false
+      },
+      "now": 64.0
+    },
+    {
+      "event": null,
+      "expect": {
+        "meta": {
+          "consecutive_high": 0,
+          "high_operandum": "choice_1",
+          "omissions": 1,
+          "phase": "trial",
+          "reversals": 1,
+          "trial_index": 8,
+          "trial_started": 71.0
+        },
+        "reinforced": false
+      },
+      "now": 71.0
+    },
+    {
+      "event": {
+        "operandum": "choice_1",
+        "time": 72.0
+      },
+      "expect": {
+        "meta": {
+          "choice": "choice_1",
+          "consecutive_high": 1,
+          "high_operandum": "choice_1",
+          "omissions": 1,
+          "phase": "iti",
+          "reversals": 1,
+          "reversed": false,
+          "trial_ended": 72.0,
+          "trial_index": 8,
+          "trial_outcome": "high",
+          "trial_started": 71.0
+        },
+        "reinforced": true,
+        "reinforcer": {
+          "label": "SR+",
+          "magnitude": 1.0,
+          "time": 72.0
+        }
+      },
+      "now": 72.0
+    },
+    {
+      "event": {
+        "operandum": "choice_1",
+        "time": 80.0
+      },
+      "expect": {
+        "meta": {
+          "choice": "choice_1",
+          "consecutive_high": 2,
+          "high_operandum": "choice_1",
+          "omissions": 1,
+          "phase": "iti",
+          "reversals": 1,
+          "reversed": false,
+          "trial_ended": 80.0,
+          "trial_index": 9,
+          "trial_outcome": "high",
+          "trial_started": 77.0
+        },
+        "reinforced": true,
+        "reinforcer": {
+          "label": "SR+",
+          "magnitude": 1.0,
+          "time": 80.0
+        }
+      },
+      "now": 80.0
+    },
+    {
+      "event": {
+        "operandum": "choice_1",
+        "time": 87.0
+      },
+      "expect": {
+        "meta": {
+          "choice": "choice_1",
+          "consecutive_high": 0,
+          "high_operandum": "choice_1",
+          "omissions": 1,
+          "phase": "iti",
+          "reversals": 2,
+          "reversed": true,
+          "trial_ended": 87.0,
+          "trial_index": 10,
+          "trial_outcome": "high",
+          "trial_started": 85.0
+        },
+        "reinforced": true,
+        "reinforcer": {
+          "label": "SR+",
+          "magnitude": 1.0,
+          "time": 87.0
+        }
+      },
+      "now": 87.0
+    },
+    {
+      "event": {
+        "operandum": "choice_0",
+        "time": 92.0
+      },
+      "expect": {
+        "meta": {
+          "choice": "choice_0",
+          "consecutive_high": 1,
+          "high_operandum": "choice_0",
+          "omissions": 1,
+          "phase": "iti",
+          "reversals": 2,
+          "reversed": false,
+          "trial_ended": 92.0,
+          "trial_index": 11,
+          "trial_outcome": "high",
+          "trial_started": 92.0
+        },
+        "reinforced": true,
+        "reinforcer": {
+          "label": "SR+",
+          "magnitude": 1.0,
+          "time": 92.0
+        }
+      },
+      "now": 92.0
+    },
+    {
+      "event": {
+        "operandum": "choice_0",
+        "time": 97.0
+      },
+      "expect": {
+        "meta": {
+          "choice": "choice_0",
+          "consecutive_high": 2,
+          "high_operandum": "choice_0",
+          "omissions": 1,
+          "phase": "iti",
+          "reversals": 2,
+          "reversed": false,
+          "trial_ended": 97.0,
+          "trial_index": 12,
+          "trial_outcome": "high",
+          "trial_started": 97.0
+        },
+        "reinforced": true,
+        "reinforcer": {
+          "label": "SR+",
+          "magnitude": 1.0,
+          "time": 97.0
+        }
+      },
+      "now": 97.0
+    },
+    {
+      "event": {
+        "operandum": "choice_0",
+        "time": 102.0
+      },
+      "expect": {
+        "meta": {
+          "choice": "choice_0",
+          "consecutive_high": 3,
+          "high_operandum": "choice_0",
+          "omissions": 1,
+          "phase": "iti",
+          "reversals": 2,
+          "reversed": false,
+          "trial_ended": 102.0,
+          "trial_index": 13,
+          "trial_outcome": "high",
+          "trial_started": 102.0
+        },
+        "reinforced": true,
+        "reinforcer": {
+          "label": "SR+",
+          "magnitude": 1.0,
+          "time": 102.0
+        }
+      },
+      "now": 102.0
+    },
+    {
+      "event": {
+        "operandum": "choice_0",
+        "time": 107.0
+      },
+      "expect": {
+        "meta": {
+          "choice": "choice_0",
+          "consecutive_high": 4,
+          "high_operandum": "choice_0",
+          "omissions": 1,
+          "phase": "iti",
+          "reversals": 2,
+          "reversed": false,
+          "trial_ended": 107.0,
+          "trial_index": 14,
+          "trial_outcome": "high",
+          "trial_started": 107.0
+        },
+        "reinforced": true,
+        "reinforcer": {
+          "label": "SR+",
+          "magnitude": 1.0,
+          "time": 107.0
+        }
+      },
+      "now": 107.0
+    }
+  ]
+}

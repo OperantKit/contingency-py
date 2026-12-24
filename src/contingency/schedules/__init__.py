@@ -32,6 +32,7 @@ from contingency.schedules.progressive import (
 )
 from contingency.schedules.ratio import CRF, FR, RR, VR
 from contingency.schedules.response_cost import ResponseCost
+from contingency.schedules.reversal import ProbabilisticReversal
 from contingency.schedules.second_order import SecondOrder
 from contingency.schedules.sequence import Chained, Multiple, Tandem
 from contingency.schedules.time_based import EXT, FT, RT, VT
@@ -85,6 +86,7 @@ __all__ = [
     "Escape",
     "MatchingToSample",
     "GoNoGo",
+    "ProbabilisticReversal",
     "TrialType",
     "trial_types_from_relations",
 ]

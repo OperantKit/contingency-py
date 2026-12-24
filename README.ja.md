@@ -177,6 +177,8 @@ python -m venv .venv
 
 残りのクラス `Sidman`・`DiscriminatedAvoidance`・`Escape`・`AdjustingSchedule`・`InterlockingSchedule`・`Percentile`・`MatchingToSample`・`GoNoGo` も同じ形で contingency-rs で動きます。変わっていく属性 (`next_shock_time`・`phase`・`current_value`・`response_count`・`current_requirement()`・`samples`・`trial_index`・`correct_operandum`・`current_trial_type`・`current_comparisons`・`is_probe_trial`・`current_is_go`) は `Schedule.state()` から読むので、これらの `state()` を持たない `contingency_core` では `ScheduleConfigError` になります。`MatchingToSample` の修正試行・`Concurrent` の切り替え反応の罰を使うときに、それを持たない版でも同じです。IRT 以外を対象にした `Percentile` は Python で動きます。`MatchingToSample` と `GoNoGo` には Python の実装がなく、`engine` は常に `"rust"` です。複合と同じく、contingency-rs で動く結果の schedule だけを受け取ります。Python で動く結果の schedule、最後の reset 以降に step したもの、同じオブジェクトを 2 回渡したものは `ScheduleConfigError` になります。Rust のエンジンは結果の schedule の写しを自分で持つので、結果の schedule のオブジェクトは step されず、結果の schedule の `Outcome.meta` は試行の meta に写されません。`seed` が無ければ構築時に引いた seed を Rust のエンジンに渡し、`reset` のたびに新しい seed を引きます。`Outcome.meta` は Python の形のままです: `trial_outcome` の鍵は常にあり、試行の種類を持つ試行が名前のある比較刺激なしに終わったときの `choice` は `None`、`comparisons` は tuple です。
 
+`ProbabilisticReversal` は、2 つの選択肢を離散試行で選ばせ、強化の確率 (既定は .8 と .2) をセッションの中で入れ替えるスケジュールです。確率の高い側が `criterion` 回 (既定 8) 続けて選ばれるたびに入れ替わります (Bari et al., 2010; Dalton et al., 2016; Verharen et al., 2020)。試行間間隔、選択の制限時間と無反応、タイムアウト、入れ替えの回数の上限 (任意)、`seed` を指定できます。contingency-rs だけで動き、`Outcome.meta` から選択、その試行で確率の高い側、基準までの連続数、入れ替えと無反応の回数が分かります。DSL にはこの手続きの書き方がありません。
+
 ```bash
 cd core
 maturin build --release            # rustc の host が Python と違うときは --target aarch64-apple-darwin を付ける

@@ -133,8 +133,10 @@ Supported types:
   A shock is an output of the schedule (`"reinforced": true` with a
   negative `magnitude` and `"label": "SR-"`); the only inputs are
   responses and ticks.
-- Trial-based: `MatchingToSample`, `GoNoGo` (seeded). Comparison
-  stimuli are operanda `choice_0` … `choice_{N-1}`.
+- Trial-based: `MatchingToSample`, `GoNoGo`,
+  `ProbabilisticReversal` (seeded). Comparison stimuli are operanda
+  `choice_0` … `choice_{N-1}`; the two sides of `ProbabilisticReversal`
+  are `choice_0` and `choice_1`.
 
 `Concurrent` takes `components` (an object of operandum name to spec),
 `cod` and `frco`, and two optional keys: `cod_directional`, an array of
@@ -242,7 +244,7 @@ implementation against the fixtures".
    Rust outcome are tolerated; missing keys are a failure).
 
 Stochastic fixtures (seeded VR, VI, VT, RR, RI, RT, MatchingToSample,
-GoNoGo) are pinned by a `random.Random(seed)` sequence (Mersenne
+GoNoGo, ProbabilisticReversal) are pinned by a `random.Random(seed)` sequence (Mersenne
 Twister, as in CPython). `contingency-rs` carries a port of that
 generator, so it reproduces them bit for bit. An implementation in
 another language that uses a different PRNG cannot, and should load

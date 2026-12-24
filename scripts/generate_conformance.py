@@ -174,6 +174,115 @@ def _response_seq(times: Iterable[float]) -> list[dict[str, Any]]:
     return [{"time": t, "operandum": "main"} for t in times]
 
 
+def _reversal_fixtures() -> list[tuple[Path, FixtureSpec]]:
+    """Probabilistic reversal: the criterion with certain outcomes, and the draws."""
+    certain = FixtureSpec(
+        name="reversal-certain-criterion3",
+        description=(
+            "ProbabilisticReversal(high_probability=1, low_probability=0, "
+            "criterion=3, max_reversals=2, iti=5, choice_timeout=10, "
+            "nonreinforcement_timeout=2, omission_timeout=1, initial_high=0, "
+            "seed=1). Trials 0 and 1: two choices of the high side; trial 2: a "
+            "choice of the low side sets the count to 0, and the response at "
+            "t=18, in the ITI, has no effect. Trials 3 and 4: two choices of "
+            "the high side; trial 5 is omitted: the response at t=52, the end "
+            "of the time to choose, is too late, and the count stays at 2. "
+            "Trial 6: the choice at t=59 is the third one, is reinforced and "
+            "reverses the sides from trial 7 on. Trial 7: choice_0 is not "
+            "reinforced any more. Trials 8 to 10 reverse again; after the "
+            "second reversal, trials 11 to 14, the sides stay as they are. "
+            "Each reversal is reported by the step of the choice that "
+            "completes the criterion, so a session may end there."
+        ),
+        schedule={
+            "type": "ProbabilisticReversal",
+            "params": {
+                "high_probability": 1.0,
+                "low_probability": 0.0,
+                "criterion": 3,
+                "max_reversals": 2,
+                "iti": 5.0,
+                "choice_timeout": 10.0,
+                "nonreinforcement_timeout": 2.0,
+                "omission_timeout": 1.0,
+                "initial_high": 0,
+                "seed": 1,
+            },
+        },
+    )
+    certain_steps: list[tuple[float, int | None]] = [
+        (0.0, None),
+        (1.0, 0),
+        (6.0, None),
+        (8.0, 0),
+        (16.0, 1),
+        (18.0, 0),
+        (22.5, None),
+        (23.0, None),
+        (25.0, 0),
+        (37.0, 0),
+        (42.0, None),
+        (51.5, None),
+        (52.0, 0),
+        (57.5, None),
+        (58.0, None),
+        (59.0, 0),
+        (64.0, 0),
+        (71.0, None),
+        (72.0, 1),
+        (80.0, 1),
+        (87.0, 1),
+        (92.0, 0),
+        (97.0, 0),
+        (102.0, 0),
+        (107.0, 0),
+    ]
+    for now, side in certain_steps:
+        certain.add(
+            now, None if side is None else {"time": now, "operandum": f"choice_{side}"}
+        )
+
+    draws = FixtureSpec(
+        name="reversal-p80-criterion8-seed5",
+        description=(
+            "ProbabilisticReversal(high_probability=0.8, low_probability=0.2, "
+            "criterion=8, iti=15, choice_timeout=10, "
+            "omission_resets_count=true, seed=5). Order of the draws: the "
+            "first high side, then one draw per choice. Each trial has one "
+            "tick 1 after its start or a choice; the side chosen changes "
+            "every eleven trials, and every nineteenth trial is omitted, "
+            "which sets the count to 0."
+        ),
+        schedule={
+            "type": "ProbabilisticReversal",
+            "params": {
+                "high_probability": 0.8,
+                "low_probability": 0.2,
+                "criterion": 8,
+                "iti": 15.0,
+                "choice_timeout": 10.0,
+                "omission_resets_count": True,
+                "seed": 5,
+            },
+        },
+    )
+    now = 0.0
+    for trial in range(120):
+        if trial % 19 == 18:
+            draws.add(now + 1.0, None)
+            now += 25.0
+        else:
+            event = {"time": now + 1.0, "operandum": f"choice_{trial // 11 % 2}"}
+            draws.add(now + 1.0, event)
+            now += 16.0
+
+    trial_dir = CONFORMANCE_DIR / "trial"
+    return [
+        (trial_dir / "reversal_certain_criterion3.json", certain),
+        (trial_dir / "reversal_p80_criterion8_seed5.json", draws),
+    ]
+
+
 def define_fixtures() -> list[tuple[Path, FixtureSpec]]:
     """Define every fixture in the corpus.
 
@@ -1716,6 +1825,7 @@ def define_fixtures() -> list[tuple[Path, FixtureSpec]]:
     for t in [3.0, 5.0, 6.0, 8.0]:
         gonogo.add(now=t, event=None)
     fixtures.append((CONFORMANCE_DIR / "trial" / "gonogo_p05_seed1.json", gonogo))
+    fixtures.extend(_reversal_fixtures())
 
     return fixtures
 

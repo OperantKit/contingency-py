@@ -45,6 +45,7 @@ from contingency.schedules import (
     Multiple,
     Overlay,
     Percentile,
+    ProbabilisticReversal,
     ProgressiveRatio,
     ResponseCost,
     SecondOrder,
@@ -404,5 +405,7 @@ def build_schedule_from_spec(spec: dict[str, Any]) -> Schedule:
             false_alarm=_optional_spec(params.get("false_alarm")),
             seed=params.get("seed"),
         )
+    if stype == "ProbabilisticReversal":
+        return ProbabilisticReversal(**params)
 
     raise ValueError(f"unknown schedule type: {stype!r}")

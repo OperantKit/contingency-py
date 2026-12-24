@@ -110,9 +110,10 @@ def test_input_is_a_valid_program(cid: str, case: dict[str, Any]) -> None:
     assert analyze(parse(case["input"], extensions=_REGISTRY)).program is not None, cid
 
 
-#: Spec types that contingency-dsl has no syntax for, so no DSL case can
-#: produce them.
-WITHOUT_DSL_FORM = frozenset({"DeltaP"})
+#: Spec types that no case of the corpus produces: contingency-dsl has no
+#: syntax for DeltaP, and the corpus has no case for
+#: ProbabilisticReversal.
+WITHOUT_DSL_FORM = frozenset({"DeltaP", "ProbabilisticReversal"})
 
 
 @pytest.mark.unit

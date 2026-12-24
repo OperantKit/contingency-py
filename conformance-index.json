@@ -393,6 +393,20 @@
       "type": "MatchingToSample"
     },
     {
+      "kind": "stochastic",
+      "path": "trial/reversal_certain_criterion3.json",
+      "sha256": "3746864ad373062b2a2b84d598b6f20f3582ad9d00e37351e37ce99dbcfba640",
+      "steps": 25,
+      "type": "ProbabilisticReversal"
+    },
+    {
+      "kind": "stochastic",
+      "path": "trial/reversal_p80_criterion8_seed5.json",
+      "sha256": "dd16978ed58e9529b7e447122aa4ae72e3901cdc6da3a5c8ff6a59492d241d23",
+      "steps": 120,
+      "type": "ProbabilisticReversal"
+    },
+    {
       "kind": "deterministic",
       "path": "wrapper/response_cost_fr2.json",
       "sha256": "89fc6164cc09fbcd637fb6a38e2b82074ad15bf635b19a0e9a7e180bb81b9499",
