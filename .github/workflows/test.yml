@@ -55,13 +55,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python-version: ["3.11"]
-        experimental: [false]
-        include:
-          # 3.12 is optional: a failure here does not fail the workflow.
-          - python-version: "3.12"
-            experimental: true
-    continue-on-error: ${{ matrix.experimental }}
+        python-version: ["3.11", "3.12", "3.13", "3.14"]
     steps:
       - uses: actions/checkout@v4
 
