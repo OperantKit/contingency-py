@@ -363,10 +363,19 @@ def build_schedule_from_spec(spec: dict[str, Any]) -> Schedule:
             shock_magnitude=float(params.get("shock_magnitude", 1.0)),
         )
     if stype == "MatchingToSample":
+        unlimited_choice = params.get("unlimited_choice", False)
+        if unlimited_choice is True and params.get("choice_timeout") is not None:
+            raise ScheduleConfigError(
+                "MatchingToSample: unlimited_choice excludes choice_timeout"
+            )
         return MatchingToSample(
             int(params["n_comparisons"]),
             sample_duration=float(params.get("sample_duration", 0.0)),
-            choice_timeout=float(params.get("choice_timeout", 5.0)),
+            choice_timeout=(
+                None
+                if unlimited_choice is True
+                else float(params.get("choice_timeout", 5.0))
+            ),
             consequence=_optional_spec(params.get("consequence")),
             incorrect=_optional_spec(params.get("incorrect")),
             iti=float(params.get("iti", 1.0)),
@@ -376,6 +385,13 @@ def build_schedule_from_spec(spec: dict[str, Any]) -> Schedule:
                 params.get("probe_trial_types"), "probe_trial_types"
             ),
             correction=_correction_from_spec(params.get("correction")),
+            observing_response=params.get("observing_response", False),
+            ignore_noncomparison_responses=params.get(
+                "ignore_noncomparison_responses", False
+            ),
+            consequence_duration=params.get("consequence_duration", 0.0),
+            incorrect_duration=params.get("incorrect_duration", 0.0),
+            shuffle_positions=params.get("shuffle_positions", True),
         )
     if stype == "GoNoGo":
         return GoNoGo(

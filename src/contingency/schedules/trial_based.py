@@ -57,6 +57,7 @@ Psychophysics. *Journal of the Experimental Analysis of Behavior*,
 
 from __future__ import annotations
 
+import math
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any
@@ -82,6 +83,19 @@ def _require_nonnegative(name: str, value: float) -> float:
     if value < 0:
         raise ScheduleConfigError(f"{name} must be >= 0, got {value!r}")
     return float(value)
+
+
+def _require_finite_nonnegative(name: str, value: float) -> float:
+    checked = _require_nonnegative(name, value)
+    if not math.isfinite(checked):
+        raise ScheduleConfigError(f"{name} must be finite, got {value!r}")
+    return checked
+
+
+def _require_bool(name: str, value: bool) -> bool:
+    if not isinstance(value, bool):
+        raise ScheduleConfigError(f"{name} must be a bool, got {type(value).__name__}")
+    return value
 
 
 def _require_positive(name: str, value: float) -> float:
@@ -265,6 +279,8 @@ class MatchingToSample:
         immediately.
     choice_timeout:
         Maximum response latency in the choice phase. Must be ``> 0``.
+        ``None`` (or ``math.inf``) keeps the comparisons on until a
+        choice; the ``choice_timeout`` attribute is then ``None``.
     consequence:
         Schedule driving reinforcement on correct choice. If ``None``
         the correct choice yields continuous reinforcement (``FR(1)``
@@ -304,9 +320,51 @@ class MatchingToSample:
         nothing from the RNG. Probe trials are not repeated. With
         correction active, outcome ``meta`` also reports
         ``correction_trial`` (whether the current trial is a repeat).
+    observing_response:
+        ``True``: the sample phase lasts until a response on the operandum
+        ``"sample"``, which presents the comparisons (the sample stays
+        on). Requires ``sample_duration == 0``. Default ``False``.
+    ignore_noncomparison_responses:
+        ``True``: during the choice, a response to an operandum other than
+        ``choice_0`` ... ``choice_{N-1}`` (such as ``"sample"``) has no
+        effect. ``False`` (default): it ends the trial as incorrect.
+    consequence_duration, incorrect_duration:
+        Duration of the consequence of a correct choice and of an
+        incorrect one (a wrong choice or a timeout); the ITI starts when
+        it ends. Responses during it have no effect and ``phase`` reports
+        ``"consequence"``. ``0`` (default) starts the ITI at the choice.
+        Probe trials start the ITI at the choice, and so does a correct
+        choice the ``consequence`` schedule does not reinforce (the
+        duration is the time of a delivered reinforcer).
+    shuffle_positions:
+        ``True`` (default): the comparisons of a trial type are shuffled
+        over the positions on each trial. ``False``: they are presented
+        in the order listed (``comparisons[0]`` on ``choice_0``), so
+        listing each arrangement as its own trial type balances the
+        positions within a block. ``False`` requires ``trial_types``.
+
+    Notes
+    -----
+    The procedure of Cumming & Berryman (1961, pp. 281-282) is
+    ``observing_response=True``, ``ignore_noncomparison_responses=True``,
+    ``consequence_duration=3``, ``incorrect_duration=3``, ``iti=25``,
+    ``choice_timeout=None`` and ``shuffle_positions=False`` with the 12
+    conditions of their Table 1 (sample hue, nonmatching hue, side of the
+    matching key) as trial types: a response to the sample presents the
+    comparisons, a further response to the sample key has no effect, the
+    comparisons stay on until a choice, 3 s of grain or of blackout
+    follow, and the 25 s ITI starts at its end. The defaults differ on
+    each of these points. Each block is shuffled anew; the original's
+    "randomized each day, and the randomized block repeated" may instead
+    mean one order repeated through the session, which this class does
+    not offer.
 
     References
     ----------
+    Cumming, W. W., & Berryman, R. (1961). Some data on matching behavior
+    in the pigeon. *Journal of the Experimental Analysis of Behavior*,
+    4(3), 281-284. https://doi.org/10.1901/jeab.1961.4-281
+
     Cumming, W. W., & Berryman, R. (1965). The complex discriminated
     operant: Studies of matching-to-sample and related problems. In
     D. I. Mostofsky (Ed.), *Stimulus Generalization* (pp. 284-330).
@@ -325,13 +383,18 @@ class MatchingToSample:
         "_trial_types",
         "_n_baseline_types",
         "_correction",
+        "_observing_response",
+        "_ignore_noncomparison",
+        "_consequence_duration",
+        "_incorrect_duration",
+        "_shuffle_positions",
     )
 
     def __init__(
         self,
         n_comparisons: int,
         sample_duration: float = 0.0,
-        choice_timeout: float = 5.0,
+        choice_timeout: float | None = 5.0,
         consequence: Schedule | None = None,
         incorrect: Schedule | None = None,
         iti: float = 1.0,
@@ -339,6 +402,12 @@ class MatchingToSample:
         trial_types: Sequence[TrialType] | None = None,
         probe_trial_types: Sequence[TrialType] | None = None,
         correction: bool | int | None = None,
+        *,
+        observing_response: bool = False,
+        ignore_noncomparison_responses: bool = False,
+        consequence_duration: float = 0.0,
+        incorrect_duration: float = 0.0,
+        shuffle_positions: bool = True,
     ) -> None:
         if isinstance(n_comparisons, bool) or not isinstance(n_comparisons, int):
             raise ScheduleConfigError(
@@ -352,7 +421,26 @@ class MatchingToSample:
         self._sample_duration: float = _require_nonnegative(
             "sample_duration", sample_duration
         )
-        self._choice_timeout: float = _require_positive("choice_timeout", choice_timeout)
+        self._choice_timeout: float | None = (
+            None
+            if choice_timeout is None or choice_timeout == math.inf
+            else _require_positive("choice_timeout", choice_timeout)
+        )
+        self._observing_response: bool = _require_bool("observing_response", observing_response)
+        if self._observing_response and self._sample_duration > 0:
+            raise ScheduleConfigError(
+                f"observing_response requires sample_duration == 0, got {self._sample_duration!r}"
+            )
+        self._ignore_noncomparison: bool = _require_bool(
+            "ignore_noncomparison_responses", ignore_noncomparison_responses
+        )
+        self._consequence_duration: float = _require_finite_nonnegative(
+            "consequence_duration", consequence_duration
+        )
+        self._incorrect_duration: float = _require_finite_nonnegative(
+            "incorrect_duration", incorrect_duration
+        )
+        self._shuffle_positions: bool = _require_bool("shuffle_positions", shuffle_positions)
         self._iti: float = _require_nonnegative("iti", iti)
         self._consequence: Schedule | None = consequence
         self._incorrect: Schedule | None = incorrect
@@ -370,6 +458,8 @@ class MatchingToSample:
             )
             self._trial_types = baseline + probes
             self._n_baseline_types = len(baseline)
+        if not self._shuffle_positions and self._trial_types is None:
+            raise ScheduleConfigError("shuffle_positions=False requires trial_types")
         self._seed: int | None = seed
         self._correction: bool | int = _check_correction(correction)
         self._rust: Any = self._build_rust()
@@ -382,9 +472,24 @@ class MatchingToSample:
         without them; with correction active the engine must report
         ``correction_trial``, or the constructor raises
         :class:`ScheduleConfigError`.
+
+        An engine that predates the settings of Cumming & Berryman (1961)
+        reads past their keys too; when any of them is set, an engine
+        built with ``observing_response`` must wait in the sample phase.
         """
         spec = self._rust_spec()
         rust = _trial_schedule(spec)
+        if self._uses_original_settings():
+            marker = rust_schedule(
+                {
+                    "type": "MatchingToSample",
+                    "params": {"n_comparisons": 2, "observing_response": True, "seed": 0},
+                }
+            )
+            if marker.step(0.0, None).meta.get("phase") != "sample":
+                raise core_too_old(
+                    "MatchingToSample runs without the settings of Cumming & Berryman (1961)"
+                )
         if self._correction is False:
             return rust
         probe = rust_schedule(spec)
@@ -392,14 +497,40 @@ class MatchingToSample:
             raise core_too_old("MatchingToSample runs without correction trials")
         return rust
 
+    def _uses_original_settings(self) -> bool:
+        return bool(
+            self._observing_response
+            or self._ignore_noncomparison
+            or self._consequence_duration
+            or self._incorrect_duration
+            or not self._shuffle_positions
+            or self._choice_timeout is None
+        )
+
     def _rust_spec(self) -> dict[str, Any]:
         params: dict[str, Any] = {
             "n_comparisons": self._n_comparisons,
             "sample_duration": self._sample_duration,
-            "choice_timeout": self._choice_timeout,
             "iti": self._iti,
             "seed": self._seed if self._seed is not None else fresh_seed(),
         }
+        if self._choice_timeout is None:
+            params["unlimited_choice"] = True
+        else:
+            params["choice_timeout"] = self._choice_timeout
+        # Keys of the procedure of Cumming & Berryman (1961) are sent only
+        # when they differ from the defaults, so the spec of a default
+        # schedule is unchanged.
+        if self._observing_response:
+            params["observing_response"] = True
+        if self._ignore_noncomparison:
+            params["ignore_noncomparison_responses"] = True
+        if self._consequence_duration:
+            params["consequence_duration"] = self._consequence_duration
+        if self._incorrect_duration:
+            params["incorrect_duration"] = self._incorrect_duration
+        if not self._shuffle_positions:
+            params["shuffle_positions"] = False
         _optional_specs(
             "MatchingToSample",
             params,
@@ -452,7 +583,8 @@ class MatchingToSample:
         return self._correction
 
     @property
-    def choice_timeout(self) -> float:
+    def choice_timeout(self) -> float | None:
+        """The choice limit; ``None`` keeps the comparisons on until a choice."""
         return self._choice_timeout
 
     @property
