@@ -15,10 +15,13 @@
 # x86_64 wheel, which cannot be loaded on the arm64 runner.
 name: wheels
 
+# There is no tag trigger here: `v*` tags release contingency-py, which takes the
+# extension from PyPI, and `core-v*` tags reach this workflow through
+# publish-core.yml. GitHub does not evaluate path filters for tag pushes, so a
+# tag trigger would build every wheel even when core/ is unchanged.
 on:
   push:
     branches: [main]
-    tags: ["v*"]
     paths:
       - "core/**"
       - ".github/workflows/wheels.yml"
