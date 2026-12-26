@@ -110,10 +110,15 @@ def test_input_is_a_valid_program(cid: str, case: dict[str, Any]) -> None:
     assert analyze(parse(case["input"], extensions=_REGISTRY)).program is not None, cid
 
 
+#: Spec types that contingency-dsl has no syntax for, so no DSL case can
+#: produce them.
+WITHOUT_DSL_FORM = frozenset({"DeltaP"})
+
+
 @pytest.mark.unit
 def test_corpus_covers_every_spec_type() -> None:
     source = SPEC_BUILDER.read_text(encoding="utf-8")
-    known = set(re.findall(r'if stype == "(\w+)":', source))
+    known = set(re.findall(r'if stype == "(\w+)":', source)) - WITHOUT_DSL_FORM
     assert len(known) >= 35
     covered = set().union(*(_types(c["spec"]) for _, c in SPEC_CASES))
     assert covered == known
