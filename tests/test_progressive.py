@@ -6,10 +6,6 @@ Hodos, W. (1961). Progressive ratio as a measure of reward strength.
 *Science*, 134(3483), 943-944.
 https://doi.org/10.1126/science.134.3483.943
 
-Hursh, S. R. (1980). Economic concepts for the analysis of behavior.
-*Journal of the Experimental Analysis of Behavior*, 34(2), 219-238.
-https://doi.org/10.1901/jeab.1980.34-219
-
 Richardson, N. R., & Roberts, D. C. S. (1996). Progressive ratio
 schedules in drug self-administration studies in rats: A method to
 evaluate reinforcing efficacy. *Journal of Neuroscience Methods*,
@@ -141,45 +137,47 @@ class TestRichardsonRoberts:
         fn = richardson_roberts()
         assert [fn(n) for n in range(5)] == [1, 2, 4, 6, 9]
 
-    def test_full_canonical_series(self) -> None:
+    def test_matches_published_series(self) -> None:
+        # The series printed by Richardson and Roberts (1996, p. 4).
+        fn = richardson_roberts()
+        published = [
+            1, 2, 4, 6, 9, 12, 15, 20, 25, 32, 40, 50,
+            62, 77, 95, 118, 145, 178, 219, 268, 328, 402, 492, 603,
+        ]
+        assert [fn(n) for n in range(24)] == published
+
+    def test_first_40_match_equation(self) -> None:
+        # round(5 * e**(0.2 * j) - 5) for j = 1..40, computed independently
+        # of the module (50-digit decimal arithmetic). No value lies within
+        # 0.002 of a half.
         fn = richardson_roberts()
         expected = [
-            1, 2, 4, 6, 9, 12, 16, 20, 25, 32,
+            1, 2, 4, 6, 9, 12, 15, 20, 25, 32,
             40, 50, 62, 77, 95, 118, 145, 178, 219, 268,
-            328, 402, 492, 603, 737, 901, 1102, 1347, 1647, 2012,
+            328, 402, 492, 603, 737, 901, 1102, 1347, 1646, 2012,
+            2459, 3004, 3670, 4484, 5478, 6692, 8175, 9986, 12198, 14900,
         ]
-        assert [fn(n) for n in range(30)] == expected
+        assert [fn(n) for n in range(40)] == expected
 
     def test_returns_positive_int(self) -> None:
         fn = richardson_roberts()
-        for n in range(30):
+        for n in range(40):
             value = fn(n)
             assert isinstance(value, int)
             assert value >= 1
 
     def test_monotonically_increasing(self) -> None:
         fn = richardson_roberts()
-        values = [fn(n) for n in range(30)]
+        values = [fn(n) for n in range(60)]
         assert all(a < b for a, b in zip(values, values[1:], strict=False))
 
-    def test_extrapolation_beyond_index_29_continues_geometrically(self) -> None:
+    def test_saturates_at_rust_integer_width(self) -> None:
+        # The Rust engine holds requirements as u32; the step function
+        # saturates at the same bound so both return the same series.
         fn = richardson_roberts()
-        # Series ends with 1647, 2012. Ratio ≈ 2012/1647 ≈ 1.2217.
-        last_ratio = 2012 / 1647
-        v30 = fn(30)
-        v31 = fn(31)
-        # Geometric extrapolation from 2012.
-        assert v30 == round(2012 * last_ratio)
-        assert v31 == round(2012 * last_ratio**2)
-        assert v30 > 2012
-        assert v31 > v30
-
-    def test_extrapolation_far_index_still_positive(self) -> None:
-        fn = richardson_roberts()
-        for n in (40, 60, 100):
-            value = fn(n)
-            assert isinstance(value, int)
-            assert value > fn(n - 1)
+        assert fn(101) < 2**32 - 1
+        assert fn(102) == 2**32 - 1
+        assert fn(10_000) == 2**32 - 1
 
     def test_negative_index_raises(self) -> None:
         fn = richardson_roberts()
@@ -308,6 +306,25 @@ class TestProgressiveRatioRichardsonRoberts:
             if len(observed) == 5:
                 break
         assert observed == expected
+
+    def test_rust_engine_requirements_match_step_function(self) -> None:
+        # The schedule runs on the Rust engine; its requirement for each
+        # of the first 40 reinforcers equals the Python step function.
+        step_fn = richardson_roberts()
+        pr = ProgressiveRatio(step_fn)
+        assert pr.engine == "rust"
+        observed: list[int] = []
+        now = 0.0
+        while len(observed) < 40:
+            requirement = pr.current_requirement
+            for _ in range(requirement):
+                now += 1.0
+                o = _respond(pr, now)
+            assert o.reinforced
+            observed.append(requirement)
+        assert observed == [step_fn(n) for n in range(40)]
+        assert observed[6] == 15
+        assert observed[28] == 1646
 
 
 # ---------------------------------------------------------------------------

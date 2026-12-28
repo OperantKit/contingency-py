@@ -18,21 +18,15 @@ a schedule over any other callable runs in this module's Python loop:
   (Hodos, 1961, used the simplest arithmetic form).
 * :func:`geometric` — multiplicative progression
   ``r_n = round(start * ratio ** n)`` (halves round to even).
-* :func:`richardson_roberts` — the 30-term Richardson-Roberts series
-  popularised for drug self-administration (Richardson & Roberts,
-  1996, Table 2), inspired by Hursh's (1980) demand-curve analyses.
-  Values beyond index 29 are extrapolated geometrically by the last
-  observed step ratio.
+* :func:`richardson_roberts` — the Richardson-Roberts series used in
+  drug self-administration, ``r_n = round(5 * e**(0.2 * (n + 1)) - 5)``
+  (Richardson & Roberts, 1996, p. 4).
 
 References
 ----------
 Hodos, W. (1961). Progressive ratio as a measure of reward strength.
 *Science*, 134(3483), 943-944.
 https://doi.org/10.1126/science.134.3483.943
-
-Hursh, S. R. (1980). Economic concepts for the analysis of behavior.
-*Journal of the Experimental Analysis of Behavior*, 34(2), 219-238.
-https://doi.org/10.1901/jeab.1980.34-219
 
 Richardson, N. R., & Roberts, D. C. S. (1996). Progressive ratio
 schedules in drug self-administration studies in rats: A method to
@@ -42,6 +36,7 @@ evaluate reinforcing efficacy. *Journal of Neuroscience Methods*,
 
 from __future__ import annotations
 
+import math
 import weakref
 from collections.abc import Callable
 from typing import TypeAlias
@@ -188,55 +183,28 @@ def geometric(start: int = 1, ratio: float = 2.0) -> StepFn:
     return _geometric
 
 
-# Richardson & Roberts (1996) series, Table 2 — 30 hardcoded values.
-_RICHARDSON_ROBERTS_SERIES: tuple[int, ...] = (
-    1,
-    2,
-    4,
-    6,
-    9,
-    12,
-    16,
-    20,
-    25,
-    32,
-    40,
-    50,
-    62,
-    77,
-    95,
-    118,
-    145,
-    178,
-    219,
-    268,
-    328,
-    402,
-    492,
-    603,
-    737,
-    901,
-    1102,
-    1347,
-    1647,
-    2012,
-)
+# The Rust engine holds ratio requirements as u32; the Richardson-Roberts
+# step function saturates at the same bound.
+_U32_MAX = 2**32 - 1
 
 
 def richardson_roberts() -> StepFn:
-    """Return the standard Richardson-Roberts progressive-ratio series.
+    """Return the Richardson-Roberts progressive-ratio series.
 
-    Values 0-29 are the canonical series reported by Richardson and
-    Roberts (1996), derived from Hursh's (1980) demand-curve framework::
+    The requirement for the n-th reinforcer (0-based) is the equation of
+    Richardson and Roberts (1996, p. 4), with ``j = n + 1`` the injection
+    number::
 
-        1, 2, 4, 6, 9, 12, 16, 20, 25, 32, 40, 50, 62, 77, 95, 118,
-        145, 178, 219, 268, 328, 402, 492, 603, 737, 901, 1102, 1347,
-        1647, 2012.
+        r_n = round(5 * e**(0.2 * j) - 5)
 
-    Beyond index 29 the series is extrapolated geometrically using the
-    ratio between the final two tabulated values
-    (``2012 / 1647 ≈ 1.2217``). This keeps the series continuous for
-    long sessions without fabricating a different growth rule.
+    The first 24 values are the series printed there::
+
+        1, 2, 4, 6, 9, 12, 15, 20, 25, 32, 40, 50, 62, 77, 95, 118,
+        145, 178, 219, 268, 328, 402, 492, 603
+
+    Later values follow the same equation (737, 901, 1102, 1347, 1646,
+    2012, 2459, ...). A value at or above ``2**32 - 1`` (from ``n = 102``)
+    saturates to ``2**32 - 1``, the bound of the Rust engine.
 
     Returns
     -------
@@ -246,29 +214,23 @@ def richardson_roberts() -> StepFn:
 
     References
     ----------
-    Hursh, S. R. (1980). Economic concepts for the analysis of behavior.
-    *Journal of the Experimental Analysis of Behavior*, 34(2), 219-238.
-    https://doi.org/10.1901/jeab.1980.34-219
-
     Richardson, N. R., & Roberts, D. C. S. (1996). Progressive ratio
     schedules in drug self-administration studies in rats: A method to
     evaluate reinforcing efficacy. *Journal of Neuroscience Methods*,
     66(1), 1-11. https://doi.org/10.1016/0165-0270(95)00153-0
     """
-    series = _RICHARDSON_ROBERTS_SERIES
-    last_ratio = series[-1] / series[-2]
 
     def _richardson_roberts(n: int) -> int:
         if n < 0:
             raise ScheduleConfigError(
                 f"richardson_roberts index must be >= 0, got {n}"
             )
-        if n < len(series):
-            return series[n]
-        # Geometric extrapolation from the last tabulated value.
-        extra = n - (len(series) - 1)
-        value = round(series[-1] * (last_ratio**extra))
-        return max(1, int(value))
+        exponent = 0.2 * (n + 1)
+        # e**exponent exceeds 2**32 long before it overflows a float.
+        if exponent > 30.0:
+            return _U32_MAX
+        value = round(5.0 * math.exp(exponent) - 5.0)
+        return max(1, min(_U32_MAX, int(value)))
 
     _RUST_STEPS[_richardson_roberts] = {"step": "richardson_roberts"}
     return _richardson_roberts
@@ -318,10 +280,6 @@ class ProgressiveRatio:
     Hodos, W. (1961). Progressive ratio as a measure of reward strength.
     *Science*, 134(3483), 943-944.
     https://doi.org/10.1126/science.134.3483.943
-
-    Hursh, S. R. (1980). Economic concepts for the analysis of behavior.
-    *Journal of the Experimental Analysis of Behavior*, 34(2), 219-238.
-    https://doi.org/10.1901/jeab.1980.34-219
 
     Richardson, N. R., & Roberts, D. C. S. (1996). Progressive ratio
     schedules in drug self-administration studies in rats: A method to
