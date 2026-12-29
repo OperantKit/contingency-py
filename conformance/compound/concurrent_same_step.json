@@ -1,0 +1,128 @@
+{
+  "description": "Concurrent FT(5)/FR(2)/FT(5): at t=5 the response on right completes the ratio while both FT reinforcers are due. The response's reinforcer takes the step, and the FT reinforcers are delivered one per step at t=6 (an unreinforced response) and t=7 (a tick), with the time of that step. The FT clocks do not wait, so both are due again at t=10.",
+  "name": "concurrent-ft5-fr2-ft5-same-step",
+  "schedule": {
+    "params": {
+      "components": {
+        "left": {
+          "params": {
+            "interval": 5.0
+          },
+          "type": "FT"
+        },
+        "right": {
+          "params": {
+            "n": 2
+          },
+          "type": "FR"
+        },
+        "center": {
+          "params": {
+            "interval": 5.0
+          },
+          "type": "FT"
+        }
+      }
+    },
+    "type": "Concurrent"
+  },
+  "steps": [
+    {
+      "event": null,
+      "expect": {
+        "reinforced": false
+      },
+      "now": 0.0
+    },
+    {
+      "event": {
+        "operandum": "right",
+        "time": 4.0
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 4.0
+    },
+    {
+      "event": {
+        "operandum": "right",
+        "time": 5.0
+      },
+      "expect": {
+        "reinforced": true,
+        "reinforcer": {
+          "label": "SR+",
+          "magnitude": 1.0,
+          "time": 5.0
+        }
+      },
+      "now": 5.0
+    },
+    {
+      "event": {
+        "operandum": "right",
+        "time": 6.0
+      },
+      "expect": {
+        "reinforced": true,
+        "reinforcer": {
+          "label": "SR+",
+          "magnitude": 1.0,
+          "time": 6.0
+        }
+      },
+      "now": 6.0
+    },
+    {
+      "event": null,
+      "expect": {
+        "reinforced": true,
+        "reinforcer": {
+          "label": "SR+",
+          "magnitude": 1.0,
+          "time": 7.0
+        }
+      },
+      "now": 7.0
+    },
+    {
+      "event": null,
+      "expect": {
+        "reinforced": false
+      },
+      "now": 8.0
+    },
+    {
+      "event": null,
+      "expect": {
+        "reinforced": true,
+        "reinforcer": {
+          "label": "SR+",
+          "magnitude": 1.0,
+          "time": 10.0
+        }
+      },
+      "now": 10.0
+    },
+    {
+      "event": null,
+      "expect": {
+        "reinforced": true,
+        "reinforcer": {
+          "label": "SR+",
+          "magnitude": 1.0,
+          "time": 11.0
+        }
+      },
+      "now": 11.0
+    },
+    {
+      "event": null,
+      "expect": {
+        "reinforced": false
+      },
+      "now": 12.0
+    }
+  ]
+}

@@ -21,9 +21,9 @@ from contingency.entities import Outcome, ResponseEvent
 from contingency.errors import ScheduleConfigError, ScheduleStateError
 from contingency.schedules import Concurrent
 from contingency.schedules.differential import DRO
-from contingency.schedules.interval import FI
+from contingency.schedules.interval import FI, VI
 from contingency.schedules.ratio import FR
-from contingency.schedules.time_based import EXT, FT
+from contingency.schedules.time_based import EXT, FT, VT
 
 # ---------------------------------------------------------------------------
 # Configuration validation
@@ -464,9 +464,9 @@ class TestConcurrentTimeAdvancement:
         ]
         assert results == [False, False, True, True]
 
-    def test_punisher_on_hold_step_still_wins_over_tick(self) -> None:
-        """Unchanged behaviour: when a punisher fires on the hold step,
-        the punisher outcome is returned and the tick reinforcer is not."""
+    def test_punisher_on_hold_step_defers_the_tick_reinforcer(self) -> None:
+        """The punisher takes the hold step; the tick reinforcer is
+        delivered on the next one."""
         sch = Concurrent(
             {"a": FT(5.0), "b": FI(3.0)}, cod=2.0, punish={"b": FR(1)}
         )
@@ -476,6 +476,68 @@ class TestConcurrentTimeAdvancement:
         assert out.reinforcer is not None
         assert out.reinforcer.label == "SR-"
         assert out.meta.get("cod_suppressed") is True
+        out = sch.step(5.1)
+        assert out.reinforcer is not None
+        assert (out.reinforcer.time, out.reinforcer.label) == (5.1, "SR+")
+        assert not sch.step(5.2).reinforced
+
+
+class TestConcurrentSameStep:
+    """Reinforcers that fall on the same step are delivered one per step."""
+
+    @staticmethod
+    def _tick_times(sch: Concurrent, times: list[float]) -> list[float]:
+        delivered = [sch.step(t).reinforcer for t in times]
+        return [r.time for r in delivered if r is not None]
+
+    def test_ticks_of_one_step_are_delivered_on_the_following_steps(self) -> None:
+        sch = Concurrent({"a": FT(5.0), "b": FT(5.0), "c": FT(5.0)})
+        times = [0.0, 5.0, 6.0, 7.0, 8.0, 10.0, 11.0, 12.0, 13.0]
+        assert self._tick_times(sch, times) == [5.0, 6.0, 7.0, 10.0, 11.0, 12.0]
+
+    def test_same_time_can_be_stepped_again(self) -> None:
+        sch = Concurrent({"a": FT(5.0), "b": FT(5.0)})
+        assert self._tick_times(sch, [0.0, 5.0, 5.0, 5.0]) == [5.0, 5.0]
+
+    def test_reinforced_response_goes_first(self) -> None:
+        sch = Concurrent({"a": FT(5.0), "b": FR(1)})
+        sch.step(0.0)
+        for t in (5.0, 6.0):
+            assert sch.step(t, ResponseEvent(t, operandum="b")).reinforced
+        assert self._tick_times(sch, [6.5, 7.0]) == [6.5]
+
+    def test_delivery_after_cod_defers_the_tick_reinforcer(self) -> None:
+        sch = Concurrent({"a": FT(7.0), "b": FT(5.0)}, cod=2.0)
+        results = [
+            sch.step(t, ResponseEvent(t, operandum=op)).reinforced
+            for t, op in [(0.0, "a"), (5.5, "b"), (7.6, "b")]
+        ]
+        assert results == [False, False, True]
+        assert self._tick_times(sch, [8.0, 9.0]) == [8.0]
+
+    def test_reset_discards_undelivered_reinforcers(self) -> None:
+        sch = Concurrent({"a": FT(5.0), "b": FT(5.0)})
+        assert self._tick_times(sch, [0.0, 5.0]) == [5.0]
+        sch.reset()
+        assert self._tick_times(sch, [0.0, 1.0]) == []
+
+    def test_count_equals_the_components_run_alone(self) -> None:
+        """Conc VI VT with a punished VI: every VT reinforcer is delivered."""
+        alone = VT(30.0, seed=1)
+        due = sum(alone.step(float(t)).reinforced for t in range(3601))
+        sch = Concurrent(
+            {"a": VI(30.0, seed=2), "b": VT(30.0, seed=1)}, punish={"a": FR(1)}
+        )
+        free = 0
+        for t in range(3601):
+            # Respond on every other step, always punished.
+            event = ResponseEvent(float(t), operandum="a") if t % 2 else None
+            out = sch.step(float(t), event)
+            free += event is None and out.reinforced
+        while sch.step(3600.0).reinforced:
+            free += 1
+        assert due > 100
+        assert free == due
 
 
 # ---------------------------------------------------------------------------

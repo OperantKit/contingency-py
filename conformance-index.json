@@ -212,8 +212,22 @@
     },
     {
       "kind": "deterministic",
+      "path": "compound/concurrent_punish_same_step.json",
+      "sha256": "ee007e94bdd6ce32a74f44605871833b0e52119dc240a6f6796cd19042314527",
+      "steps": 5,
+      "type": "Concurrent"
+    },
+    {
+      "kind": "deterministic",
+      "path": "compound/concurrent_same_step.json",
+      "sha256": "91cc0bdb5c913275768ae2e8b2673e948dc2ed2e670a2387a257339f982bd96c",
+      "steps": 9,
+      "type": "Concurrent"
+    },
+    {
+      "kind": "deterministic",
       "path": "compound/concurrent_tick_tie_insertion_order.json",
-      "sha256": "d2911f31be66544cd0197a36e49ed71d0619b345e82a5e0d8de950039f4bec3c",
+      "sha256": "24b68a5b0de55397c9d27776e76ae484cfe66faae8f42c2850f7e7c9ecbf1a94",
       "steps": 3,
       "type": "Concurrent"
     },

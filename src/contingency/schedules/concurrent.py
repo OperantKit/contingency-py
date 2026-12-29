@@ -37,6 +37,14 @@ operandum are not yet "a changeover" and are therefore not gated;
 reinforcement on those early responses is allowed. This mirrors the
 ``frco`` semantics of ``contingency-dsl``.
 
+Reinforcers that fall on the same step
+--------------------------------------
+The components run independently, so several of them can produce a
+reinforcer on one step, while an ``Outcome`` carries one. None is lost:
+the response's own reinforcer or punisher takes the step, and the
+reinforcers the other components produced on their time ticks are
+delivered one per step on the following steps, oldest first.
+
 Choice analytics NOT in scope
 -----------------------------
 By design this class handles only reinforcement *gating*. Choice
@@ -108,11 +116,10 @@ class Concurrent:
     :class:`Concurrent` returns an un-reinforced outcome carrying
     ``meta["cod_suppressed"] = True`` alongside
     ``meta["operandum"] = <key>``. The first response on that operandum
-    after the COD collects the held reinforcer. If another component
-    delivers a reinforcer on its tick at that step and no punisher
-    fires, that reinforcer is returned instead, with
-    ``meta["cod_suppressed"] = True`` and no ``"operandum"`` key. How it
-    is held depends on the component:
+    after the COD collects the held reinforcer. If a reinforcer that
+    another component produced on a tick is delivered on that step, it
+    is returned instead, with ``meta["cod_suppressed"] = True`` and no
+    ``"operandum"`` key. How it is held depends on the component:
 
     - FR, VR, RR, FI, VI, RI: the response is first tried on a copy of
       the component. If the copy would reinforce, the real component
@@ -131,9 +138,17 @@ class Concurrent:
     distinct objects; otherwise the constructor raises
     :class:`ScheduleConfigError`.
     Components and punishment schedules count alike: each object may
-    appear only once among them. When two components deliver a
-    reinforcer on the same tick, the first one in the insertion order
-    of ``components`` wins (the Rust engine keeps that order).
+    appear only once among them.
+
+    Same step. A step delivers at most one reinforcer. The reinforcer
+    or punisher of the response goes first. A reinforcer that another
+    component produced on a tick and that does not get its step is
+    delivered by the next step without such an outcome, with the time
+    of that step; those of one step go in the insertion order of
+    ``components``. The component that produced it does not wait: its
+    next cycle has already started. Stepping again with the same
+    ``now`` and no event delivers the next one without advancing the
+    clock. :meth:`reset` discards what is still undelivered.
     """
 
     __slots__ = (

@@ -793,10 +793,11 @@ def define_fixtures() -> list[tuple[Path, FixtureSpec]]:
             "Concurrent with the components written right (FT 0.5) before "
             "center (Sidman SSI 0.5, RSI 0.5); the keys are deliberately not "
             "in ascending order. At t=0.5 only the Sidman shock is due. From "
-            "t=1.0 both components deliver on the same tick, and the first "
-            "component in the order the spec lists them wins, so the FT's "
-            "SR+ is the outcome, not the Sidman shock that would win if the "
-            "keys were read in ascending order. Runners must keep the "
+            "t=1.0 both components are due on the same tick, and they are "
+            "delivered in the order the spec lists them: the FT's SR+ at "
+            "t=1.0, then the Sidman shock on the next step, before the "
+            "reinforcers due on that step. The shock would come first if "
+            "the keys were read in ascending order. Runners must keep the "
             "object's key order when they read this fixture."
         ),
         schedule={
@@ -821,6 +822,75 @@ def define_fixtures() -> list[tuple[Path, FixtureSpec]]:
         (
             CONFORMANCE_DIR / "compound" / "concurrent_tick_tie_insertion_order.json",
             conc_tie,
+        )
+    )
+
+    conc_same_step = FixtureSpec(
+        name="concurrent-ft5-fr2-ft5-same-step",
+        description=(
+            "Concurrent FT(5)/FR(2)/FT(5): at t=5 the response on right "
+            "completes the ratio while both FT reinforcers are due. The "
+            "response's reinforcer takes the step, and the FT reinforcers "
+            "are delivered one per step at t=6 (an unreinforced response) "
+            "and t=7 (a tick), with the time of that step. The FT clocks do "
+            "not wait, so both are due again at t=10."
+        ),
+        schedule={
+            "type": "Concurrent",
+            "params": {
+                "components": {
+                    "left": {"type": "FT", "params": {"interval": 5.0}},
+                    "right": {"type": "FR", "params": {"n": 2}},
+                    "center": {"type": "FT", "params": {"interval": 5.0}},
+                },
+            },
+        },
+    )
+    for t, op in [
+        (0.0, None),
+        (4.0, "right"),
+        (5.0, "right"),  # ratio completed; both FT due
+        (6.0, "right"),
+        (7.0, None),
+        (8.0, None),  # nothing left
+        (10.0, None),
+        (11.0, None),
+        (12.0, None),
+    ]:
+        conc_same_step.add(
+            now=t, event=None if op is None else {"time": t, "operandum": op}
+        )
+    fixtures.append(
+        (CONFORMANCE_DIR / "compound" / "concurrent_same_step.json", conc_same_step)
+    )
+
+    conc_punish_same_step = FixtureSpec(
+        name="concurrent-ft5-ext-punish-fr1-same-step",
+        description=(
+            "Concurrent FT(5)/EXT with every right response punished: at t=5 "
+            "the punisher takes the step on which the FT reinforcer is due, "
+            "and the FT reinforcer is delivered on the next step without a "
+            "punisher (t=7), not on the punished response at t=6."
+        ),
+        schedule={
+            "type": "Concurrent",
+            "params": {
+                "components": {
+                    "left": {"type": "FT", "params": {"interval": 5.0}},
+                    "right": {"type": "EXT", "params": {}},
+                },
+                "punish": {"right": {"type": "FR", "params": {"n": 1}}},
+            },
+        },
+    )
+    for t, op in [(0.0, None), (5.0, "right"), (6.0, "right"), (7.0, None), (8.0, None)]:
+        conc_punish_same_step.add(
+            now=t, event=None if op is None else {"time": t, "operandum": op}
+        )
+    fixtures.append(
+        (
+            CONFORMANCE_DIR / "compound" / "concurrent_punish_same_step.json",
+            conc_punish_same_step,
         )
     )
 

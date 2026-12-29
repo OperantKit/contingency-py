@@ -23,7 +23,7 @@ from contingency.conformance.replay import replay
 
 ROOT = Path(__file__).resolve().parents[1]
 CORPUS = ROOT / "conformance"
-N_FIXTURES = 60
+N_FIXTURES = 62
 N_STOCHASTIC = 19
 ADAPTER = [sys.executable, "-m", "contingency.conformance.cli", "replay-python"]
 

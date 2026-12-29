@@ -1,0 +1,97 @@
+{
+  "description": "Concurrent FT(5)/EXT with every right response punished: at t=5 the punisher takes the step on which the FT reinforcer is due, and the FT reinforcer is delivered on the next step without a punisher (t=7), not on the punished response at t=6.",
+  "name": "concurrent-ft5-ext-punish-fr1-same-step",
+  "schedule": {
+    "params": {
+      "components": {
+        "left": {
+          "params": {
+            "interval": 5.0
+          },
+          "type": "FT"
+        },
+        "right": {
+          "params": {},
+          "type": "EXT"
+        }
+      },
+      "punish": {
+        "right": {
+          "params": {
+            "n": 1
+          },
+          "type": "FR"
+        }
+      }
+    },
+    "type": "Concurrent"
+  },
+  "steps": [
+    {
+      "event": null,
+      "expect": {
+        "reinforced": false
+      },
+      "now": 0.0
+    },
+    {
+      "event": {
+        "operandum": "right",
+        "time": 5.0
+      },
+      "expect": {
+        "meta": {
+          "base_fired": false,
+          "operandum": "right",
+          "punisher_fired": true
+        },
+        "reinforced": true,
+        "reinforcer": {
+          "label": "SR-",
+          "magnitude": -1.0,
+          "time": 5.0
+        }
+      },
+      "now": 5.0
+    },
+    {
+      "event": {
+        "operandum": "right",
+        "time": 6.0
+      },
+      "expect": {
+        "meta": {
+          "base_fired": false,
+          "operandum": "right",
+          "punisher_fired": true
+        },
+        "reinforced": true,
+        "reinforcer": {
+          "label": "SR-",
+          "magnitude": -1.0,
+          "time": 6.0
+        }
+      },
+      "now": 6.0
+    },
+    {
+      "event": null,
+      "expect": {
+        "reinforced": true,
+        "reinforcer": {
+          "label": "SR+",
+          "magnitude": 1.0,
+          "time": 7.0
+        }
+      },
+      "now": 7.0
+    },
+    {
+      "event": null,
+      "expect": {
+        "reinforced": false
+      },
+      "now": 8.0
+    }
+  ]
+}
