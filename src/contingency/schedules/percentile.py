@@ -122,7 +122,13 @@ def _percentile_linear(sorted_samples: list[float], rank: int) -> float:
     if n == 1:
         return sorted_samples[0]
     # Clamp rank to [0, 100] defensively (constructor enforces this already).
-    q = max(0.0, min(100.0, float(rank))) / 100.0
+    rank = max(0, min(100, rank))
+    # An integer index names a sample. ``rank / 100 * (n - 1)`` in floats can
+    # land next to that integer instead of on it, so take it in integers.
+    index, rest = divmod(rank * (n - 1), 100)
+    if rest == 0:
+        return sorted_samples[index]
+    q = rank / 100.0
     h = q * (n - 1)
     lo = int(h)
     hi = min(lo + 1, n - 1)

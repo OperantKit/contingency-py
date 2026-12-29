@@ -22,7 +22,8 @@ import pytest
 from contingency.entities import Outcome, ResponseEvent
 from contingency.errors import ScheduleConfigError, ScheduleStateError
 from contingency.interfaces import Schedule
-from contingency.schedules import Percentile
+from contingency.schedules import Percentile, _rust
+from contingency.schedules.percentile import _percentile_linear
 
 
 def _respond(s: Schedule, now: float) -> Outcome:
@@ -186,6 +187,50 @@ class TestPercentileThreshold:
         # Any IRT >= min (1.0 s here) reinforces.
         out = _respond(p, 7.5)
         assert out.reinforced is True
+
+
+class TestIntegerIndexBoundary:
+    """``rank * (window - 1) / 100`` is an integer: the threshold is a sample.
+
+    In floats ``rank / 100 * (window - 1)`` falls just below the integer for
+    rank 29, window 101 and just above it for rank 28, window 26.
+    """
+
+    @pytest.mark.parametrize(("rank", "window"), [(29, 101), (28, 26)])
+    def test_threshold_is_the_sample_itself(self, rank: int, window: int) -> None:
+        index = rank * (window - 1) // 100
+        # Every gap is 60000 (60 s in ms), so an index that is off by one
+        # ulp moves the threshold by more than the 1e-9 tolerance.
+        samples = [1000.0 + 60000.0 * i for i in range(window)]
+        assert _percentile_linear(samples, rank) == samples[index]
+
+    @pytest.mark.parametrize(
+        ("rank", "window", "direction"), [(29, 101, "below"), (28, 26, "above")]
+    )
+    def test_irt_equal_to_the_threshold_is_reinforced(
+        self,
+        rank: int,
+        window: int,
+        direction: str,
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        """The Python step reinforces a tie when the neighbouring IRT is far."""
+        monkeypatch.setattr(_rust, "_FORCE_PYTHON", True)
+        p = Percentile("irt", rank, window, direction=direction)
+        assert p.engine == "python"
+        index = rank * (window - 1) // 100
+        # Two clusters (1 s and 1 h, in ms) that meet at the threshold
+        # sample: the last short one ("above") or the first long one ("below").
+        n_short = index if direction == "below" else index + 1
+        irts = [1000.0] * n_short + [3600000.0] * (window - n_short)
+        now = 0.0
+        _respond(p, now)
+        for irt in irts:
+            now += irt
+            _respond(p, now)
+        out = _respond(p, now + sorted(irts)[index])
+        assert out.reinforced is True
+        assert out.meta["percentile_threshold"] == sorted(irts)[index]
 
 
 class TestWindowFIFO:

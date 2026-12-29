@@ -1,0 +1,1056 @@
+{
+  "description": "Percentile(target=irt, rank=29, window=101, direction=below) in milliseconds: 29 * 100 / 100 = 29 exactly, so the threshold is sample 29 of the sorted window. The response at t=0 anchors the IRT clock; 29 IRTs of 1000 and 72 of 3.6e+06 fill the window and never reinforce. Sample 29 is the long IRT, and the last response has an IRT of 3.6e+06, equal to the threshold, so it is reinforced at the equality boundary.",
+  "name": "percentile-irt-r29-w101-below-integer-index",
+  "schedule": {
+    "params": {
+      "direction": "below",
+      "rank": 29,
+      "target": "irt",
+      "window": 101
+    },
+    "type": "Percentile"
+  },
+  "steps": [
+    {
+      "event": {
+        "operandum": "main",
+        "time": 0.0
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 0.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 1000.0
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 1000.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 2000.0
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 2000.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 3000.0
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 3000.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 4000.0
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 4000.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 5000.0
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 5000.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 6000.0
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 6000.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 7000.0
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 7000.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 8000.0
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 8000.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 9000.0
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 9000.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 10000.0
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 10000.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 11000.0
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 11000.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 12000.0
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 12000.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 13000.0
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 13000.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 14000.0
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 14000.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 15000.0
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 15000.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 16000.0
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 16000.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 17000.0
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 17000.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 18000.0
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 18000.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 19000.0
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 19000.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 20000.0
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 20000.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 21000.0
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 21000.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 22000.0
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 22000.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 23000.0
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 23000.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 24000.0
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 24000.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 25000.0
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 25000.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 26000.0
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 26000.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 27000.0
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 27000.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 28000.0
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 28000.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 29000.0
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 29000.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 3629000.0
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 3629000.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 7229000.0
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 7229000.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 10829000.0
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 10829000.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 14429000.0
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 14429000.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 18029000.0
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 18029000.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 21629000.0
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 21629000.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 25229000.0
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 25229000.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 28829000.0
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 28829000.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 32429000.0
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 32429000.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 36029000.0
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 36029000.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 39629000.0
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 39629000.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 43229000.0
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 43229000.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 46829000.0
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 46829000.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 50429000.0
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 50429000.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 54029000.0
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 54029000.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 57629000.0
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 57629000.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 61229000.0
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 61229000.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 64829000.0
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 64829000.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 68429000.0
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 68429000.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 72029000.0
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 72029000.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 75629000.0
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 75629000.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 79229000.0
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 79229000.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 82829000.0
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 82829000.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 86429000.0
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 86429000.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 90029000.0
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 90029000.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 93629000.0
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 93629000.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 97229000.0
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 97229000.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 100829000.0
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 100829000.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 104429000.0
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 104429000.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 108029000.0
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 108029000.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 111629000.0
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 111629000.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 115229000.0
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 115229000.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 118829000.0
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 118829000.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 122429000.0
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 122429000.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 126029000.0
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 126029000.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 129629000.0
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 129629000.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 133229000.0
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 133229000.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 136829000.0
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 136829000.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 140429000.0
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 140429000.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 144029000.0
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 144029000.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 147629000.0
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 147629000.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 151229000.0
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 151229000.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 154829000.0
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 154829000.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 158429000.0
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 158429000.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 162029000.0
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 162029000.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 165629000.0
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 165629000.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 169229000.0
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 169229000.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 172829000.0
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 172829000.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 176429000.0
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 176429000.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 180029000.0
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 180029000.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 183629000.0
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 183629000.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 187229000.0
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 187229000.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 190829000.0
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 190829000.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 194429000.0
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 194429000.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 198029000.0
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 198029000.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 201629000.0
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 201629000.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 205229000.0
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 205229000.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 208829000.0
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 208829000.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 212429000.0
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 212429000.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 216029000.0
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 216029000.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 219629000.0
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 219629000.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 223229000.0
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 223229000.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 226829000.0
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 226829000.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 230429000.0
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 230429000.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 234029000.0
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 234029000.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 237629000.0
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 237629000.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 241229000.0
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 241229000.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 244829000.0
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 244829000.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 248429000.0
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 248429000.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 252029000.0
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 252029000.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 255629000.0
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 255629000.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 259229000.0
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 259229000.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 262829000.0
+      },
+      "expect": {
+        "meta": {
+          "percentile_direction": "below",
+          "percentile_irt": 3600000.0,
+          "percentile_rank": 29,
+          "percentile_threshold": 3600000.0
+        },
+        "reinforced": true,
+        "reinforcer": {
+          "label": "SR+",
+          "magnitude": 1.0,
+          "time": 262829000.0
+        }
+      },
+      "now": 262829000.0
+    }
+  ]
+}

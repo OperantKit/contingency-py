@@ -48,10 +48,13 @@ conformance/
 │   ├── dro_momentary.json
 │   ├── drl_basic.json
 │   ├── drh_basic.json
-│   └── percentile_irt_r75_w3.json
+│   ├── percentile_irt_r75_w3.json
+│   ├── percentile_irt_r28_w26_integer_index.json
+│   └── percentile_irt_r29_w101_integer_index.json
 ├── progressive/
 │   ├── pr_arithmetic.json
 │   ├── interlocking_r4_t8.json
+│   ├── interlocking_r10_t10_exact.json
 │   └── adjusting_ratio_s2_max3.json
 ├── aversive/
 │   ├── sidman_ssi5_rsi3.json

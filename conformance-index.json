@@ -310,6 +310,20 @@
     },
     {
       "kind": "deterministic",
+      "path": "differential/percentile_irt_r28_w26_integer_index.json",
+      "sha256": "9ce0fa12e5f7383cdc2aa6f8e954c5da06b76129dfdeddb6c9b4558de30efb40",
+      "steps": 28,
+      "type": "Percentile"
+    },
+    {
+      "kind": "deterministic",
+      "path": "differential/percentile_irt_r29_w101_integer_index.json",
+      "sha256": "ad211848d4563a12239ea766fa59beb36281257ca6312dd61ad0aedd668fa62d",
+      "steps": 103,
+      "type": "Percentile"
+    },
+    {
+      "kind": "deterministic",
       "path": "differential/percentile_irt_r75_w3.json",
       "sha256": "e73efea5a9a98ae7682d737d6b021b68ed78c9afd6f8c0fa3728767a4a5f1693",
       "steps": 9,
@@ -324,8 +338,15 @@
     },
     {
       "kind": "deterministic",
+      "path": "progressive/interlocking_r10_t10_exact.json",
+      "sha256": "80018a5acb2bd5be1757e668706936e4167cde1a7ee925f4e00018ed6b60e012",
+      "steps": 15,
+      "type": "InterlockingSchedule"
+    },
+    {
+      "kind": "deterministic",
       "path": "progressive/interlocking_r4_t8.json",
-      "sha256": "f6b63b2c21a0c95bb43ee644362d3ed557782ace82a63fe0a3b4aeb3a8ab72f6",
+      "sha256": "f5a19949d0922d51d2f1c7f212acbd45b02bdc4510a7872d6cb75f29a8868b4c",
       "steps": 7,
       "type": "InterlockingSchedule"
     },

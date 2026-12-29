@@ -1230,6 +1230,57 @@ def define_fixtures() -> list[tuple[Path, FixtureSpec]]:
         (CONFORMANCE_DIR / "differential" / "percentile_irt_r0_w2.json", pctl0)
     )
 
+    # Integer index boundaries: rank * (window - 1) is a multiple of 100, so
+    # the percentile is one sample exactly, while rank / 100 * (window - 1)
+    # in floats lands just above (rank 28, window 26) or just below (rank 29,
+    # window 101) that index. Times are in milliseconds with a short IRT of
+    # 1000 and a long one of 3_600_000, wide enough that interpolating from
+    # the float index moves the threshold by more than the time tolerance.
+    short_ms, long_ms = 1000.0, 3_600_000.0
+    for rank, window, direction, n_short, probe in (
+        (28, 26, "above", 8, short_ms),
+        (29, 101, "below", 29, long_ms),
+    ):
+        index = rank * (window - 1) // 100
+        tie = "short" if probe == short_ms else "long"
+        boundary = FixtureSpec(
+            name=f"percentile-irt-r{rank}-w{window}-{direction}-integer-index",
+            description=(
+                f"Percentile(target=irt, rank={rank}, window={window}, "
+                f"direction={direction}) in milliseconds: {rank} * "
+                f"{window - 1} / 100 = {index} exactly, so the threshold is "
+                f"sample {index} of the sorted window. The response at t=0 "
+                f"anchors the IRT clock; {n_short} IRTs of {short_ms:g} and "
+                f"{window - n_short} of {long_ms:g} fill the window and never "
+                f"reinforce. Sample {index} is the {tie} IRT, and the last "
+                f"response has an IRT of {probe:g}, equal to the threshold, "
+                "so it is reinforced at the equality boundary."
+            ),
+            schedule={
+                "type": "Percentile",
+                "params": {
+                    "target": "irt",
+                    "rank": rank,
+                    "window": window,
+                    "direction": direction,
+                },
+            },
+        )
+        t = 0.0
+        boundary.add(now=t, event={"time": t, "operandum": "main"})
+        irts = [short_ms] * n_short + [long_ms] * (window - n_short)
+        for irt in [*irts, probe]:
+            t += irt
+            boundary.add(now=t, event={"time": t, "operandum": "main"})
+        fixtures.append(
+            (
+                CONFORMANCE_DIR
+                / "differential"
+                / f"percentile_irt_r{rank}_w{window}_integer_index.json",
+                boundary,
+            )
+        )
+
     lag = FixtureSpec(
         name="lag-2-length-2",
         description=(
@@ -1279,11 +1330,13 @@ def define_fixtures() -> list[tuple[Path, FixtureSpec]]:
         name="interlocking-r4-t8",
         description=(
             "InterlockingSchedule(initial_ratio=4, decay_time=8): the "
-            "requirement is int(4 * (1 - t/8)) for t since the last "
-            "reinforcer (the first tick anchors t=0). 3 responses meet the "
-            "requirement 2 at t=3; 1 response meets the requirement 1 at "
-            "t=9 (6 s later); after 11 s the requirement is 0 and the "
-            "response at t=20 reinforces. A bare tick never reinforces."
+            "response that makes n * 8 >= 4 * (8 - t) is reinforced, so the "
+            "requirement is max(1, ceil(4 * (1 - t/8))) for t since the "
+            "last reinforcer (the first tick anchors t=0). The 3rd response "
+            "meets the requirement ceil(2.5) = 3 at t=3; 1 response meets "
+            "the requirement 1 at t=9 (6 s later); 11 s later t >= T, the "
+            "requirement is 1 and the response at t=20 reinforces. A bare "
+            "tick never reinforces."
         ),
         schedule={
             "type": "InterlockingSchedule",
@@ -1296,6 +1349,36 @@ def define_fixtures() -> list[tuple[Path, FixtureSpec]]:
     ilock.add(now=21.0, event=None)
     fixtures.append(
         (CONFORMANCE_DIR / "progressive" / "interlocking_r4_t8.json", ilock)
+    )
+
+    ilock_exact = FixtureSpec(
+        name="interlocking-r10-t10-exact",
+        description=(
+            "InterlockingSchedule(initial_ratio=10, decay_time=10): the "
+            "response that makes n * 10 >= 10 * (10 - t) is reinforced, "
+            "compared exactly on the decimal times, so the requirement is "
+            "max(1, ceil(10 * (1 - t/10))). The first tick anchors t=0.1. "
+            "At t=4.1 (4 s later; floating point gives 6.000000000000001) "
+            "the requirement is 6 and the 6th response reinforces. At "
+            "t=12.1 (8 s later; floating point gives 1.9999999999999996) it "
+            "is 2. At t=19.6 (7.5 s later) it is ceil(2.5) = 3. At t=28.6 "
+            "(9 s later) it is 1, and at t=50 (more than 10 s later) it is "
+            "1."
+        ),
+        schedule={
+            "type": "InterlockingSchedule",
+            "params": {"initial_ratio": 10, "decay_time": 10.0},
+        },
+    )
+    ilock_exact.add(now=0.1, event=None)
+    for t in [4.1] * 6 + [12.1] * 2 + [19.6] * 3 + [28.6, 50.0]:
+        ilock_exact.add(now=t, event={"time": t, "operandum": "main"})
+    ilock_exact.add(now=51.0, event=None)
+    fixtures.append(
+        (
+            CONFORMANCE_DIR / "progressive" / "interlocking_r10_t10_exact.json",
+            ilock_exact,
+        )
     )
 
     adjusting = FixtureSpec(

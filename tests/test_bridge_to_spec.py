@@ -607,6 +607,7 @@ _FIXTURE_DSL: dict[str, tuple[str, tuple[str, ...]]] = {
     "differential/dro_resetting.json": ("DRO5s", ()),
     "differential/percentile_irt_r75_w3.json": ("Pctl(IRT, 75, window=3, dir=above)", ()),
     "progressive/adjusting_ratio_s2_max3.json": ("Adj(ratio, start=2, step=1, max=3)", ()),
+    "progressive/interlocking_r10_t10_exact.json": ("Interlock(R0=10, T=10s)", ()),
     "progressive/interlocking_r4_t8.json": ("Interlock(R0=4, T=8s)", ()),
     "progressive/pr_arithmetic.json": ("PR(linear, start=1, increment=1)", ()),
     "wrapper/timeout_fr2_to3.json": ("FR2 TO(duration=3s, reset_on_response=false)", ()),

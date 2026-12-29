@@ -1,0 +1,306 @@
+{
+  "description": "Percentile(target=irt, rank=28, window=26, direction=above) in milliseconds: 28 * 25 / 100 = 7 exactly, so the threshold is sample 7 of the sorted window. The response at t=0 anchors the IRT clock; 8 IRTs of 1000 and 18 of 3.6e+06 fill the window and never reinforce. Sample 7 is the short IRT, and the last response has an IRT of 1000, equal to the threshold, so it is reinforced at the equality boundary.",
+  "name": "percentile-irt-r28-w26-above-integer-index",
+  "schedule": {
+    "params": {
+      "direction": "above",
+      "rank": 28,
+      "target": "irt",
+      "window": 26
+    },
+    "type": "Percentile"
+  },
+  "steps": [
+    {
+      "event": {
+        "operandum": "main",
+        "time": 0.0
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 0.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 1000.0
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 1000.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 2000.0
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 2000.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 3000.0
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 3000.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 4000.0
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 4000.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 5000.0
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 5000.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 6000.0
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 6000.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 7000.0
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 7000.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 8000.0
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 8000.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 3608000.0
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 3608000.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 7208000.0
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 7208000.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 10808000.0
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 10808000.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 14408000.0
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 14408000.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 18008000.0
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 18008000.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 21608000.0
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 21608000.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 25208000.0
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 25208000.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 28808000.0
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 28808000.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 32408000.0
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 32408000.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 36008000.0
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 36008000.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 39608000.0
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 39608000.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 43208000.0
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 43208000.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 46808000.0
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 46808000.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 50408000.0
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 50408000.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 54008000.0
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 54008000.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 57608000.0
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 57608000.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 61208000.0
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 61208000.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 64808000.0
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 64808000.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 64809000.0
+      },
+      "expect": {
+        "meta": {
+          "percentile_direction": "above",
+          "percentile_irt": 1000.0,
+          "percentile_rank": 28,
+          "percentile_threshold": 1000.0
+        },
+        "reinforced": true,
+        "reinforcer": {
+          "label": "SR+",
+          "magnitude": 1.0,
+          "time": 64809000.0
+        }
+      },
+      "now": 64809000.0
+    }
+  ]
+}

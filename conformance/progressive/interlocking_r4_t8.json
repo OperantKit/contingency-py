@@ -1,5 +1,5 @@
 {
-  "description": "InterlockingSchedule(initial_ratio=4, decay_time=8): the requirement is int(4 * (1 - t/8)) for t since the last reinforcer (the first tick anchors t=0). 3 responses meet the requirement 2 at t=3; 1 response meets the requirement 1 at t=9 (6 s later); after 11 s the requirement is 0 and the response at t=20 reinforces. A bare tick never reinforces.",
+  "description": "InterlockingSchedule(initial_ratio=4, decay_time=8): the response that makes n * 8 >= 4 * (8 - t) is reinforced, so the requirement is max(1, ceil(4 * (1 - t/8))) for t since the last reinforcer (the first tick anchors t=0). The 3rd response meets the requirement ceil(2.5) = 3 at t=3; 1 response meets the requirement 1 at t=9 (6 s later); 11 s later t >= T, the requirement is 1 and the response at t=20 reinforces. A bare tick never reinforces.",
   "name": "interlocking-r4-t8",
   "schedule": {
     "params": {

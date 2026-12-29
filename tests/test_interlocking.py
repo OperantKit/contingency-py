@@ -1,18 +1,20 @@
 """Tests for the interlocking schedule (``InterlockingSchedule``).
 
 The effective requirement at elapsed time ``t`` since the last
-reinforcer is ``R(t) = max(0, int(R_0 * (1 - t / T)))``. These tests
+reinforcer is ``R(t) = max(1, ceil(R_0 * (1 - t / T)))``: the response
+that makes ``n * T >= R_0 * (T - t)`` is reinforced, as in the apparatus
+of Berryman and Nevin (1962, p. 214). These tests
 pin the boundaries described in the class docstring: the start of the
 schedule, satisfying it by waiting only, satisfying it by responding
 only, the mix of the two, and ``reset``.
 
-Most tests use ``R_0 = 8`` and ``T = 8.0`` so that ``R(t) = int(8 - t)``
+Most tests use ``R_0 = 8`` and ``T = 8.0`` so that ``R(t) = ceil(8 - t)``
 is exact in binary floating point for the elapsed times used.
 
 References
 ----------
 Ferster, C. B., & Skinner, B. F. (1957). *Schedules of
-reinforcement* (pp. 501-502). Appleton-Century-Crofts.
+reinforcement* (p. 222). Appleton-Century-Crofts.
 
 Berryman, R., & Nevin, J. A. (1962). Interlocking schedules of
 reinforcement. *Journal of the Experimental Analysis of Behavior*,
@@ -123,17 +125,24 @@ class TestTimeOnly:
         s = InterlockingSchedule(8, 8.0)
         s.step(0.0)
         assert [s.current_requirement(float(t)) for t in range(10)] == [
-            8, 7, 6, 5, 4, 3, 2, 1, 0, 0,
+            8, 7, 6, 5, 4, 3, 2, 1, 1, 1,
         ]
 
-    def test_requirement_is_truncated_toward_zero(self) -> None:
+    def test_requirement_rounds_up_and_never_falls_below_one(self) -> None:
         s = InterlockingSchedule(8, 8.0)
         s.step(0.0)
-        assert s.current_requirement(0.5) == 7
-        assert s.current_requirement(6.5) == 1
-        # Truncation makes the requirement reach 0 once R_0 * (1 - t/T) < 1,
-        # i.e. for t > T * (1 - 1/R_0) = 7, before t = T.
-        assert s.current_requirement(7.5) == 0
+        # The arms meet only once n / R_0 + t / T >= 1, so a fractional
+        # requirement rounds up.
+        assert s.current_requirement(0.5) == 8
+        assert s.current_requirement(6.5) == 2
+        assert s.current_requirement(7.5) == 1
+
+    def test_requirement_between_whole_numbers(self) -> None:
+        # R_0 = 10, T = 10 at t = 7.5: 10 * 0.25 = 2.5, so three responses.
+        s = InterlockingSchedule(10, 10.0)
+        s.step(0.0)
+        assert s.current_requirement(7.5) == 3
+        assert _responses_to_reinforce(s, 7.5) == 3
 
     def test_single_response_reinforces_at_decay_time(self) -> None:
         s = InterlockingSchedule(8, 8.0)
@@ -160,6 +169,14 @@ class TestResponseOnly:
 
 
 class TestResponsesAndTime:
+    def test_a_fractional_requirement_needs_the_next_whole_response(self) -> None:
+        s = InterlockingSchedule(8, 8.0)
+        for _ in range(2):
+            assert not _respond(s, 0.0).reinforced
+        # At t = 4.5 the arms meet at n = 3.5: the 3rd response falls short.
+        assert not _respond(s, 4.5).reinforced
+        assert _respond(s, 4.5).reinforced
+
     def test_earlier_responses_count_toward_a_decayed_requirement(self) -> None:
         s = InterlockingSchedule(8, 8.0)
         for _ in range(3):
@@ -196,7 +213,7 @@ class TestResponsesAndTime:
         assert s.current_requirement(8.0) == 4
         # Elapsed time is now measured from 4.0, not 0.0.
         assert s.current_requirement(11.0) == 1
-        assert s.current_requirement(12.0) == 0
+        assert s.current_requirement(12.0) == 1
         assert _respond(s, 12.0).reinforced
         assert s.current_requirement(12.0) == 8
 
@@ -248,7 +265,7 @@ class TestTimeContract:
 
 
 def _exact_requirement(r0: int, t: int, elapsed: int) -> int:
-    return max(0, math.floor(Fraction(r0) * (1 - Fraction(elapsed, t))))
+    return max(1, math.ceil(Fraction(r0) * (1 - Fraction(elapsed, t))))
 
 
 class TestDocumentedFormula:
@@ -267,19 +284,83 @@ class TestDocumentedFormula:
         elapsed = data.draw(st.integers(min_value=0, max_value=2 * t))
         s = InterlockingSchedule(r0, float(t))
         s.step(0.0)
-        expected = max(1, _exact_requirement(r0, t, elapsed))
+        expected = _exact_requirement(r0, t, elapsed)
         assert _responses_to_reinforce(s, float(elapsed)) == expected
 
-    @pytest.mark.xfail(
-        strict=True,
-        reason=(
-            "R_0 * (1 - t/T) is computed in floating point and truncated, "
-            "so an exact integer such as 10 * (1 - 8/10) = 2 becomes "
-            "1.9999999999999996 and the requirement drops to 1"
-        ),
-    )
     def test_requirement_at_an_exact_integer_value(self) -> None:
         s = InterlockingSchedule(10, 10.0)
         s.step(0.0)
         assert _exact_requirement(10, 10, 8) == 2
         assert s.current_requirement(8.0) == 2
+
+    @settings(max_examples=200, deadline=None)
+    @given(
+        r0=st.integers(min_value=1, max_value=64),
+        t=st.integers(min_value=1, max_value=64),
+        data=st.data(),
+    )
+    def test_requirement_matches_formula_for_integer_times(
+        self, r0: int, t: int, data: st.DataObject
+    ) -> None:
+        elapsed = data.draw(st.integers(min_value=0, max_value=2 * t))
+        s = InterlockingSchedule(r0, float(t))
+        s.step(0.0)
+        assert s.current_requirement(float(elapsed)) == _exact_requirement(r0, t, elapsed)
+
+    @pytest.mark.parametrize(
+        ("anchor", "now", "expected"),
+        [(0.0, 0.1, 9), (0.0, 0.8, 2), (0.1, 0.5, 6), (0.1, 0.9, 2), (3.7, 3.8, 9)],
+    )
+    def test_requirement_at_an_exact_integer_value_with_decimal_times(
+        self, anchor: float, now: float, expected: int
+    ) -> None:
+        # R_0 = 10, T = 1: each elapsed time is a multiple of one tenth.
+        s = InterlockingSchedule(10, 1.0)
+        s.step(anchor)
+        assert s.current_requirement(now) == expected
+
+    def test_requirement_is_exact_where_floating_point_rounds_up_past_it(self) -> None:
+        # (4.1 - 0.1) is 3.9999999999999996 in floating point, so
+        # ceil(10 * (1 - 0.39999999999999997)) would be 7.
+        s = InterlockingSchedule(10, 10.0)
+        s.step(0.1)
+        assert s.current_requirement(4.1) == 6
+
+    def test_requirement_compares_the_window_exactly(self) -> None:
+        # 0.4 - 0.1 is 0.30000000000000004 in floating point, equal to T,
+        # but the decimal elapsed time 0.3 is below T.
+        s = InterlockingSchedule(10**18, 0.30000000000000004)
+        s.step(0.1)
+        assert s.current_requirement(0.4) == 134
+        s = InterlockingSchedule(10, 1.8602516382022747e-09)
+        s.step(5961858.291588373)
+        assert s.current_requirement(5961858.291588374) == 5
+
+    def test_requirement_before_any_step_ignores_the_time(self) -> None:
+        s = InterlockingSchedule(10, 10.0)
+        assert s.current_requirement(math.inf) == 10
+        assert s.current_requirement(math.nan) == 10
+
+    def test_requirement_for_infinite_and_earlier_times(self) -> None:
+        s = InterlockingSchedule(10, 10.0)
+        s.step(5.0)
+        assert s.current_requirement(math.inf) == 1
+        assert s.current_requirement(math.nan) == 1  # as the Rust engine
+        assert s.current_requirement(4.0) == 10
+
+    def test_requirement_is_one_when_elapsed_rounds_below_decay_time(self) -> None:
+        s = InterlockingSchedule(10**12, 2.3297495135923932e-08)
+        s.step(655408.5714208712)
+        assert s.current_requirement(655408.5714208945) == 1
+
+    @pytest.mark.parametrize(
+        ("anchor", "now", "expected"),
+        [(0.0, 0.75, 3), (0.1, 0.95, 2), (0.0, 0.99, 1), (2.0, 2.05, 10)],
+    )
+    def test_requirement_rounds_up_with_decimal_times(
+        self, anchor: float, now: float, expected: int
+    ) -> None:
+        # R_0 = 10, T = 1: 2.5 -> 3, 1.5 -> 2, 0.1 -> 1, 9.5 -> 10.
+        s = InterlockingSchedule(10, 1.0)
+        s.step(anchor)
+        assert s.current_requirement(now) == expected

@@ -1,0 +1,182 @@
+{
+  "description": "InterlockingSchedule(initial_ratio=10, decay_time=10): the response that makes n * 10 >= 10 * (10 - t) is reinforced, compared exactly on the decimal times, so the requirement is max(1, ceil(10 * (1 - t/10))). The first tick anchors t=0.1. At t=4.1 (4 s later; floating point gives 6.000000000000001) the requirement is 6 and the 6th response reinforces. At t=12.1 (8 s later; floating point gives 1.9999999999999996) it is 2. At t=19.6 (7.5 s later) it is ceil(2.5) = 3. At t=28.6 (9 s later) it is 1, and at t=50 (more than 10 s later) it is 1.",
+  "name": "interlocking-r10-t10-exact",
+  "schedule": {
+    "params": {
+      "decay_time": 10.0,
+      "initial_ratio": 10
+    },
+    "type": "InterlockingSchedule"
+  },
+  "steps": [
+    {
+      "event": null,
+      "expect": {
+        "reinforced": false
+      },
+      "now": 0.1
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 4.1
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 4.1
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 4.1
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 4.1
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 4.1
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 4.1
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 4.1
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 4.1
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 4.1
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 4.1
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 4.1
+      },
+      "expect": {
+        "reinforced": true,
+        "reinforcer": {
+          "label": "SR+",
+          "magnitude": 1.0,
+          "time": 4.1
+        }
+      },
+      "now": 4.1
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 12.1
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 12.1
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 12.1
+      },
+      "expect": {
+        "reinforced": true,
+        "reinforcer": {
+          "label": "SR+",
+          "magnitude": 1.0,
+          "time": 12.1
+        }
+      },
+      "now": 12.1
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 19.6
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 19.6
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 19.6
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 19.6
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 19.6
+      },
+      "expect": {
+        "reinforced": true,
+        "reinforcer": {
+          "label": "SR+",
+          "magnitude": 1.0,
+          "time": 19.6
+        }
+      },
+      "now": 19.6
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 28.6
+      },
+      "expect": {
+        "reinforced": true,
+        "reinforcer": {
+          "label": "SR+",
+          "magnitude": 1.0,
+          "time": 28.6
+        }
+      },
+      "now": 28.6
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 50.0
+      },
+      "expect": {
+        "reinforced": true,
+        "reinforcer": {
+          "label": "SR+",
+          "magnitude": 1.0,
+          "time": 50.0
+        }
+      },
+      "now": 50.0
+    },
+    {
+      "event": null,
+      "expect": {
+        "reinforced": false
+      },
+      "now": 51.0
+    }
+  ]
+}
