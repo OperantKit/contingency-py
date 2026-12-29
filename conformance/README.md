@@ -30,6 +30,7 @@ conformance/
 │   ├── concurrent_cod_tick.json
 │   ├── concurrent_cod_directional.json
 │   ├── concurrent_punish.json
+│   ├── concurrent_cod_limited_hold.json
 │   ├── concurrent_same_step.json
 │   ├── concurrent_punish_same_step.json
 │   ├── chained_fr2_fr3.json

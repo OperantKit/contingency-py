@@ -20,7 +20,8 @@ lost: it is delivered by the first response on B after the COD ends,
 and B's component does not start its next interval (or ratio) until
 that delivery. This is the procedure of Herrnstein (1961): "no
 response was reinforced within 1.5 seconds of a changeover", with
-the programmed reinforcer kept until collected.
+the programmed reinforcer kept until collected. Under a limited hold it
+is kept only until the hold elapses (see :class:`Concurrent`).
 
 If no changeover has yet occurred (e.g. the very first response of a
 session), COD is not active. This module implements the standard
@@ -70,6 +71,11 @@ Herrnstein, R. J. (1961). Relative and absolute strength of response
 as a function of frequency of reinforcement. *Journal of the
 Experimental Analysis of Behavior*, 4(3), 267-272.
 https://doi.org/10.1901/jeab.1961.4-267
+
+Newby, W., Memmott, J., & Kendall, S. B. (1978). Effects of a limited
+hold on changeovers maintained by concurrent interval schedules of
+reinforcement. *The Psychological Record*, 28(3), 445-453.
+https://doi.org/10.1007/BF03394556
 """
 
 from __future__ import annotations
@@ -96,8 +102,8 @@ class Concurrent:
         Changeover Delay in the caller's time units. After a changeover,
         no response on the new operandum is reinforced for ``cod`` time
         units; a reinforcer set up meanwhile is held until the first
-        response after the COD. Default ``0.0`` disables COD. Must be
-        ``>= 0``.
+        response after the COD (under a limited hold, only until the
+        hold elapses). Default ``0.0`` disables COD. Must be ``>= 0``.
     frco:
         fixed-ratio changeover: number of consecutive responses on a new
         operandum required for the switch to count as a changeover.
@@ -131,6 +137,11 @@ class Concurrent:
       next interval or ratio does not start until delivery. A response
       that would not reinforce is applied as usual, so it counts toward
       a ratio.
+    - LimitedHold: held the same way, but only until its hold elapses;
+      the window keeps running during the COD. If it closes first, the
+      reinforcer is withdrawn and the next interval starts; if the COD
+      ends first, the first response in what is left of the window is
+      reinforced (Newby, Memmott, & Kendall, 1978).
     - Any other component (time-based, differential, nested compound):
       the response is applied as usual, so the component sees every
       response, and the reinforcer it produces is kept by

@@ -11,6 +11,11 @@ Herrnstein, R. J. (1961). Relative and absolute strength of response
 as a function of frequency of reinforcement. *Journal of the
 Experimental Analysis of Behavior*, 4(3), 267-272.
 https://doi.org/10.1901/jeab.1961.4-267
+
+Newby, W., Memmott, J., & Kendall, S. B. (1978). Effects of a limited
+hold on changeovers maintained by concurrent interval schedules of
+reinforcement. *The Psychological Record*, 28(3), 445-453.
+https://doi.org/10.1007/BF03394556
 """
 
 from __future__ import annotations
@@ -21,7 +26,7 @@ from contingency.entities import Outcome, ResponseEvent
 from contingency.errors import ScheduleConfigError, ScheduleStateError
 from contingency.schedules import Concurrent
 from contingency.schedules.differential import DRO
-from contingency.schedules.interval import FI, VI
+from contingency.schedules.interval import FI, VI, LimitedHold
 from contingency.schedules.ratio import FR
 from contingency.schedules.time_based import EXT, FT, VT
 
@@ -908,3 +913,56 @@ class TestConcurrentPunish:
         # punisher needs 2 -> neither fires.
         out = sch.step(1.0, ResponseEvent(1.0, operandum="a"))
         assert not out.reinforced
+
+
+# ---------------------------------------------------------------------------
+# LimitedHold component under COD
+# ---------------------------------------------------------------------------
+
+
+class TestLimitedHoldUnderCod:
+    """The hold keeps running during the COD (Newby et al., 1978).
+
+    ``b`` is LimitedHold(FI 10); the switch at 9.5 s gates it until
+    12.5 s, and the response at 11 s falls inside both.
+    """
+
+    @staticmethod
+    def _gated_at_11(hold: float) -> Concurrent:
+        sch = Concurrent({"a": EXT(), "b": LimitedHold(FI(10.0), hold=hold)}, cod=3.0)
+        sch.step(1.0, ResponseEvent(1.0, operandum="a"))
+        sch.step(9.5, ResponseEvent(9.5, operandum="b"))
+        out = sch.step(11.0, ResponseEvent(11.0, operandum="b"))
+        assert not out.reinforced
+        assert out.meta == {"cod_suppressed": True, "operandum": "b"}
+        return sch
+
+    @staticmethod
+    def _reinforced(sch: Concurrent, times: list[float]) -> list[float]:
+        return [t for t in times if sch.step(t, ResponseEvent(t, operandum="b")).reinforced]
+
+    def test_window_closed_during_cod_withdraws_the_reinforcer(self) -> None:
+        # Window 10-12 s; the next interval starts at 13 s.
+        sch = self._gated_at_11(2.0)
+        assert self._reinforced(sch, [13.0, 22.9, 23.0, 24.0]) == [23.0]
+
+    def test_gated_response_after_the_window_has_nothing_to_suppress(self) -> None:
+        # 12.2 s is inside the COD and after the window, so the next
+        # interval starts there.
+        sch = self._gated_at_11(2.0)
+        out = sch.step(12.2, ResponseEvent(12.2, operandum="b"))
+        assert not out.reinforced
+        assert out.meta == {}
+        assert self._reinforced(sch, [13.0, 22.1, 22.2]) == [22.2]
+
+    def test_late_response_does_not_collect_the_withdrawn_reinforcer(self) -> None:
+        assert self._reinforced(self._gated_at_11(2.0), [60.0, 61.0]) == []
+
+    @pytest.mark.parametrize(("time", "reinforced"), [(12.5, True), (15.0, True), (15.1, False)])
+    def test_rest_of_the_window_counts_after_cod(self, time: float, reinforced: bool) -> None:
+        # Window 10-15 s.
+        assert bool(self._reinforced(self._gated_at_11(5.0), [time])) is reinforced
+
+    def test_next_interval_starts_at_delivery(self) -> None:
+        sch = self._gated_at_11(5.0)
+        assert self._reinforced(sch, [12.0, 13.0, 21.0, 22.9, 23.0]) == [13.0, 23.0]

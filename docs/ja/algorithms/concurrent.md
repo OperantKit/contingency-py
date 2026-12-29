@@ -11,6 +11,11 @@ Herrnstein, R. J. (1961). Relative and absolute strength of response
 as a function of frequency of reinforcement. *JEAB*, 4(3), 267-272.
 https://doi.org/10.1901/jeab.1961.4-267
 
+Newby, W., Memmott, J., & Kendall, S. B. (1978). Effects of a limited
+hold on changeovers maintained by concurrent interval schedules of
+reinforcement. *The Psychological Record*, 28(3), 445-453.
+https://doi.org/10.1007/BF03394556
+
 ## 数学的定義
 
 `Concurrent` スケジュールは、`k >= 2` 個のコンポーネント・スケジュ
@@ -32,6 +37,15 @@ COD の間に B のコンポーネントが設定した強化子は捨てられ�
 (1961) の手続きである。切り替えから 1.5 秒以内の反応は強化され
 ず、設定された強化子は取られるまで残っていた。
 この保持は、別のコンポーネントが時間経過で出す強化子には影響しない。
+
+`LimitedHold` のコンポーネントは自分の期限を守る。COD の間もホールドの
+時間は進む。COD が明ける前に期限が切れると、反応が無かったときと同じく
+強化子は撤回され、次の間隔が始まる。COD が先に明けたら、残りのウィンドウ
+の中の最初の反応が強化される。Newby, Memmott, & Kendall (1978) は
+リミテッドホールドと COD をこの形で組み合わせた。リミテッドホールドの
+下では、強化子はホールドの時間だけ利用できた。別の複合スケジュールの中に
+入れた `LimitedHold` はこの扱いにならず、ほかの入れ子の複合と同じく、
+強化子は待ち行列に積まれる。
 
 ### 同じ step に重なった強化子
 
@@ -71,7 +85,7 @@ COD の間に B のコンポーネントが設定した強化子は捨てられ�
 | `last_operandum` | str? | 最新の **確定** 反応の operandum。 |
 | `switch_time` | float? | 最後の確定チェンジオーバーの時刻 (COD 用)。 |
 | `consecutive_new_count` | int | FRCO 連続中のランニング・カウント。 |
-| `pending` | dict[str, list[Reinforcer]] | 複合側が operandum ごとに保持する強化子 (古い順。FR/VR/RR/FI/VI/RI 以外のコンポーネント用)。 |
+| `pending` | dict[str, list[Reinforcer]] | 複合側が operandum ごとに保持する強化子 (古い順。FR/VR/RR/FI/VI/RI/LimitedHold 以外のコンポーネント用)。 |
 | `deferred` | list[Outcome] | 時間経過で出て、まだ渡していない強化子 (古い順)。 |
 | `last_now` | float? | 単調時間チェック用。 |
 
@@ -142,7 +156,7 @@ fn step(now, event):
 ### `step_gated(component, now, event)`
 
 ```
-if component is FR | VR | RR | FI | VI | RI:
+if component is FR | VR | RR | FI | VI | RI | LimitedHold:
     probe = deep_copy(component)
     if probe.step(now, event).reinforced:
         component.step(now, None)  // tick のみ: 強化子は設定されたまま
@@ -161,7 +175,8 @@ return out, held=false
 ジュールはアームされたまま、比率スケジュールは要求数の 1 反応手前
 のまま残り、COD 明けの最初の反応がそれを満たし、次の間隔や比率は
 そこから始まる。強化しない反応は本物のコンポーネントに適用するの
-で、COD 中の反応も比率の数に入る。
+で、COD 中の反応も比率の数に入る。`LimitedHold` は時間の tick でも
+期限を確かめるので、ウィンドウは期限どおりに閉じる。
 
 それ以外のコンポーネント (FT/VT/RT、DRO/DRL/DRH、入れ子の複合)
 は tick で強化したり、すべての反応を見る必要があったりするので、

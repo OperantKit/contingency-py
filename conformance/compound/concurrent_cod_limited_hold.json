@@ -1,0 +1,158 @@
+{
+  "description": "Concurrent EXT/LimitedHold(FI(10), 2) with COD 3. The hold keeps running during the COD. The switch at t=9.5 gates right until 12.5, so the window 10-12 closes inside the COD: the response at t=11 is suppressed; the one at t=12.2, still inside the COD, has no reinforcer to suppress and starts the next interval. After the reinforcer at t=22.2 the switch at t=30.5 gates right until 33.5, inside the window 32.2-34.2: the response at t=33 is suppressed and the one at t=34 is reinforced.",
+  "name": "concurrent-ext-limited-hold-fi10-hold2-cod3",
+  "schedule": {
+    "params": {
+      "cod": 3.0,
+      "components": {
+        "left": {
+          "params": {},
+          "type": "EXT"
+        },
+        "right": {
+          "params": {
+            "hold": 2.0,
+            "inner": {
+              "params": {
+                "interval": 10.0
+              },
+              "type": "FI"
+            }
+          },
+          "type": "LimitedHold"
+        }
+      }
+    },
+    "type": "Concurrent"
+  },
+  "steps": [
+    {
+      "event": {
+        "operandum": "left",
+        "time": 1.0
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 1.0
+    },
+    {
+      "event": {
+        "operandum": "right",
+        "time": 9.5
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 9.5
+    },
+    {
+      "event": {
+        "operandum": "right",
+        "time": 11.0
+      },
+      "expect": {
+        "meta": {
+          "cod_suppressed": true,
+          "operandum": "right"
+        },
+        "reinforced": false
+      },
+      "now": 11.0
+    },
+    {
+      "event": {
+        "operandum": "right",
+        "time": 12.2
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 12.2
+    },
+    {
+      "event": {
+        "operandum": "right",
+        "time": 13.0
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 13.0
+    },
+    {
+      "event": {
+        "operandum": "right",
+        "time": 22.2
+      },
+      "expect": {
+        "reinforced": true,
+        "reinforcer": {
+          "label": "SR+",
+          "magnitude": 1.0,
+          "time": 22.2
+        }
+      },
+      "now": 22.2
+    },
+    {
+      "event": {
+        "operandum": "left",
+        "time": 24.0
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 24.0
+    },
+    {
+      "event": {
+        "operandum": "right",
+        "time": 30.5
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 30.5
+    },
+    {
+      "event": {
+        "operandum": "right",
+        "time": 33.0
+      },
+      "expect": {
+        "meta": {
+          "cod_suppressed": true,
+          "operandum": "right"
+        },
+        "reinforced": false
+      },
+      "now": 33.0
+    },
+    {
+      "event": {
+        "operandum": "right",
+        "time": 34.0
+      },
+      "expect": {
+        "reinforced": true,
+        "reinforcer": {
+          "label": "SR+",
+          "magnitude": 1.0,
+          "time": 34.0
+        }
+      },
+      "now": 34.0
+    },
+    {
+      "event": {
+        "operandum": "right",
+        "time": 34.1
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 34.1
+    }
+  ]
+}

@@ -989,6 +989,56 @@ def define_fixtures() -> list[tuple[Path, FixtureSpec]]:
         (CONFORMANCE_DIR / "compound" / "concurrent_same_step.json", conc_same_step)
     )
 
+    conc_cod_limited_hold = FixtureSpec(
+        name="concurrent-ext-limited-hold-fi10-hold2-cod3",
+        description=(
+            "Concurrent EXT/LimitedHold(FI(10), 2) with COD 3. The hold keeps "
+            "running during the COD. The switch at t=9.5 gates right until "
+            "12.5, so the window 10-12 closes inside the COD: the response at "
+            "t=11 is suppressed; the one at t=12.2, still inside the COD, "
+            "has no reinforcer to suppress and starts the next interval. "
+            "After the reinforcer at t=22.2 the switch at t=30.5 gates right "
+            "until 33.5, inside the window 32.2-34.2: the response at t=33 "
+            "is suppressed and the one at t=34 is reinforced."
+        ),
+        schedule={
+            "type": "Concurrent",
+            "params": {
+                "components": {
+                    "left": {"type": "EXT", "params": {}},
+                    "right": {
+                        "type": "LimitedHold",
+                        "params": {
+                            "inner": {"type": "FI", "params": {"interval": 10.0}},
+                            "hold": 2.0,
+                        },
+                    },
+                },
+                "cod": 3.0,
+            },
+        },
+    )
+    for t, op in [
+        (1.0, "left"),
+        (9.5, "right"),
+        (11.0, "right"),
+        (12.2, "right"),
+        (13.0, "right"),
+        (22.2, "right"),
+        (24.0, "left"),
+        (30.5, "right"),
+        (33.0, "right"),
+        (34.0, "right"),
+        (34.1, "right"),
+    ]:
+        conc_cod_limited_hold.add(now=t, event={"time": t, "operandum": op})
+    fixtures.append(
+        (
+            CONFORMANCE_DIR / "compound" / "concurrent_cod_limited_hold.json",
+            conc_cod_limited_hold,
+        )
+    )
+
     conc_punish_same_step = FixtureSpec(
         name="concurrent-ft5-ext-punish-fr1-same-step",
         description=(

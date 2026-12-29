@@ -219,6 +219,13 @@
     },
     {
       "kind": "deterministic",
+      "path": "compound/concurrent_cod_limited_hold.json",
+      "sha256": "3ced0ea58b79224bab5518cf99c8fd9a291a9e77052460b2ae338b795c125f91",
+      "steps": 11,
+      "type": "Concurrent"
+    },
+    {
+      "kind": "deterministic",
       "path": "compound/concurrent_cod_tick.json",
       "sha256": "82aa273bcf6e0493e5a07b33da1b4ed54a00ef236b621727e1b4857e6876e23f",
       "steps": 4,

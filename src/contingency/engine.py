@@ -122,7 +122,7 @@ class RustSchedule:
         """Whether a response ``event`` at ``now`` would reinforce, without stepping.
 
         ``None`` when the schedule offers no such probe (only FR, VR, RR,
-        FI, VI and RI do), or when the installed ``contingency_core`` is
+        FI, VI, RI and LimitedHold do), or when the installed ``contingency_core`` is
         too old to have it.
         """
         probe = getattr(self._inner, "probe_response", None)
