@@ -17,7 +17,10 @@ Semantics implemented here:
    noted in the design.
 2. When the unit schedule reinforces, the reinforcer is **suppressed**
    (it is only the unit-completion signal, not a subject-visible
-   delivery). The unit is :meth:`~Schedule.reset` and an internal
+   delivery). The unit starts its next cycle from the completion (an
+   interval unit — FI, VI, RI — times its next interval from it, so
+   ``FR3(FI4)`` completes units at 4, 8, 12 s and reinforces at 12 s
+   with one response per second) and an internal
    synthesised :class:`ResponseEvent` tagged with
    ``operandum="__unit_completion__"`` is fed to the overall
    schedule on the same ``now``.
