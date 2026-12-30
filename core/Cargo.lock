@@ -150,7 +150,7 @@ checksum = "1d07550c9036bf2ae0c684c4297d503f838287c83c53686d05370d0e139ae570"
 [[package]]
 name = "contingency"
 version = "0.1.0"
-source = "git+https://github.com/OperantKit/contingency-rs?rev=c5cc144fe2b04fbe29253c6eef015bd0869443ab#c5cc144fe2b04fbe29253c6eef015bd0869443ab"
+source = "git+https://github.com/OperantKit/contingency-rs?rev=d744405c308cb71f3525b196838a72f34ee6fc66#d744405c308cb71f3525b196838a72f34ee6fc66"
 dependencies = [
  "anyhow",
  "cbindgen",
