@@ -1,0 +1,77 @@
+# スケジュール
+
+:gb: [English](../en/schedules.md)
+
+| 分野 | 内容 |
+|---|---|
+| 単一スケジュール | FR、VR、RR、FI、VI、RI、FT、VT、RT、CRF、EXT、リミテッドホールド |
+| 複合スケジュール | 並立 (COD、固定比率の切替要件、方向別の COD つき)、多元、混合、連鎖、連接、選択、連言、挿入、重畳、二次スケジュール |
+| 分化強化と累進 | DRO (リセット型・瞬時型)、DRL、DRH、パーセンタイル、Lag (変動性の分化強化)、累進比率 (等差・等比・Richardson–Roberts)、調整、連動 |
+| その他の手続き | タイムアウト、反応コスト、Sidman 型回避、弁別回避、逃避、見本合わせ (修正試行つき)、Go/No-Go |
+| 値の生成 | Fleshler–Hoffman (Fleshler & Hoffman, 1962) と Hantula (1991) の変法 |
+
+レスポンデント条件づけの手続きは `contingency.respondent` で扱います。[レスポンデントの試行の列 →](respondent.md)
+
+## 種を固定した並立スケジュール
+
+```python
+from contingency_dsl import parse
+from contingency_dsl.annotations import TemporalExtension
+from contingency_dsl.extensions import ExtensionRegistry
+from contingency import ResponseEvent, from_dsl
+
+registry = ExtensionRegistry.build(TemporalExtension())
+source = '@algorithm("fleshler-hoffman", n=12, seed=42)\nConc(VI 30-s, VI 60-s, COD=2-s)'
+schedule = from_dsl(parse(source, extensions=registry))
+
+# 仮想被験体: 0.5 秒ごとに 1 反応、10 秒ごとにオペランダムを切り替え、10 分間。
+reinforcers = {"c0": 0, "c1": 0}
+for i in range(1, 1201):
+    now = i * 0.5
+    operandum = "c0" if (i // 20) % 2 == 0 else "c1"
+    outcome = schedule.step(now, ResponseEvent(time=now, operandum=operandum))
+    if outcome.reinforced:
+        reinforcers[operandum] += 1
+print(reinforcers)  # {'c0': 16, 'c1': 9} — 種を固定しているので毎回同じ
+```
+
+並立スケジュールの成分は、書いた順に `c0`、`c1`、… と名付けられます。
+
+**並立スケジュールは切り替え遅延 (COD) を扱います。** COD は、オペランダム (レバーやキー) を切り替えた直後に反応を強化しない時間のことです。設定済みの強化子は、そのオペランダムへの次の反応まで保持します。複数の成分の強化子が同じ step に重なったときは、失わずに 1 step に 1 つずつ渡します。
+
+## スケジュールの組み立て方
+
+contingency-dsl の式からは `from_dsl` で、Python の呼び出しからは `ScheduleBuilder` かクラスで組み立てます。
+
+```python
+from contingency import Schedule, Observation, Reinforcer
+from contingency.schedules import FR, VR, FI, VI, FT, VT, CRF, EXT, DRO
+from contingency.schedules import Concurrent, Multiple, Chained, Tandem, Alternative
+from contingency.builder import ScheduleBuilder
+from contingency.bridge import from_dsl
+```
+
+`from_dsl` での式の扱い:
+
+- **エンジンが読まない引数。** 0 より大きい `BO` などは、捨てずに `ScheduleConfigError` にします。`IRT` 以外を対象にした `Pctl` も同じです。
+- **`MTS(..., correction=true)`** は、誤答した試行を ITI の後に正答するまで繰り返します。`correction=N` なら最大 `N` 回です。見本・比較刺激の並び・正解は変わりません。
+- **`MTS(...) LH 10-s`** は、選択の制限時間を決めます。`MTS(..., LH=10-s)` と同じです。
+- **`Lag n` と `Lag(n, length=k)`** は、`k` 個の反応の単位を、反応したオペランダムの並びで比べます。そのため、オペランダムが 1 つだけなら `n >= 1` の `Lag n` は 2 つ目の単位から強化しません。
+
+## 逆転学習
+
+`ProbabilisticReversal` は、2 つの選択肢を離散試行で選ばせ、強化の確率 (既定は .8 と .2) をセッションの中で入れ替えるスケジュールです。確率の高い側が `criterion` 回 (既定 8) 続けて選ばれるたびに入れ替わります (Bari et al., 2010; Dalton et al., 2016; Verharen et al., 2020)。試行間間隔、選択の制限時間と無反応、タイムアウト、入れ替えの回数の上限 (任意)、`seed` を指定できます。contingency-rs だけで動き、`Outcome.meta` から選択、その試行で確率の高い側、基準までの連続数、入れ替えと無反応の回数が分かります。DSL にはこの手続きの書き方がありません。
+
+## 装置
+
+`contingency.hw` は `Apparatus` インタフェースと、仮想の装置、シリアル接続 (`pyserial` が必要)、ハードウェア・イン・ザ・ループ (HIL) 試験装置向けの TCP 接続を持ちます。
+
+## 乱数
+
+- 種付きの fixture (VR・VI・VT・RR・RI・RT・見本合わせ・Go/No-Go) は Python の `random.Random(seed)` に合わせて固定されています。別の乱数生成器を使う実装は、これらと近似的にしか一致しません。
+- 同じ種を与えると、エンジンが引く値は CPython 3.11・3.12・3.13・3.14 で、実行中の Python の `random.Random` と一致します (macOS arm64。`tests/test_running_python_rng.py`)。Python の公式文書が版をまたいで同じ列になると[約束している](https://docs.python.org/3/library/random.html#notes-on-reproducibility)のは、互換の種の与え方をした `random()` だけです。エンジンが同じく移植している `randrange`・`shuffle`・`expovariate`・`getrandbits` の一致は、このテストで確かめた範囲に限ります。
+
+## 参考文献
+
+- Fleshler, M., & Hoffman, H. S. (1962). A progression for generating variable-interval schedules. *Journal of the Experimental Analysis of Behavior*, 5(4), 529-530. https://doi.org/10.1901/jeab.1962.5-529
+- Hantula, D. A. (1991). A simple BASIC program to generate values for variable-interval schedules of reinforcement. *Journal of Applied Behavior Analysis*, 24(4), 799-801. https://doi.org/10.1901/jaba.1991.24-799

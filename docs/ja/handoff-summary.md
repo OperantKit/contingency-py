@@ -4,8 +4,8 @@
 Rust 実装者のための 1 ページ分オンボーディング資料だった。移植は終わり、
 向きは逆になった: `contingency-rs` がエンジン本体で、
 [`conformance/`](../../conformance/README.md) の適合テストの fixture が
-仕様、このパッケージのスケジュールのクラスはエンジンを包む (README の
-節「Rust のエンジンの wheel」参照)。以下の節は移植の出発点になった
+仕様、このパッケージのスケジュールのクラスはエンジンを包む ([Rust の
+エンジンの wheel](rust-engine.md) 参照)。以下の節は移植の出発点になった
 Python の実装の説明で、今の実行系ではなく背景として読む。
 
 ## `contingency-py` に存在するもの

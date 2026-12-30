@@ -5,7 +5,7 @@ porting `contingency-py` to `contingency-rs`. The port is done and the
 direction has turned: `contingency-rs` is the engine, the conformance
 fixtures in [`conformance/`](../../conformance/README.md) are the
 specification, and this package's schedule classes wrap the engine
-(see the README, section "Rust engine wheel"). The sections below
+(see [Rust engine wheel](rust-engine.md)). The sections below
 describe the Python implementation the port started from; read them
 as background, not as the current runtime.
 

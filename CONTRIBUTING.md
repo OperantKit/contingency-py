@@ -30,4 +30,4 @@ Report bugs and request features in the [issue tracker](https://github.com/Opera
 
 ## Getting support
 
-Ask usage questions in the [issue tracker](https://github.com/OperantKit/contingency-py/issues) as well. The project is maintained by a single developer on a best-effort basis; see the Support section of the [README](README.md) for what to expect.
+Ask usage questions in the [issue tracker](https://github.com/OperantKit/contingency-py/issues) as well. The project is maintained by a single developer on a best-effort basis. There is no guaranteed response time, but every issue is read.

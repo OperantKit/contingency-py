@@ -25,7 +25,10 @@ A schedule is driven by `schedule.step(now, event)`; `event` is a `ResponseEvent
 
 ## Docs
 
-- [README](https://github.com/OperantKit/contingency-py/blob/main/README.md): scope, example, why not to hand-roll a schedule, public API
+- [README](https://github.com/OperantKit/contingency-py/blob/main/README.md): what it does, example, when to use it
+- [Schedules](https://github.com/OperantKit/contingency-py/blob/main/docs/en/schedules.md): every schedule, how to build and seed one, public API
+- [Respondent trial lists](https://github.com/OperantKit/contingency-py/blob/main/docs/en/respondent.md): `contingency.respondent`
+- [Gymnasium environments](https://github.com/OperantKit/contingency-py/blob/main/docs/en/gymnasium.md): `contingency.envs`
 - [AGENTS.md](https://github.com/OperantKit/contingency-py/blob/main/AGENTS.md): when to use this package and what not to do
 - [Conformance corpus](https://github.com/OperantKit/contingency-py/blob/main/conformance/README.md): fixture schema; the specification the engine is checked against
 

@@ -1,0 +1,77 @@
+# Schedules
+
+:jp: [日本語版](../ja/schedules.md)
+
+| Area | Contents |
+|---|---|
+| Simple schedules | FR, VR, RR, FI, VI, RI, FT, VT, RT, CRF, EXT, limited hold |
+| Compound schedules | Concurrent (with COD, fixed-ratio changeover, direction-specific COD), Multiple, Mixed, Chained, Tandem, Alternative, Conjunctive, Interpolate, Overlay, second-order |
+| Differential and progressive | DRO (resetting, momentary), DRL, DRH, percentile, Lag (variability), progressive ratio (arithmetic, geometric, Richardson–Roberts), adjusting, interlocking |
+| Other procedures | Timeout, response cost, Sidman avoidance, discriminated avoidance, escape, matching-to-sample (with correction trials), go/no-go |
+| Value generators | Fleshler–Hoffman (Fleshler & Hoffman, 1962) and the Hantula (1991) variant |
+
+`contingency.respondent` covers respondent conditioning. [Respondent trial lists →](respondent.md)
+
+## A concurrent schedule, with the seed fixed
+
+```python
+from contingency_dsl import parse
+from contingency_dsl.annotations import TemporalExtension
+from contingency_dsl.extensions import ExtensionRegistry
+from contingency import ResponseEvent, from_dsl
+
+registry = ExtensionRegistry.build(TemporalExtension())
+source = '@algorithm("fleshler-hoffman", n=12, seed=42)\nConc(VI 30-s, VI 60-s, COD=2-s)'
+schedule = from_dsl(parse(source, extensions=registry))
+
+# Simulated subject: one response every 0.5 s, switching operanda every 10 s, for 10 min.
+reinforcers = {"c0": 0, "c1": 0}
+for i in range(1, 1201):
+    now = i * 0.5
+    operandum = "c0" if (i // 20) % 2 == 0 else "c1"
+    outcome = schedule.step(now, ResponseEvent(time=now, operandum=operandum))
+    if outcome.reinforced:
+        reinforcers[operandum] += 1
+print(reinforcers)  # {'c0': 16, 'c1': 9} — the same on every run (seeded)
+```
+
+The components of a concurrent schedule are named `c0`, `c1`, … in the order they are written.
+
+**Concurrent schedules handle the changeover delay (COD)** — the time after a switch between operanda (levers, keys) during which no response is reinforced — and hold an arranged reinforcer until the next response on its operandum. When reinforcers of several components fall on the same step, they are delivered one per step instead of being lost.
+
+## Building a schedule
+
+From a contingency-dsl expression, use `from_dsl`. From Python calls, use `ScheduleBuilder` or the classes.
+
+```python
+from contingency import Schedule, Observation, Reinforcer
+from contingency.schedules import FR, VR, FI, VI, FT, VT, CRF, EXT, DRO
+from contingency.schedules import Concurrent, Multiple, Chained, Tandem, Alternative
+from contingency.builder import ScheduleBuilder
+from contingency.bridge import from_dsl
+```
+
+What `from_dsl` does with some expressions:
+
+- **Parameters the engine does not read.** A `BO` greater than zero, for example, raises `ScheduleConfigError` instead of being dropped. So does `Pctl` with a target other than `IRT`.
+- **`MTS(..., correction=true)`** repeats an incorrect trial after the ITI until it is answered correctly, and `correction=N` at most `N` times. The sample, the comparison positions, and the correct operandum stay the same.
+- **`MTS(...) LH 10-s`** limits the time to choose. It is the same as `MTS(..., LH=10-s)`.
+- **`Lag n` and `Lag(n, length=k)`** compare units of `k` responses by the operanda they were emitted on. On a single operandum, a `Lag n` with `n >= 1` therefore stops reinforcing from the second unit on.
+
+## Reversal learning
+
+`ProbabilisticReversal` is a two-choice, discrete-trial schedule whose reinforcement probabilities (.8 and .2 by default) reverse within the session each time the high side has been chosen `criterion` (8) times in a row (Bari et al., 2010; Dalton et al., 2016; Verharen et al., 2020). It has an intertrial interval, a time to choose with omissions, time-outs, an optional limit on the reversals and a `seed`. It runs only on contingency-rs, and each `Outcome.meta` gives the choice, the high side of that trial, the count towards the criterion and the numbers of reversals and omissions. The DSL has no notation for it.
+
+## Devices
+
+`contingency.hw` has an `Apparatus` interface with a virtual backend, a serial backend (needs `pyserial`), and a TCP backend for a hardware-in-the-loop (HIL) test rig.
+
+## Random numbers
+
+- The seeded fixtures (VR, VI, VT, RR, RI, RT, matching-to-sample, go/no-go) are pinned to Python's `random.Random(seed)`. An implementation with another random number generator can match them only approximately.
+- Given the same seed, the engine draws the same values as the running interpreter's `random.Random` on CPython 3.11, 3.12, 3.13 and 3.14 (macOS arm64; `tests/test_running_python_rng.py`). Python's documentation [promises](https://docs.python.org/3/library/random.html#notes-on-reproducibility) a stable sequence across versions only for `random()` with the compatible seeder; for `randrange`, `shuffle`, `expovariate` and `getrandbits`, which the engine also ports, the match is only what those tests check.
+
+## References
+
+- Fleshler, M., & Hoffman, H. S. (1962). A progression for generating variable-interval schedules. *Journal of the Experimental Analysis of Behavior*, 5(4), 529-530. https://doi.org/10.1901/jeab.1962.5-529
+- Hantula, D. A. (1991). A simple BASIC program to generate values for variable-interval schedules of reinforcement. *Journal of Applied Behavior Analysis*, 24(4), 799-801. https://doi.org/10.1901/jaba.1991.24-799

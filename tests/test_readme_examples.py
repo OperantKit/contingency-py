@@ -1,4 +1,4 @@
-"""Execute every ```python block in the READMEs and compare what it prints with its comments."""
+"""Execute every ```python block in the READMEs and docs pages and compare what it prints with its comments."""
 
 from __future__ import annotations
 
@@ -11,6 +11,11 @@ import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
 READMES = ("README.md", "README.ja.md")
+PAGES = tuple(
+    f"docs/{lang}/{page}.md"
+    for lang in ("en", "ja")
+    for page in ("schedules", "respondent", "gymnasium")
+)
 _BLOCK = re.compile(r"```python\n(.*?)```", re.DOTALL)
 
 
@@ -43,7 +48,7 @@ def _documented_output(code: str) -> list[str]:
     return expected
 
 
-@pytest.mark.parametrize("name", READMES)
+@pytest.mark.parametrize("name", READMES + PAGES)
 def test_readme_has_python_examples(name: str) -> None:
     blocks = _blocks(name)
     assert blocks
@@ -52,7 +57,7 @@ def test_readme_has_python_examples(name: str) -> None:
 
 @pytest.mark.parametrize(
     ("name", "index"),
-    [(name, i) for name in READMES for i in range(len(_blocks(name)))],
+    [(name, i) for name in READMES + PAGES for i in range(len(_blocks(name)))],
 )
 def test_readme_example_runs(name: str, index: int) -> None:
     block = _blocks(name)[index]
