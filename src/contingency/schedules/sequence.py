@@ -181,6 +181,25 @@ class Multiple(Alternating):
         holds each of them ``per_session`` times; with ``max_in_a_row``,
         a component after which the rest of the list could not be
         presented within the limit is left out of the draw.
+    at_end:
+        What happens when the time of a component is over during a delay
+        of reinforcement: the response requirement has been met and the
+        reinforcer comes without another response, as in the FT link of
+        ``tandem VI FT``. ``"cut"`` (default): the component ends at once,
+        and the rest of the delay runs when it comes back. ``"finish"``:
+        it goes on until the reinforcer is over, and the time of the next
+        component starts there (Podlesnik et al., 2006).
+    unobtained:
+        What happens at the end of a presentation to a reinforcer that was
+        set up and not obtained: an interval that ran out without a
+        response, or a delay that was cut. ``"keep"`` (default) holds it
+        for the next presentation of the component (Podlesnik et al.,
+        2006). ``"cancel"`` cancels it, and the next interval starts with
+        the next presentation (Lattal, 1972). An interval that has not run
+        out goes on from where it was in both cases. ``"finish"`` and
+        ``"cancel"`` raise :class:`ScheduleConfigError` for a component
+        that cannot tell whether a reinforcer is set up, such as a
+        second-order schedule.
 
     Notes
     -----
@@ -199,6 +218,11 @@ class Multiple(Alternating):
     Harper, D. N., & McLean, A. P. (1992). Resistance to change and the
     law of effect. *Journal of the Experimental Analysis of Behavior*,
     57(3), 317-337. https://doi.org/10.1901/jeab.1992.57-317
+
+    Lattal, K. A. (1972). Response-reinforcer independence and
+    conventional extinction after fixed-interval and variable-interval
+    schedules. *Journal of the Experimental Analysis of Behavior*, 18(1),
+    133-140. https://doi.org/10.1901/jeab.1972.18-133
 
     Podlesnik, C. A., Jimenez-Gomez, C., Ward, R. D., & Shahan, T. A.
     (2006). Resistance to change of responding maintained by unsignaled
@@ -229,6 +253,8 @@ class Multiple(Alternating):
         reinforcer_duration: float | Sequence[float] | None = None,
         max_in_a_row: int | None = None,
         per_session: int | None = None,
+        at_end: Literal["cut", "finish"] = "cut",
+        unobtained: Literal["keep", "cancel"] = "keep",
     ) -> None:
         self._components: list[Schedule] = _validate_components(components)
         self._stimuli: list[str] = _validate_stimuli(
@@ -242,6 +268,8 @@ class Multiple(Alternating):
             reinforcer_duration=reinforcer_duration,
             max_in_a_row=max_in_a_row,
             per_session=per_session,
+            at_end=at_end,
+            unobtained=unobtained,
         )
         self._rust: Any = self._build_rust()
 

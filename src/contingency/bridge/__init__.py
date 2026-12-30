@@ -315,6 +315,10 @@ def _alternation_kwargs(
         kwargs["max_in_a_row"] = presentation.max_in_a_row
     if presentation.per_session is not None:
         kwargs["per_session"] = presentation.per_session
+    if presentation.finish:
+        kwargs["at_end"] = "finish"
+    if presentation.cancel:
+        kwargs["unobtained"] = "cancel"
     if presentation.reinforcers is not None:
         times = [_scaled_time(*time, time_unit_seconds) for time in presentation.reinforcers]
         kwargs["reinforcer_duration"] = times[0] if len(set(times)) == 1 else times

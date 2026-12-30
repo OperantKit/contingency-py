@@ -1,10 +1,9 @@
 """``@components``: how ``Mult`` or ``Mix`` presents its components.
 
 The expression says which schedules alternate and leaves open when they
-change. The annotation says that. ``duration``, ``order``,
-``max_in_a_row`` and ``per_session`` go to
+change. The annotation says that, and its parameters go to
 :class:`~contingency.schedules.Multiple` and
-:class:`~contingency.schedules.Mixed`; the other parameters are refused.
+:class:`~contingency.schedules.Mixed`.
 
 With ``@components``, ``@reinforcer(duration=,
 clock_resume="post_consumption")`` becomes ``reinforcer_duration``: the
@@ -38,6 +37,10 @@ class Presentation:
     random: bool
     max_in_a_row: int | None = None
     per_session: int | None = None
+    #: ``at_end="finish"``.
+    finish: bool = False
+    #: ``unobtained="cancel"``.
+    cancel: bool = False
     #: Time left out after a reinforcer of each component.
     reinforcers: tuple[Time, ...] | None = None
 
@@ -110,6 +113,8 @@ def annotate(annotations: Sequence[Any], expr: Any) -> None:
         raise SpecUnrepresentableError(
             "@components per_session on a Mult or Mix that is not the whole schedule"
         )
+    if presentation.finish:
+        _check_finish(state)
     if state.first:
         state.first = False
         presentation = dataclasses.replace(
@@ -211,6 +216,19 @@ def _reinforcers(state: _Components, target: Any) -> tuple[Time, ...] | None:
     return tuple(durations) if any(value for value, _ in durations) else None
 
 
+def _check_finish(state: _Components) -> None:
+    """``at_end="finish"`` keeps a component until its reinforcer is over. The
+    schedules know how long that is only when it stops their clocks."""
+    if any(
+        _is_reinforcer(node) and _param(node, "duration") is not None and not _stops_clock(node)
+        for node in _nodes((tuple(state.program), state.root))
+    ):
+        raise SpecUnrepresentableError(
+            '@components at_end="finish" with a @reinforcer(duration=) that does not stop the '
+            'clock: write clock_resume="post_consumption"'
+        )
+
+
 def _left_out(path: Sequence[Sequence[Any]], extinction: bool) -> Time:
     """The time to leave out after a reinforcer, from the nearest
     ``@reinforcer`` of ``path`` (the outermost first)."""
@@ -266,11 +284,14 @@ def _time(value: Any) -> Time | None:
     return float(value), unit
 
 
+_PARAMETERS = {"duration", "order", "max_in_a_row", "per_session", "at_end", "unobtained"}
+
+
 def _read(annotation: Any, program: Sequence[Any]) -> Presentation:
     params = annotation.params or {}
     if not params:
         raise ScheduleConfigError("@components needs at least one parameter")
-    refused = sorted(set(params) - {"duration", "order", "max_in_a_row", "per_session"})
+    refused = sorted(set(params) - _PARAMETERS)
     if refused:
         raise SpecUnrepresentableError(
             f"@components parameter(s) {refused!r}: the schedule has no such setting"
@@ -284,20 +305,29 @@ def _read(annotation: Any, program: Sequence[Any]) -> Presentation:
             )
         if duration[1] is None:
             _check_clock(program)
-    order = params.get("order", "fixed")
-    if order not in ("fixed", "random"):
-        raise ScheduleConfigError(
-            f'@components order must be "fixed" or "random", got {order!r}'
-        )
+    random = _is_second(params, "order", ("fixed", "random"))
     max_in_a_row = _count(params, "max_in_a_row")
-    if max_in_a_row is not None and order != "random":
+    if max_in_a_row is not None and not random:
         raise ScheduleConfigError('@components max_in_a_row needs order="random"')
     return Presentation(
         duration=duration,
-        random=order == "random",
+        random=random,
         max_in_a_row=max_in_a_row,
         per_session=_count(params, "per_session"),
+        finish=_is_second(params, "at_end", ("cut", "finish")),
+        cancel=_is_second(params, "unobtained", ("keep", "cancel")),
     )
+
+
+def _is_second(params: Any, key: str, choices: tuple[str, str]) -> bool:
+    """Whether ``key`` names the second of two ``choices``. The first is what
+    the schedules do when it is left out."""
+    value = params.get(key, choices[0])
+    if value not in choices:
+        raise ScheduleConfigError(
+            f'@components {key} must be "{choices[1]}" or "{choices[0]}", got {value!r}'
+        )
+    return bool(value == choices[1])
 
 
 def _count(params: Any, key: str) -> int | None:

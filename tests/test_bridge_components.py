@@ -122,18 +122,6 @@ def test_times_are_in_the_clock_unit_of_the_caller() -> None:
 
 @pytest.mark.parametrize("build", [from_dsl, to_spec])
 @pytest.mark.parametrize(
-    "extra", ['at_end="cut"', 'unobtained="cancel"']
-)
-def test_what_is_refused_is_named(build: Any, extra: str) -> None:
-    program = _parse(f'Mult(FI 5-s, EXT) @components(duration=60-s, order="random", {extra})')
-    with pytest.raises(SpecUnrepresentableError, match=extra.split("=")[0]) as error:
-        build(program)
-    assert "@components" in str(error.value)
-    assert "duration" not in str(error.value)
-
-
-@pytest.mark.parametrize("build", [from_dsl, to_spec])
-@pytest.mark.parametrize(
     "params",
     [
         None,
@@ -150,6 +138,9 @@ def test_what_is_refused_is_named(build: Any, extra: str) -> None:
         {"per_session": 1.5},
         {"per_session": "all"},
         {"per_session": True},
+        {"at_end": "wait"},
+        {"unobtained": 1},
+        {"every": 5},
     ],
 )
 def test_malformed_parameters(build: Any, params: Any) -> None:

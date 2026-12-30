@@ -53,6 +53,8 @@ class AlternationSettings:
     reinforcer_duration: tuple[float, ...] | None
     max_in_a_row: int | None
     per_session: int | None
+    at_end: str
+    unobtained: str
 
     @classmethod
     def checked(
@@ -65,9 +67,18 @@ class AlternationSettings:
         reinforcer_duration: float | Sequence[float] | None,
         max_in_a_row: int | None,
         per_session: int | None,
+        at_end: str,
+        unobtained: str,
     ) -> AlternationSettings:
-        if order not in ("cyclic", "random"):
-            raise ScheduleConfigError(f'order must be "cyclic" or "random", got {order!r}')
+        for name, value, choices in (
+            ("order", order, ("cyclic", "random")),
+            ("at_end", at_end, ("cut", "finish")),
+            ("unobtained", unobtained, ("keep", "cancel")),
+        ):
+            if value not in choices:
+                raise ScheduleConfigError(
+                    f'{name} must be "{choices[0]}" or "{choices[1]}", got {value!r}'
+                )
         if seed is not None:
             if order != "random":
                 raise ScheduleConfigError('seed needs order="random"')
@@ -86,6 +97,8 @@ class AlternationSettings:
             else _reinforcer_duration(reinforcer_duration, n_components),
             max_in_a_row=None if max_in_a_row is None else _count("max_in_a_row", max_in_a_row),
             per_session=None if per_session is None else _count("per_session", per_session),
+            at_end=at_end,
+            unobtained=unobtained,
         )
 
     def params(self) -> dict[str, Any]:
@@ -93,10 +106,8 @@ class AlternationSettings:
         params = {
             field.name: getattr(self, field.name)
             for field in dataclasses.fields(self)
-            if getattr(self, field.name) is not None
+            if getattr(self, field.name) not in (None, "cyclic", "cut", "keep")
         }
-        if self.order == "cyclic":
-            del params["order"]
         if self.reinforcer_duration is not None:
             params["reinforcer_duration"] = list(self.reinforcer_duration)
         return params
@@ -149,6 +160,16 @@ class Alternating:
     def per_session(self) -> int | None:
         """Presentations of each component, or ``None`` (no end)."""
         return self._settings.per_session
+
+    @property
+    def at_end(self) -> str:
+        """``"cut"`` or ``"finish"``."""
+        return self._settings.at_end
+
+    @property
+    def unobtained(self) -> str:
+        """``"keep"`` or ``"cancel"``."""
+        return self._settings.unobtained
 
     @property
     def finished(self) -> bool:

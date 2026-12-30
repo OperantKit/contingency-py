@@ -1,6 +1,6 @@
 {
   "name": "components",
-  "description": "The @components annotation: duration, order, presentations in a row and presentations in a session of the components of Mult and Mix, and the time of the reinforcers left out by @reinforcer(clock_resume=\"post_consumption\"). The parameters the schedules have no setting for are refused.",
+  "description": "The @components annotation: how Mult and Mix present their components, and the time of the reinforcers left out by @reinforcer(clock_resume=\"post_consumption\"). What the schedules cannot do is refused.",
   "cases": [
     {
       "id": "mult_duration",
@@ -703,14 +703,156 @@
       "error": "SpecUnrepresentable"
     },
     {
-      "id": "at_end",
-      "input": "Mult(FI 5-s, EXT) @components(duration=60-s, at_end=\"finish\")",
+      "id": "at_end_finish",
+      "input": "Mult(Tand(FI 5-s, FT 3-s), EXT) @components(duration=60-s, at_end=\"finish\")",
+      "spec": {
+        "type": "Multiple",
+        "params": {
+          "components": [
+            {
+              "type": "Tandem",
+              "params": {
+                "components": [
+                  {
+                    "type": "FI",
+                    "params": {
+                      "interval": 5.0
+                    }
+                  },
+                  {
+                    "type": "FT",
+                    "params": {
+                      "interval": 3.0
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "type": "EXT",
+              "params": {}
+            }
+          ],
+          "stimuli": [
+            "s0",
+            "s1"
+          ],
+          "component_duration": 60.0,
+          "at_end": "finish"
+        }
+      }
+    },
+    {
+      "id": "at_end_finish_with_the_reinforcer_left_out",
+      "input": "@reinforcer(\"food\", duration=2-s, clock_resume=\"post_consumption\")\nMult(FI 5-s, EXT) @components(duration=60-s, at_end=\"finish\")",
+      "spec": {
+        "type": "Multiple",
+        "params": {
+          "components": [
+            {
+              "type": "FI",
+              "params": {
+                "interval": 5.0
+              }
+            },
+            {
+              "type": "EXT",
+              "params": {}
+            }
+          ],
+          "stimuli": [
+            "s0",
+            "s1"
+          ],
+          "component_duration": 60.0,
+          "at_end": "finish",
+          "reinforcer_duration": 2.0
+        }
+      }
+    },
+    {
+      "id": "at_end_cut_is_the_default",
+      "input": "Mult(FI 5-s, EXT) @components(duration=60-s, at_end=\"cut\")",
+      "spec": {
+        "type": "Multiple",
+        "params": {
+          "components": [
+            {
+              "type": "FI",
+              "params": {
+                "interval": 5.0
+              }
+            },
+            {
+              "type": "EXT",
+              "params": {}
+            }
+          ],
+          "stimuli": [
+            "s0",
+            "s1"
+          ],
+          "component_duration": 60.0
+        }
+      }
+    },
+    {
+      "id": "at_end_finish_with_the_clock_running",
+      "input": "@reinforcer(\"food\", duration=2-s)\nMult(FI 5-s, EXT) @components(duration=60-s, at_end=\"finish\")",
       "error": "SpecUnrepresentable"
     },
     {
-      "id": "unobtained",
+      "id": "unobtained_cancel",
+      "input": "Mult(FI 5-s, EXT) @components(duration=60-s, unobtained=\"cancel\")",
+      "spec": {
+        "type": "Multiple",
+        "params": {
+          "components": [
+            {
+              "type": "FI",
+              "params": {
+                "interval": 5.0
+              }
+            },
+            {
+              "type": "EXT",
+              "params": {}
+            }
+          ],
+          "stimuli": [
+            "s0",
+            "s1"
+          ],
+          "component_duration": 60.0,
+          "unobtained": "cancel"
+        }
+      }
+    },
+    {
+      "id": "unobtained_keep_is_the_default",
       "input": "Mult(FI 5-s, EXT) @components(duration=60-s, unobtained=\"keep\")",
-      "error": "SpecUnrepresentable"
+      "spec": {
+        "type": "Multiple",
+        "params": {
+          "components": [
+            {
+              "type": "FI",
+              "params": {
+                "interval": 5.0
+              }
+            },
+            {
+              "type": "EXT",
+              "params": {}
+            }
+          ],
+          "stimuli": [
+            "s0",
+            "s1"
+          ],
+          "component_duration": 60.0
+        }
+      }
     },
     {
       "id": "blackout",
