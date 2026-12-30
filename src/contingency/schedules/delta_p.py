@@ -129,11 +129,8 @@ class DeltaP:
     can hold back or replace its reinforcer; ``Alternative`` and
     ``Conjunctive`` return their own ``meta``, without ``cycle`` and the
     other keys above. As a component of ``Alternative`` or
-    ``Conjunctive``, a reinforcer of the compound returns the schedule to
-    its post-construction state, as it does an ``RT`` or ``VT``
-    component: the next step anchors a new cycle and the draws start
-    again from the beginning of the sequence, so the cycles from one
-    compound reinforcer to the next repeat the same draws.
+    ``Conjunctive``, the schedule goes on with its draws after a
+    reinforcer of the compound and times its next cycle from it.
     """
 
     __slots__ = ("_interval", "_p_r", "_p_nor", "_seed", "_rust")

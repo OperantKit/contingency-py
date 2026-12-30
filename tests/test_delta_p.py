@@ -466,19 +466,26 @@ def test_the_component_object_is_not_stepped_by_the_compound() -> None:
     assert component.step(11.0).reinforced
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason=(
-        "as a component of Alternative or Conjunctive, a compound reinforcer "
-        "resets DeltaP, so its draws start again from the beginning of the "
-        "sequence; whether a component should "
-        "keep drawing is not decided yet"
-    ),
-)
+def test_it_reinforces_the_same_cycles_as_alone() -> None:
+    # FR 10**6 never completes, so the compound reinforces what DeltaP does.
+    def reinforced(schedule: Schedule) -> list[int]:
+        steps = []
+        for i in range(4001):
+            now = i * 0.25
+            event = ResponseEvent(now) if i % 6 == 0 else None
+            if schedule.step(now, event).reinforced:
+                steps.append(i)
+        return steps
+
+    alone = reinforced(DeltaP(1.0, 0.6, 0.2, seed=11))
+    assert len(alone) > 100
+    assert reinforced(Alternative(DeltaP(1.0, 0.6, 0.2, seed=11), FR(10**6))) == alone
+    assert reinforced(Alternative(FR(10**6), DeltaP(1.0, 0.6, 0.2, seed=11))) == alone
+
+
 def test_a_component_keeps_drawing_after_a_compound_reinforcer() -> None:
-    # p_r = p_nor = 0.5 with no responses: on its own the cycles between
-    # reinforcers vary; a component that restarts its draws after each
-    # reinforcer repeats one gap.
+    # p_r = p_nor = 0.5 with no responses: a component that restarted its
+    # draws after each reinforcer would repeat one gap.
     out = _cycle_ends(Alternative(FR(10**6), DeltaP(1.0, 0.5, 0.5, seed=11)), 400)
     reinforced = [k for k, o in enumerate(out) if o.reinforced]
     gaps = {b - a for a, b in itertools.pairwise(reinforced)}
