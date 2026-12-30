@@ -261,6 +261,13 @@
     },
     {
       "kind": "deterministic",
+      "path": "compound/multiple_reinforcer_duration.json",
+      "sha256": "c0ba0db6b888536b2411965faee68dab005baf3dcab1ab5c92a821aef4f94030",
+      "steps": 41,
+      "type": "Multiple"
+    },
+    {
+      "kind": "deterministic",
       "path": "compound/overlay_fr2_fr3.json",
       "sha256": "ff8bd3c59b1e13b89153e204a06d45cf962666e2a0556bd6c39060904ae9ffb9",
       "steps": 7,

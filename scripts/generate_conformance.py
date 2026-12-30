@@ -1063,6 +1063,39 @@ def define_fixtures() -> list[tuple[Path, FixtureSpec]]:
         (CONFORMANCE_DIR / "compound" / "multiple_fr_fr.json", multiple)
     )
 
+    multiple_presented = FixtureSpec(
+        name="multiple-reinforcer-duration",
+        description=(
+            "Multiple FT(5), FI(5) changing every 10: the component and "
+            "schedule clocks stop for the reinforcer, 4 in the first "
+            "component and 2 in the second (Harper & McLean, 1992), so the "
+            "components change at 14 and 26, and a response during a "
+            "reinforcer does nothing."
+        ),
+        schedule={
+            "type": "Multiple",
+            "params": {
+                "components": [
+                    {"type": "FT", "params": {"interval": 5.0}},
+                    {"type": "FI", "params": {"interval": 5.0}},
+                ],
+                "stimuli": ["red", "green"],
+                "component_duration": 10.0,
+                "reinforcer_duration": [4.0, 2.0],
+            },
+        },
+    )
+    for t in range(41):
+        multiple_presented.add(
+            now=float(t), event={"time": float(t), "operandum": "main"}
+        )
+    fixtures.append(
+        (
+            CONFORMANCE_DIR / "compound" / "multiple_reinforcer_duration.json",
+            multiple_presented,
+        )
+    )
+
     # --- Compound: Mixed ----------------------------------------------
 
     mixed = FixtureSpec(

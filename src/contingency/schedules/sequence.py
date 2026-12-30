@@ -106,6 +106,33 @@ def _validate_component_duration(duration: float | None) -> float | None:
     return float(duration)
 
 
+def _validate_reinforcer_duration(
+    duration: float | Sequence[float] | None, n_components: int
+) -> tuple[float, ...] | None:
+    """One duration per component, or ``None``."""
+    if duration is None:
+        return None
+    if isinstance(duration, Sequence) and not isinstance(duration, (str, bytes)):
+        values = list(duration)
+        if len(values) != n_components:
+            raise ScheduleConfigError(
+                f"reinforcer_duration has {len(values)} values for {n_components} components"
+            )
+    else:
+        values = [duration] * n_components  # type: ignore[list-item]
+    for value in values:
+        if isinstance(value, bool) or not isinstance(value, (int, float)):
+            raise ScheduleConfigError(
+                "reinforcer_duration must be a number or one number per component, "
+                f"got {type(value).__name__}"
+            )
+        if not (math.isfinite(value) and value >= 0):
+            raise ScheduleConfigError(
+                f"reinforcer_duration must be finite and >= 0, got {value!r}"
+            )
+    return tuple(float(value) for value in values)
+
+
 def _validate_order(order: str, seed: int | None) -> str:
     if order not in ("cyclic", "random"):
         raise ScheduleConfigError(
@@ -183,6 +210,21 @@ class Multiple:
     seed:
         Seed of the random order (only with ``order="random"``);
         :meth:`reset` replays the same order.
+    reinforcer_duration:
+        If given (finite, >= 0; one number, or one per component), the
+        clocks of the schedule stop for that long after each reinforcer
+        it delivers: the periods of ``component_duration`` and the clocks
+        of the components. A component then lasts its duration without
+        the time of its reinforcers, and the next interval of a component
+        starts when the reinforcer is over (Harper & McLean, 1992:
+        "Component and VI timing was suspended during reinforcement"). The
+        components need no setting of their own. A response during the
+        reinforcer is not passed on to the component. Do not use it when
+        the times passed to :meth:`step` already leave the reinforcers
+        out, or on a schedule whose completion delivers no reinforcer (a
+        link of a chain that is not the last, the unit of a second-order
+        schedule); in nested multiple schedules, set it on one of them
+        only.
 
     Notes
     -----
@@ -198,6 +240,10 @@ class Multiple:
     Ferster, C. B., & Skinner, B. F. (1957). *Schedules of reinforcement*.
     Appleton-Century-Crofts.
 
+    Harper, D. N., & McLean, A. P. (1992). Resistance to change and the
+    law of effect. *Journal of the Experimental Analysis of Behavior*,
+    57(3), 317-337. https://doi.org/10.1901/jeab.1992.57-317
+
     Reynolds, G. S. (1961). Behavioral contrast. *Journal of the
     Experimental Analysis of Behavior*, 4(1), 57-71.
     https://doi.org/10.1901/jeab.1961.4-57
@@ -209,6 +255,7 @@ class Multiple:
         "_component_duration",
         "_order",
         "_seed",
+        "_reinforcer_duration",
         "_rust",
     )
 
@@ -220,6 +267,7 @@ class Multiple:
         component_duration: float | None = None,
         order: Literal["cyclic", "random"] = "cyclic",
         seed: int | None = None,
+        reinforcer_duration: float | Sequence[float] | None = None,
     ) -> None:
         self._components: list[Schedule] = _validate_components(components)
         self._stimuli: list[str] = _validate_stimuli(
@@ -228,6 +276,9 @@ class Multiple:
         self._component_duration = _validate_component_duration(component_duration)
         self._order = _validate_order(order, seed)
         self._seed = seed
+        self._reinforcer_duration = _validate_reinforcer_duration(
+            reinforcer_duration, len(self._components)
+        )
         self._rust: Any = self._build_rust()
 
     def _build_rust(self) -> Any:
@@ -236,6 +287,8 @@ class Multiple:
             self._component_duration is not None or self._order != "cyclic"
         ) and "random_order" not in rust.state():
             raise core_too_old("Multiple ignores component_duration and order")
+        if self._reinforcer_duration is not None and "reinforcer_duration" not in rust.state():
+            raise core_too_old("Multiple ignores reinforcer_duration")
         return rust
 
     @property
@@ -254,6 +307,12 @@ class Multiple:
         return self._order
 
     @property
+    def reinforcer_duration(self) -> tuple[float, ...] | None:
+        """How long the clocks stop after a reinforcer of each component,
+        or ``None`` (they do not stop)."""
+        return self._reinforcer_duration
+
+    @property
     def active_index(self) -> int:
         return int(self._rust.state()["active_index"])
 
@@ -270,6 +329,8 @@ class Multiple:
             params["order"] = self._order
         if self._seed is not None:
             params["seed"] = self._seed
+        if self._reinforcer_duration is not None:
+            params["reinforcer_duration"] = list(self._reinforcer_duration)
         return {"type": "Multiple", "params": params}
 
     @property
