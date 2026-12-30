@@ -122,7 +122,7 @@ def test_times_are_in_the_clock_unit_of_the_caller() -> None:
 
 @pytest.mark.parametrize("build", [from_dsl, to_spec])
 @pytest.mark.parametrize(
-    "extra", ["max_in_a_row=2", "per_session=12", 'at_end="cut"', 'unobtained="cancel"']
+    "extra", ['at_end="cut"', 'unobtained="cancel"']
 )
 def test_what_is_refused_is_named(build: Any, extra: str) -> None:
     program = _parse(f'Mult(FI 5-s, EXT) @components(duration=60-s, order="random", {extra})')
@@ -144,6 +144,12 @@ def test_what_is_refused_is_named(build: Any, extra: str) -> None:
         {"duration": True},
         {"order": "blocked"},
         {"order": 1},
+        {"max_in_a_row": 2},
+        {"order": "random", "max_in_a_row": 0},
+        {"per_session": 0},
+        {"per_session": 1.5},
+        {"per_session": "all"},
+        {"per_session": True},
     ],
 )
 def test_malformed_parameters(build: Any, params: Any) -> None:

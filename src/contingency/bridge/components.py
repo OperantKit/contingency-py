@@ -1,7 +1,8 @@
 """``@components``: how ``Mult`` or ``Mix`` presents its components.
 
 The expression says which schedules alternate and leaves open when they
-change. The annotation says that. ``duration`` and ``order`` go to
+change. The annotation says that. ``duration``, ``order``,
+``max_in_a_row`` and ``per_session`` go to
 :class:`~contingency.schedules.Multiple` and
 :class:`~contingency.schedules.Mixed`; the other parameters are refused.
 
@@ -35,6 +36,8 @@ class Presentation:
 
     duration: Time | None
     random: bool
+    max_in_a_row: int | None = None
+    per_session: int | None = None
     #: Time left out after a reinforcer of each component.
     reinforcers: tuple[Time, ...] | None = None
 
@@ -101,6 +104,12 @@ def annotate(annotations: Sequence[Any], expr: Any) -> None:
             raise SpecUnrepresentableError(
                 f"@components: there are {n} Mult or Mix here; write it on the one it is for"
             )
+    # The presentations of a session are counted once, so nothing may restart
+    # or leave the schedule that counts them.
+    if presentation.per_session is not None and target is not _bare(state.root):
+        raise SpecUnrepresentableError(
+            "@components per_session on a Mult or Mix that is not the whole schedule"
+        )
     if state.first:
         state.first = False
         presentation = dataclasses.replace(
@@ -261,7 +270,7 @@ def _read(annotation: Any, program: Sequence[Any]) -> Presentation:
     params = annotation.params or {}
     if not params:
         raise ScheduleConfigError("@components needs at least one parameter")
-    refused = sorted(set(params) - {"duration", "order"})
+    refused = sorted(set(params) - {"duration", "order", "max_in_a_row", "per_session"})
     if refused:
         raise SpecUnrepresentableError(
             f"@components parameter(s) {refused!r}: the schedule has no such setting"
@@ -280,7 +289,25 @@ def _read(annotation: Any, program: Sequence[Any]) -> Presentation:
         raise ScheduleConfigError(
             f'@components order must be "fixed" or "random", got {order!r}'
         )
-    return Presentation(duration=duration, random=order == "random")
+    max_in_a_row = _count(params, "max_in_a_row")
+    if max_in_a_row is not None and order != "random":
+        raise ScheduleConfigError('@components max_in_a_row needs order="random"')
+    return Presentation(
+        duration=duration,
+        random=order == "random",
+        max_in_a_row=max_in_a_row,
+        per_session=_count(params, "per_session"),
+    )
+
+
+def _count(params: Any, key: str) -> int | None:
+    """An integer parameter of at least 1."""
+    if key not in params:
+        return None
+    value = params[key]
+    if isinstance(value, bool) or not isinstance(value, int) or not 1 <= value < 2**32:
+        raise ScheduleConfigError(f"@components {key} must be an integer >= 1, got {value!r}")
+    return int(value)
 
 
 def _check_clock(program: Sequence[Any]) -> None:

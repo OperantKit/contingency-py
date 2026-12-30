@@ -59,18 +59,14 @@ https://doi.org/10.1901/jeab.1961.4-57
 
 from __future__ import annotations
 
-import math
 from collections.abc import Sequence
 from typing import Any, Literal
 
 from contingency.entities import Outcome, ResponseEvent
 from contingency.errors import ScheduleConfigError
 from contingency.interfaces import Schedule
-from contingency.schedules._rust import (
-    component_specs,
-    compound_schedule,
-    core_too_old,
-)
+from contingency.schedules._alternation import Alternating, AlternationSettings
+from contingency.schedules._rust import component_specs, compound_schedule
 
 __all__ = ["Multiple", "Chained", "Tandem"]
 
@@ -90,62 +86,6 @@ def _validate_components(components: Sequence[Schedule]) -> list[Schedule]:
                 f"component {i} does not satisfy the Schedule protocol: {type(c).__name__}"
             )
     return comp_list
-
-
-def _validate_component_duration(duration: float | None) -> float | None:
-    if duration is None:
-        return None
-    if isinstance(duration, bool) or not isinstance(duration, (int, float)):
-        raise ScheduleConfigError(
-            f"component_duration must be a number, got {type(duration).__name__}"
-        )
-    if not (math.isfinite(duration) and duration > 0):
-        raise ScheduleConfigError(
-            f"component_duration must be finite and > 0, got {duration!r}"
-        )
-    return float(duration)
-
-
-def _validate_reinforcer_duration(
-    duration: float | Sequence[float] | None, n_components: int
-) -> tuple[float, ...] | None:
-    """One duration per component, or ``None``."""
-    if duration is None:
-        return None
-    if isinstance(duration, Sequence) and not isinstance(duration, (str, bytes)):
-        values = list(duration)
-        if len(values) != n_components:
-            raise ScheduleConfigError(
-                f"reinforcer_duration has {len(values)} values for {n_components} components"
-            )
-    else:
-        values = [duration] * n_components  # type: ignore[list-item]
-    for value in values:
-        if isinstance(value, bool) or not isinstance(value, (int, float)):
-            raise ScheduleConfigError(
-                "reinforcer_duration must be a number or one number per component, "
-                f"got {type(value).__name__}"
-            )
-        if not (math.isfinite(value) and value >= 0):
-            raise ScheduleConfigError(
-                f"reinforcer_duration must be finite and >= 0, got {value!r}"
-            )
-    return tuple(float(value) for value in values)
-
-
-def _validate_order(order: str, seed: int | None) -> str:
-    if order not in ("cyclic", "random"):
-        raise ScheduleConfigError(
-            f'order must be "cyclic" or "random", got {order!r}'
-        )
-    if seed is not None:
-        if order != "random":
-            raise ScheduleConfigError('seed needs order="random"')
-        if isinstance(seed, bool) or not isinstance(seed, int) or seed < 0:
-            raise ScheduleConfigError(
-                f"seed must be a non-negative integer, got {seed!r}"
-            )
-    return order
 
 
 def _validate_stimuli(
@@ -174,7 +114,7 @@ def _validate_stimuli(
     return names
 
 
-class Multiple:
+class Multiple(Alternating):
     """Multiple (``mult``) compound schedule.
 
     Two or more independent component schedules alternate in the presence
@@ -206,7 +146,7 @@ class Multiple:
         probability from all components, the one just left included, so
         a component can follow itself (Ferster & Skinner, 1957: the
         components alternate "usually at random"). The first component
-        is always the first one given.
+        is the first one given, unless ``per_session`` is set.
     seed:
         Seed of the random order (only with ``order="random"``);
         :meth:`reset` replays the same order.
@@ -225,6 +165,22 @@ class Multiple:
         link of a chain that is not the last, the unit of a second-order
         schedule); in nested multiple schedules, set it on one of them
         only.
+    max_in_a_row:
+        If given (>= 1, only with ``order="random"``), the same component
+        is presented at most that many times in a row: a component that
+        has reached the limit is left out of the next draw, and the others
+        keep equal probabilities (Podlesnik et al., 2006: "the same
+        component could not occur more than twice in a row").
+    per_session:
+        If given (>= 1), each component is presented that many times.
+        After the last presentation no component is in force: nothing is
+        reinforced, :attr:`finished` is ``True``, and ``meta`` has
+        ``finished`` instead of ``current_component``. Ending the session
+        is up to the caller. In a random order the components, the first
+        one included, are then drawn without replacement from a list that
+        holds each of them ``per_session`` times; with ``max_in_a_row``,
+        a component after which the rest of the list could not be
+        presented within the limit is left out of the draw.
 
     Notes
     -----
@@ -244,6 +200,12 @@ class Multiple:
     law of effect. *Journal of the Experimental Analysis of Behavior*,
     57(3), 317-337. https://doi.org/10.1901/jeab.1992.57-317
 
+    Podlesnik, C. A., Jimenez-Gomez, C., Ward, R. D., & Shahan, T. A.
+    (2006). Resistance to change of responding maintained by unsignaled
+    delays to reinforcement: A response-bout analysis. *Journal of the
+    Experimental Analysis of Behavior*, 85(3), 329-347.
+    https://doi.org/10.1901/jeab.2006.47-05
+
     Reynolds, G. S. (1961). Behavioral contrast. *Journal of the
     Experimental Analysis of Behavior*, 4(1), 57-71.
     https://doi.org/10.1901/jeab.1961.4-57
@@ -252,10 +214,7 @@ class Multiple:
     __slots__ = (
         "_components",
         "_stimuli",
-        "_component_duration",
-        "_order",
-        "_seed",
-        "_reinforcer_duration",
+        "_settings",
         "_rust",
     )
 
@@ -268,49 +227,32 @@ class Multiple:
         order: Literal["cyclic", "random"] = "cyclic",
         seed: int | None = None,
         reinforcer_duration: float | Sequence[float] | None = None,
+        max_in_a_row: int | None = None,
+        per_session: int | None = None,
     ) -> None:
         self._components: list[Schedule] = _validate_components(components)
         self._stimuli: list[str] = _validate_stimuli(
             stimuli, len(self._components)
         )
-        self._component_duration = _validate_component_duration(component_duration)
-        self._order = _validate_order(order, seed)
-        self._seed = seed
-        self._reinforcer_duration = _validate_reinforcer_duration(
-            reinforcer_duration, len(self._components)
+        self._settings = AlternationSettings.checked(
+            len(self._components),
+            component_duration=component_duration,
+            order=order,
+            seed=seed,
+            reinforcer_duration=reinforcer_duration,
+            max_in_a_row=max_in_a_row,
+            per_session=per_session,
         )
         self._rust: Any = self._build_rust()
 
     def _build_rust(self) -> Any:
         rust = compound_schedule(self._rust_spec(), needs_state=True)
-        if (
-            self._component_duration is not None or self._order != "cyclic"
-        ) and "random_order" not in rust.state():
-            raise core_too_old("Multiple ignores component_duration and order")
-        if self._reinforcer_duration is not None and "reinforcer_duration" not in rust.state():
-            raise core_too_old("Multiple ignores reinforcer_duration")
+        self._settings.check_core("Multiple", rust.state())
         return rust
 
     @property
     def n_components(self) -> int:
         return len(self._components)
-
-    @property
-    def component_duration(self) -> float | None:
-        """Time each component stays in force, or ``None`` (the component
-        changes after each reinforcement)."""
-        return self._component_duration
-
-    @property
-    def order(self) -> str:
-        """``"cyclic"`` or ``"random"``."""
-        return self._order
-
-    @property
-    def reinforcer_duration(self) -> tuple[float, ...] | None:
-        """How long the clocks stop after a reinforcer of each component,
-        or ``None`` (they do not stop)."""
-        return self._reinforcer_duration
 
     @property
     def active_index(self) -> int:
@@ -323,15 +265,7 @@ class Multiple:
     def _rust_spec(self) -> dict[str, Any]:
         specs = component_specs("Multiple", self._components)
         params: dict[str, Any] = {"components": specs, "stimuli": list(self._stimuli)}
-        if self._component_duration is not None:
-            params["component_duration"] = self._component_duration
-        if self._order != "cyclic":
-            params["order"] = self._order
-        if self._seed is not None:
-            params["seed"] = self._seed
-        if self._reinforcer_duration is not None:
-            params["reinforcer_duration"] = list(self._reinforcer_duration)
-        return {"type": "Multiple", "params": params}
+        return {"type": "Multiple", "params": {**params, **self._settings.params()}}
 
     @property
     def engine(self) -> str:

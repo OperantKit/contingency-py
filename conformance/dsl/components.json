@@ -1,6 +1,6 @@
 {
   "name": "components",
-  "description": "The @components annotation: duration and order of the components of Mult and Mix, and the time of the reinforcers left out by @reinforcer(clock_resume=\"post_consumption\"). The parameters the schedules have no setting for are refused.",
+  "description": "The @components annotation: duration, order, presentations in a row and presentations in a session of the components of Mult and Mix, and the time of the reinforcers left out by @reinforcer(clock_resume=\"post_consumption\"). The parameters the schedules have no setting for are refused.",
   "cases": [
     {
       "id": "mult_duration",
@@ -614,11 +614,92 @@
     {
       "id": "max_in_a_row",
       "input": "Mult(FI 5-s, EXT) @components(order=\"random\", max_in_a_row=2)",
-      "error": "SpecUnrepresentable"
+      "spec": {
+        "type": "Multiple",
+        "params": {
+          "components": [
+            {
+              "type": "FI",
+              "params": {
+                "interval": 5.0
+              }
+            },
+            {
+              "type": "EXT",
+              "params": {}
+            }
+          ],
+          "stimuli": [
+            "s0",
+            "s1"
+          ],
+          "order": "random",
+          "max_in_a_row": 2
+        }
+      }
     },
     {
       "id": "per_session",
       "input": "Mult(FI 5-s, EXT) @components(duration=60-s, per_session=12)",
+      "spec": {
+        "type": "Multiple",
+        "params": {
+          "components": [
+            {
+              "type": "FI",
+              "params": {
+                "interval": 5.0
+              }
+            },
+            {
+              "type": "EXT",
+              "params": {}
+            }
+          ],
+          "stimuli": [
+            "s0",
+            "s1"
+          ],
+          "component_duration": 60.0,
+          "per_session": 12
+        }
+      }
+    },
+    {
+      "id": "max_in_a_row_and_per_session",
+      "input": "@algorithm(\"fleshler-hoffman\", seed=7)\nMix(FR 2, FR 3, EXT) @components(duration=60-s, order=\"random\", max_in_a_row=2, per_session=12)",
+      "spec": {
+        "type": "Mixed",
+        "params": {
+          "components": [
+            {
+              "type": "FR",
+              "params": {
+                "n": 2
+              }
+            },
+            {
+              "type": "FR",
+              "params": {
+                "n": 3
+              }
+            },
+            {
+              "type": "EXT",
+              "params": {}
+            }
+          ],
+          "component_duration": 60.0,
+          "order": "random",
+          "seed": 7,
+          "max_in_a_row": 2,
+          "per_session": 12
+        }
+      }
+    },
+    {
+      "id": "per_session_inside_a_chain",
+      "input": "Chain(FR 1, Mult(FR 2, FR 3) @components(duration=60-s, per_session=12))",
       "error": "SpecUnrepresentable"
     },
     {

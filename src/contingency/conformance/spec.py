@@ -276,6 +276,8 @@ def build_schedule_from_spec(spec: dict[str, Any]) -> Schedule:
             order=params.get("order", "cyclic"),
             seed=params.get("seed"),
             reinforcer_duration=params.get("reinforcer_duration"),
+            max_in_a_row=params.get("max_in_a_row"),
+            per_session=params.get("per_session"),
         )
     if stype == "Multiple":
         comp_list: list[Schedule] = [
@@ -289,6 +291,8 @@ def build_schedule_from_spec(spec: dict[str, Any]) -> Schedule:
             order=params.get("order", "cyclic"),
             seed=params.get("seed"),
             reinforcer_duration=params.get("reinforcer_duration"),
+            max_in_a_row=params.get("max_in_a_row"),
+            per_session=params.get("per_session"),
         )
     if stype == "Chained":
         comp_list = [build_schedule_from_spec(c) for c in params["components"]]

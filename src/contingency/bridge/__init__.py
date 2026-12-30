@@ -311,6 +311,10 @@ def _alternation_kwargs(
         seed = _next_seed()
         if seed is not None:
             kwargs["seed"] = seed
+    if presentation.max_in_a_row is not None:
+        kwargs["max_in_a_row"] = presentation.max_in_a_row
+    if presentation.per_session is not None:
+        kwargs["per_session"] = presentation.per_session
     if presentation.reinforcers is not None:
         times = [_scaled_time(*time, time_unit_seconds) for time in presentation.reinforcers]
         kwargs["reinforcer_duration"] = times[0] if len(set(times)) == 1 else times
