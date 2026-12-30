@@ -94,6 +94,7 @@ from contingency.bridge import (
     _algorithm_scope,
     _aversive_magnitude,
     _aversive_time_param,
+    _check_components,
     _check_go_nogo_params,
     _check_program_blackout,
     _fleshler_hoffman_kwargs,
@@ -171,11 +172,13 @@ def to_spec(ast_node: Any, *, time_unit_seconds: float = 1.0) -> Spec:
 
     if isinstance(ast_node, Program):
         _check_program_blackout(ast_node)
+        _check_components(ast_node.program_annotations)
         schedule = apply_program_decls(ast_node)
         with _algorithm(_algorithm_scope(ast_node.program_annotations)):
             return recurse(schedule)
 
     if isinstance(ast_node, AnnotatedSchedule):
+        _check_components(ast_node.annotations)
         with _algorithm(_algorithm_scope(ast_node.annotations)):
             return recurse(ast_node.expr)
 
