@@ -19,10 +19,11 @@ from typing import Any
 import pytest
 
 import contingency.engine as engine
+import contingency.schedules.trial_based as trial_based
 from contingency import ResponseEvent
 from contingency.engine import rust_engine_available
 from contingency.errors import ScheduleConfigError
-from contingency.schedules import FR, VR
+from contingency.schedules import EXT, FR, VR
 from contingency.schedules.adjusting import AdjustingSchedule
 from contingency.schedules.aversive import DiscriminatedAvoidance, Escape, Sidman
 from contingency.schedules.interlocking import InterlockingSchedule
@@ -299,6 +300,23 @@ def test_an_old_extension_without_state_raises(
         Sidman(2.0, 5.0)
     with pytest.raises(ScheduleConfigError, match="too old"):
         GoNoGo(seed=1)
+
+
+def test_an_extension_that_ignores_the_miss_schedule_raises(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # A contingency_core built before ``miss`` reads past the key and would
+    # run the schedule without it.
+    build = trial_based.rust_schedule
+
+    def without_miss(spec: dict[str, Any]) -> Any:
+        params = {k: v for k, v in spec["params"].items() if k != "miss"}
+        return build({**spec, "params": params})
+
+    monkeypatch.setattr(trial_based, "rust_schedule", without_miss)
+    with pytest.raises(ScheduleConfigError, match="too old"):
+        GoNoGo(seed=1, miss=FR(1))
+    GoNoGo(seed=1, miss=EXT())  # nothing is lost
 
 
 def test_reset_without_a_seed_draws_a_new_sequence() -> None:

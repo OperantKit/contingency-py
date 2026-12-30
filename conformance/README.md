@@ -64,7 +64,8 @@ conformance/
 │   └── escape_trial3_iti2.json
 └── trial/
     ├── mts_n2_seed7.json
-    └── gonogo_p05_seed1.json
+    ├── gonogo_p05_seed1.json
+    └── gonogo_miss_seed1.json
 ```
 
 `respondent/` holds a separate corpus: the trial lists that Tier A respondent

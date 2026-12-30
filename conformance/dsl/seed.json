@@ -298,7 +298,7 @@
               "seed": 2
             }
           },
-          "correct_nogo_schedule": {
+          "miss": {
             "type": "EXT",
             "params": {}
           },

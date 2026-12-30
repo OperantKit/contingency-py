@@ -373,6 +373,13 @@
     },
     {
       "kind": "stochastic",
+      "path": "trial/gonogo_miss_seed1.json",
+      "sha256": "a88e03783fe67a8311e4186476a5e4db7ea41c023f136150ddc148476e203064",
+      "steps": 8,
+      "type": "GoNoGo"
+    },
+    {
+      "kind": "stochastic",
       "path": "trial/gonogo_p05_seed1.json",
       "sha256": "f20f5a4ae1801e965efaec87ad6e6bfdac90071ff2f46bb334761e7f86cdb1fc",
       "steps": 8,

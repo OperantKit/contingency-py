@@ -683,7 +683,8 @@ class GoNoGo:
 
     * **Go trial + response** → ``correct_go_schedule`` is fired (or
       default CRF if ``None``).
-    * **Go trial + no response** → miss; no reinforcement.
+    * **Go trial + no response** → miss; ``miss`` is fired on the window
+      boundary (if any). The outcome label is ``"incorrect"``.
     * **NoGo trial + response** → ``false_alarm`` is fired (if any);
       meta outcome label is ``"false_alarm"``.
     * **NoGo trial + no response** (window elapses without a response)
@@ -714,6 +715,11 @@ class GoNoGo:
         leaves the response unconsequated.
     seed:
         Optional RNG seed for deterministic trial-type sampling.
+    miss:
+        Schedule fired on a miss, a Go trial without a response. It is
+        stepped with a time tick at the end of the response window, like
+        ``correct_nogo_schedule``. ``None`` leaves the miss unconsequated.
+        The ``incorrect`` of the DSL's ``GoNoGo`` is this schedule.
 
     References
     ----------
@@ -733,6 +739,7 @@ class GoNoGo:
         "_correct_go_schedule",
         "_correct_nogo_schedule",
         "_false_alarm",
+        "_miss",
         "_seed",
     )
 
@@ -745,6 +752,8 @@ class GoNoGo:
         correct_nogo_schedule: Schedule | None = None,
         false_alarm: Schedule | None = None,
         seed: int | None = None,
+        *,
+        miss: Schedule | None = None,
     ) -> None:
         if isinstance(go_probability, bool) or not isinstance(
             go_probability, (int, float)
@@ -765,8 +774,37 @@ class GoNoGo:
         self._correct_go_schedule: Schedule | None = correct_go_schedule
         self._correct_nogo_schedule: Schedule | None = correct_nogo_schedule
         self._false_alarm: Schedule | None = false_alarm
+        self._miss: Schedule | None = miss
         self._seed: int | None = seed
-        self._rust: Any = _trial_schedule(self._rust_spec())
+        self._rust: Any = self._build_rust()
+
+    def _build_rust(self) -> Any:
+        """The Rust engine for this schedule.
+
+        A ``contingency_core`` that predates ``miss`` reads past the key and
+        would leave the misses without their schedule. Unless that schedule
+        is ``EXT``, an engine built with one that is due on the second of two
+        misses must reinforce it, or the constructor raises
+        :class:`ScheduleConfigError`.
+        """
+        spec = self._rust_spec()
+        rust = _trial_schedule(spec)
+        if spec["params"].get("miss", {}).get("type", "EXT") != "EXT":
+            marker = rust_schedule(
+                {
+                    "type": "GoNoGo",
+                    "params": {
+                        "go_probability": 1 - 1e-9,
+                        "response_window": 1.0,
+                        "iti": 1.0,
+                        "miss": {"type": "FT", "params": {"interval": 1.0}},
+                        "seed": 0,
+                    },
+                }
+            )
+            if not [marker.step(t, None).reinforced for t in (0.0, 1.0, 2.0, 3.0)][-1]:
+                raise core_too_old("GoNoGo runs without the schedule of a miss")
+        return rust
 
     def _rust_spec(self) -> dict[str, Any]:
         params: dict[str, Any] = {
@@ -782,6 +820,7 @@ class GoNoGo:
                 "correct_go_schedule": self._correct_go_schedule,
                 "correct_nogo_schedule": self._correct_nogo_schedule,
                 "false_alarm": self._false_alarm,
+                "miss": self._miss,
             },
         )
         return {"type": "GoNoGo", "params": params}
@@ -827,7 +866,8 @@ class GoNoGo:
             self._correct_go_schedule,
             self._correct_nogo_schedule,
             self._false_alarm,
+            self._miss,
         ):
             if component is not None:
                 component.reset()
-        self._rust = _trial_schedule(self._rust_spec())
+        self._rust = self._build_rust()

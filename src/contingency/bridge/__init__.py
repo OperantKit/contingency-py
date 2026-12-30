@@ -1468,18 +1468,15 @@ def _build_go_nogo(
     false_alarm = _bridge_nested_schedule(
         params.get("falseAlarm"), time_unit_seconds
     )
-    # ``consequence`` = reinforcement for correct Go;
-    # ``incorrect``   = reinforcement for correct NoGo withhold (miss/
-    #                   withhold consequence slot); when EXT this means
-    #                   "no reinforcement for withholding" which maps to
-    #                   correct_nogo_schedule=EXT (always non-reinforcing).
-    # ``falseAlarm``  = NoGo response punishment.
+    # A miss follows ``incorrect`` and a false alarm ``falseAlarm``, which the
+    # parser fills with ``incorrect`` when it is left out. A correct withhold
+    # has no programmed consequence.
     return GoNoGo(
         response_window=response_window,
         iti=iti_seconds,
         correct_go_schedule=consequence,
-        correct_nogo_schedule=incorrect,
         false_alarm=false_alarm,
+        miss=incorrect,
         seed=_next_seed(),
     )
 

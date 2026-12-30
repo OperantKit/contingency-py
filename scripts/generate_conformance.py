@@ -1896,6 +1896,33 @@ def define_fixtures() -> list[tuple[Path, FixtureSpec]]:
     for t in [3.0, 5.0, 6.0, 8.0]:
         gonogo.add(now=t, event=None)
     fixtures.append((CONFORMANCE_DIR / "trial" / "gonogo_p05_seed1.json", gonogo))
+
+    gonogo_miss = FixtureSpec(
+        name="gonogo-miss-seed1",
+        description=(
+            "GoNoGo(go_probability=0.5, response_window=2, iti=1, seed=1, "
+            "false_alarm=EXT, miss=FT(4)) without any response: the trial "
+            "types are Go, NoGo, NoGo, Go as in gonogo-p05-seed1. The miss "
+            "schedule is stepped only on a miss, with a time tick at the end "
+            "of the response window: the first one (t=2) starts the clock of "
+            "FT, and the second (t=11) finds it elapsed and is reinforced. "
+            "The correct withholds (t=5, t=8) have no consequence."
+        ),
+        schedule={
+            "type": "GoNoGo",
+            "params": {
+                "go_probability": 0.5,
+                "response_window": 2.0,
+                "iti": 1.0,
+                "false_alarm": {"type": "EXT", "params": {}},
+                "miss": {"type": "FT", "params": {"interval": 4.0}},
+                "seed": 1,
+            },
+        },
+    )
+    for t in [0.0, 2.0, 3.0, 5.0, 6.0, 8.0, 9.0, 11.0]:
+        gonogo_miss.add(now=t, event=None)
+    fixtures.append((CONFORMANCE_DIR / "trial" / "gonogo_miss_seed1.json", gonogo_miss))
     fixtures.extend(_reversal_fixtures())
 
     return fixtures

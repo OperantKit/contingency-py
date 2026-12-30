@@ -237,6 +237,7 @@ def _gonogo(inner: st.SearchStrategy[Spec]) -> st.SearchStrategy[Spec]:
             "correct_go_schedule": _optional_nested(inner),
             "correct_nogo_schedule": _optional_nested(inner),
             "false_alarm": _optional_nested(inner),
+            "miss": _optional_nested(inner),
         },
     )
 

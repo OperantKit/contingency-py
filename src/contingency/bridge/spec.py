@@ -663,7 +663,7 @@ def _trial_based_spec(node: Any, recurse: Any, time_unit_seconds: float) -> Spec
             response_window=response_window,
             iti=iti,
             correct_go_schedule=consequence,
-            correct_nogo_schedule=incorrect,
+            miss=incorrect,
             false_alarm=false_alarm,
             seed=_next_seed(),
         )

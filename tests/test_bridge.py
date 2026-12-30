@@ -12,6 +12,7 @@ from __future__ import annotations
 import pytest
 
 from contingency import from_dsl
+from contingency.bridge import to_spec
 from contingency.entities import ResponseEvent
 from contingency.errors import ScheduleConfigError
 from contingency.schedules import (
@@ -1166,6 +1167,56 @@ def test_bridge_trial_based_go_nogo_false_alarm_ft() -> None:
         )
     )
     assert isinstance(s, GoNoGo)
+
+
+def _gonogo_outcomes(source: str, *, respond_on: str | None) -> dict[str, list[bool]]:
+    """Run 60 trials, responding on the trials of one kind (``None``: never).
+
+    Returns, for each trial outcome, whether each such trial was reinforced.
+    """
+    schedule = from_dsl(parse_expr(source))
+    seen: dict[str, list[bool]] = {}
+    now = 0.0
+    for _ in range(60):
+        schedule.step(now, None)
+        kind = "go" if schedule.current_is_go else "nogo"
+        if respond_on in (kind, "both"):
+            now += 1.0
+            outcome = schedule.step(now, ResponseEvent(time=now, operandum="main"))
+        else:
+            now += schedule.response_window
+            outcome = schedule.step(now, None)
+        seen.setdefault(str(outcome.meta["trial_outcome"]), []).append(outcome.reinforced)
+        now += schedule.iti
+    return seen
+
+
+_GONOGO_ERRORS = "GoNoGo(responseWindow=5s, consequence=CRF, incorrect={}, ITI=10s{})"
+
+
+@pytest.mark.unit
+def test_go_nogo_incorrect_is_the_schedule_of_a_miss() -> None:
+    # FT starts its clock on the first miss, so every later one is due.
+    seen = _gonogo_outcomes(_GONOGO_ERRORS.format("FT1s", ", falseAlarm=EXT"), respond_on=None)
+    assert seen["incorrect"] == [False] + [True] * (len(seen["incorrect"]) - 1)
+    assert len(seen["incorrect"]) > 5
+    assert not any(seen["correct_withhold"])
+
+
+@pytest.mark.unit
+def test_go_nogo_incorrect_is_the_schedule_of_a_false_alarm_without_one() -> None:
+    seen = _gonogo_outcomes(_GONOGO_ERRORS.format("CRF", ""), respond_on="nogo")
+    assert all(seen["false_alarm"])
+    seen = _gonogo_outcomes(_GONOGO_ERRORS.format("CRF", ", falseAlarm=EXT"), respond_on="nogo")
+    assert not any(seen["false_alarm"])
+
+
+@pytest.mark.unit
+def test_go_nogo_spec_has_the_miss_schedule_and_none_for_withholding() -> None:
+    params = to_spec(parse_expr(_GONOGO_ERRORS.format("VR3", "")))["params"]
+    assert params["miss"]["type"] == "VR"
+    assert params["false_alarm"]["type"] == "VR"
+    assert "correct_nogo_schedule" not in params
 
 
 @pytest.mark.unit

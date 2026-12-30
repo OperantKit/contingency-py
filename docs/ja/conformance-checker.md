@@ -60,9 +60,9 @@ if __name__ == "__main__":
     json.dump(observe(json.load(sys.stdin)), sys.stdout)
 ```
 
-このアダプタは FR だけを実装しているので、合格するのは `atomic/fr_basic.json` だけです。`--only` を外すと、他の 61 本はアダプタがスケジュールを組み立てられず `ERROR` になります。他も通すには `observe` で各スケジュールの `type` を組み立てます。複合スケジュールの 19 本 (Alternative・Chained・Concurrent・Conjunctive・Interpolate・Mixed・Multiple・Overlay・SecondOrder・Tandem)、包み型の 2 本 (Timeout・ResponseCost)、Percentile の 4 本、嫌悪制御の 3 本 (Sidman・DiscriminatedAvoidance・Escape)、試行型の 7 本 (MatchingToSample・GoNoGo・ProbabilisticReversal) は、一部の step で `meta` (`current_component`・`alternative_winner`・`cod_suppressed`・`timeout_active`・`in_probe`・`net_magnitude`・`phase`・`aversive_event`・`trial_outcome`・`correction_trial`・`changeover_punished` など) も求めます。どの step にどのキーが要るかは fixture ファイルに書いてあります。
+このアダプタは FR だけを実装しているので、合格するのは `atomic/fr_basic.json` だけです。`--only` を外すと、他の 62 本はアダプタがスケジュールを組み立てられず `ERROR` になります。他も通すには `observe` で各スケジュールの `type` を組み立てます。複合スケジュールの 19 本 (Alternative・Chained・Concurrent・Conjunctive・Interpolate・Mixed・Multiple・Overlay・SecondOrder・Tandem)、包み型の 2 本 (Timeout・ResponseCost)、Percentile の 4 本、嫌悪制御の 3 本 (Sidman・DiscriminatedAvoidance・Escape)、試行型の 8 本 (MatchingToSample・GoNoGo・ProbabilisticReversal) は、一部の step で `meta` (`current_component`・`alternative_winner`・`cod_suppressed`・`timeout_active`・`in_probe`・`net_magnitude`・`phase`・`aversive_event`・`trial_outcome`・`correction_trial`・`changeover_punished` など) も求めます。どの step にどのキーが要るかは fixture ファイルに書いてあります。
 
-`contingency-conformance replay-python` は本パッケージの実行系に対する同じ役目のアダプタで、`contingency-conformance run -- contingency-conformance replay-python` は 62 本すべてに合格します。
+`contingency-conformance replay-python` は本パッケージの実行系に対する同じ役目のアダプタで、`contingency-conformance run -- contingency-conformance replay-python` は 63 本すべてに合格します。
 
 ## 乱数の種を持つ fixture
 

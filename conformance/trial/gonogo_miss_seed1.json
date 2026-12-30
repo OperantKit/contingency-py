@@ -1,0 +1,122 @@
+{
+  "description": "GoNoGo(go_probability=0.5, response_window=2, iti=1, seed=1, false_alarm=EXT, miss=FT(4)) without any response: the trial types are Go, NoGo, NoGo, Go as in gonogo-p05-seed1. The miss schedule is stepped only on a miss, with a time tick at the end of the response window: the first one (t=2) starts the clock of FT, and the second (t=11) finds it elapsed and is reinforced. The correct withholds (t=5, t=8) have no consequence.",
+  "name": "gonogo-miss-seed1",
+  "schedule": {
+    "params": {
+      "false_alarm": {
+        "params": {},
+        "type": "EXT"
+      },
+      "go_probability": 0.5,
+      "iti": 1.0,
+      "miss": {
+        "params": {
+          "interval": 4.0
+        },
+        "type": "FT"
+      },
+      "response_window": 2.0,
+      "seed": 1
+    },
+    "type": "GoNoGo"
+  },
+  "steps": [
+    {
+      "event": null,
+      "expect": {
+        "meta": {
+          "phase": "go",
+          "trial_index": 0
+        },
+        "reinforced": false
+      },
+      "now": 0.0
+    },
+    {
+      "event": null,
+      "expect": {
+        "meta": {
+          "phase": "iti",
+          "trial_index": 0,
+          "trial_outcome": "incorrect"
+        },
+        "reinforced": false
+      },
+      "now": 2.0
+    },
+    {
+      "event": null,
+      "expect": {
+        "meta": {
+          "phase": "nogo",
+          "trial_index": 1
+        },
+        "reinforced": false
+      },
+      "now": 3.0
+    },
+    {
+      "event": null,
+      "expect": {
+        "meta": {
+          "phase": "iti",
+          "trial_index": 1,
+          "trial_outcome": "correct_withhold"
+        },
+        "reinforced": false
+      },
+      "now": 5.0
+    },
+    {
+      "event": null,
+      "expect": {
+        "meta": {
+          "phase": "nogo",
+          "trial_index": 2
+        },
+        "reinforced": false
+      },
+      "now": 6.0
+    },
+    {
+      "event": null,
+      "expect": {
+        "meta": {
+          "phase": "iti",
+          "trial_index": 2,
+          "trial_outcome": "correct_withhold"
+        },
+        "reinforced": false
+      },
+      "now": 8.0
+    },
+    {
+      "event": null,
+      "expect": {
+        "meta": {
+          "phase": "go",
+          "trial_index": 3
+        },
+        "reinforced": false
+      },
+      "now": 9.0
+    },
+    {
+      "event": null,
+      "expect": {
+        "meta": {
+          "phase": "iti",
+          "trial_index": 3,
+          "trial_outcome": "incorrect"
+        },
+        "reinforced": true,
+        "reinforcer": {
+          "label": "SR+",
+          "magnitude": 1.0,
+          "time": 11.0
+        }
+      },
+      "now": 11.0
+    }
+  ]
+}

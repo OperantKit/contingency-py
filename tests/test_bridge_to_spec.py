@@ -432,7 +432,7 @@ def test_to_spec_time_unit_seconds_remaps_like_from_dsl() -> None:
                     "response_window": 2.0,
                     "iti": 1.0,
                     "correct_go_schedule": {"type": "CRF", "params": {}},
-                    "correct_nogo_schedule": {"type": "EXT", "params": {}},
+                    "miss": {"type": "EXT", "params": {}},
                     "false_alarm": {"type": "EXT", "params": {}},
                 },
             },

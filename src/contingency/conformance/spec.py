@@ -410,6 +410,7 @@ def build_schedule_from_spec(spec: dict[str, Any]) -> Schedule:
             correct_nogo_schedule=_optional_spec(params.get("correct_nogo_schedule")),
             false_alarm=_optional_spec(params.get("false_alarm")),
             seed=params.get("seed"),
+            miss=_optional_spec(params.get("miss")),
         )
     if stype == "ProbabilisticReversal":
         return ProbabilisticReversal(**params)

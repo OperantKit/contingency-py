@@ -260,7 +260,7 @@
             "type": "CRF",
             "params": {}
           },
-          "correct_nogo_schedule": {
+          "miss": {
             "type": "EXT",
             "params": {}
           },
@@ -284,7 +284,7 @@
             "type": "CRF",
             "params": {}
           },
-          "correct_nogo_schedule": {
+          "miss": {
             "type": "EXT",
             "params": {}
           },
@@ -293,6 +293,30 @@
             "params": {
               "interval": 10.0
             }
+          }
+        }
+      }
+    },
+    {
+      "id": "gonogo_incorrect_is_the_miss",
+      "input": "GoNoGo(responseWindow=2s, consequence=CRF, incorrect=CRF, falseAlarm=EXT, ITI=1s)",
+      "spec": {
+        "type": "GoNoGo",
+        "params": {
+          "go_probability": 0.5,
+          "response_window": 2.0,
+          "iti": 1.0,
+          "correct_go_schedule": {
+            "type": "CRF",
+            "params": {}
+          },
+          "miss": {
+            "type": "CRF",
+            "params": {}
+          },
+          "false_alarm": {
+            "type": "EXT",
+            "params": {}
           }
         }
       }
