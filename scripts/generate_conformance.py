@@ -2022,6 +2022,80 @@ def define_fixtures() -> list[tuple[Path, FixtureSpec]]:
     for t in [0.0, 2.0, 3.0, 5.0, 6.0, 8.0, 9.0, 11.0]:
         gonogo_miss.add(now=t, event=None)
     fixtures.append((CONFORMANCE_DIR / "trial" / "gonogo_miss_seed1.json", gonogo_miss))
+
+    gonogo_timeouts = FixtureSpec(
+        name="gonogo-error-timeouts-seed1",
+        description=(
+            "GoNoGo(go_probability=0.5, response_window=2, iti=1, seed=1, "
+            "correct_go_schedule=FI(12), miss_duration=3, "
+            "false_alarm_duration=4): the trial types are Go, NoGo, NoGo, Go "
+            "as in gonogo-p05-seed1. The miss at t=2 starts a timeout that "
+            "ends at t=5, and the ITI runs from there; the response at t=4 "
+            "has no effect. The false alarm at t=7 starts a timeout that ends "
+            "at t=11; the response at t=9 does not lengthen it. The correct "
+            "withhold at t=14 starts the ITI at once. The clock of FI stands "
+            "still during the two timeouts (3 + 4), so the hit at t=16 comes "
+            "at 9 on that clock and is not reinforced."
+        ),
+        schedule={
+            "type": "GoNoGo",
+            "params": {
+                "go_probability": 0.5,
+                "response_window": 2.0,
+                "iti": 1.0,
+                "correct_go_schedule": {"type": "FI", "params": {"interval": 12.0}},
+                "miss_duration": 3.0,
+                "false_alarm_duration": 4.0,
+                "seed": 1,
+            },
+        },
+    )
+    responses = (4.0, 7.0, 9.0, 16.0)
+    for t in [0.0, 2.0, 4.0, 5.0, 6.0, 7.0, 9.0, 11.0, 12.0, 14.0, 15.0, 16.0, 17.0]:
+        event = {"time": t, "operandum": "main"} if t in responses else None
+        gonogo_timeouts.add(now=t, event=event)
+    fixtures.append(
+        (CONFORMANCE_DIR / "trial" / "gonogo_error_timeouts_seed1.json", gonogo_timeouts)
+    )
+
+    mts_timeout = FixtureSpec(
+        name="mts-error-timeout-seed7",
+        description=(
+            "MatchingToSample(n_comparisons=2, consequence=FI(10), "
+            "incorrect_duration=5, iti=1, seed=7); the seeded RNG designates "
+            "choice_1 for trials 0-2. The incorrect choice at t=0 starts a "
+            "timeout that ends at t=5 and the one at t=6 a timeout that ends "
+            "at t=11. The clock of FI stands still during both, so the "
+            "correct choice at t=12 comes at 2 on that clock and is not "
+            "reinforced."
+        ),
+        schedule={
+            "type": "MatchingToSample",
+            "params": {
+                "n_comparisons": 2,
+                "sample_duration": 0.0,
+                "choice_timeout": 5.0,
+                "consequence": {"type": "FI", "params": {"interval": 10.0}},
+                "incorrect_duration": 5.0,
+                "iti": 1.0,
+                "seed": 7,
+            },
+        },
+    )
+    for t, operandum in [
+        (0.0, "choice_0"),
+        (3.0, "choice_1"),
+        (5.0, None),
+        (6.0, "choice_0"),
+        (11.0, None),
+        (12.0, "choice_1"),
+        (13.0, None),
+    ]:
+        event = None if operandum is None else {"time": t, "operandum": operandum}
+        mts_timeout.add(now=t, event=event)
+    fixtures.append(
+        (CONFORMANCE_DIR / "trial" / "mts_error_timeout_seed7.json", mts_timeout)
+    )
     fixtures.extend(_reversal_fixtures())
 
     return fixtures

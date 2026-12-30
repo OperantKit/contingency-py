@@ -36,12 +36,7 @@
             "type": "CRF",
             "params": {}
           },
-          "incorrect": {
-            "type": "FT",
-            "params": {
-              "interval": 10.0
-            }
-          },
+          "incorrect_duration": 10.0,
           "iti": 5.0
         }
       }
@@ -288,12 +283,25 @@
             "type": "EXT",
             "params": {}
           },
-          "false_alarm": {
-            "type": "FT",
-            "params": {
-              "interval": 10.0
-            }
-          }
+          "false_alarm_duration": 10.0
+        }
+      }
+    },
+    {
+      "id": "gonogo_both_errors_timeout",
+      "input": "GoNoGo(responseWindow=2s, consequence=CRF, ITI=1s, incorrect=FT500ms)",
+      "spec": {
+        "type": "GoNoGo",
+        "params": {
+          "go_probability": 0.5,
+          "response_window": 2.0,
+          "iti": 1.0,
+          "correct_go_schedule": {
+            "type": "CRF",
+            "params": {}
+          },
+          "miss_duration": 0.5,
+          "false_alarm_duration": 0.5
         }
       }
     },

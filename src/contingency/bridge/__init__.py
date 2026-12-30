@@ -212,6 +212,7 @@ from contingency.schedules import (
     arithmetic,
     geometric,
 )
+from contingency.schedules._rust import component_specs
 from contingency.schedules.trial_based import _check_correction
 
 __all__ = ["from_dsl", "to_spec"]
@@ -1383,6 +1384,51 @@ def _bridge_nested_schedule(
     return from_dsl(raw, time_unit_seconds=time_unit_seconds)
 
 
+def _has_time_schedule(spec: dict[str, Any]) -> bool:
+    """Whether ``spec``, or a schedule inside it, is a time schedule."""
+    if spec["type"] in ("FT", "VT", "RT"):
+        return True
+    params = spec["params"]
+    return any(
+        _has_time_schedule(params[key])
+        for key in ("inner", "overall", "unit")
+        if key in params
+    )
+
+
+def _error_timeout(key: str, spec: dict[str, Any]) -> float | None:
+    """The timeout that the schedule ``spec`` after an error stands for.
+
+    ``FT t`` as ``incorrect`` or ``falseAlarm`` is a timeout of ``t``, not a
+    schedule of reinforcement. Returns ``None`` for the schedules that stay
+    schedules. The other time schedules, which would reinforce errors by the
+    clock, and an ``FT`` inside another schedule raise
+    :class:`ScheduleConfigError`.
+    """
+    if spec["type"] == "FT":
+        interval = float(spec["params"]["interval"])
+        if interval <= 0:
+            raise ScheduleConfigError(f"{key}: FT requires interval > 0, got {interval}")
+        return interval
+    if _has_time_schedule(spec):
+        raise ScheduleConfigError(
+            f"{key}: a time schedule after an error is a timeout, and only a "
+            f"plain FT gives its duration, as in {key}=FT10s"
+        )
+    return None
+
+
+def _bridge_error(
+    params: dict[str, Any], key: str, time_unit_seconds: float
+) -> tuple[Schedule | None, float]:
+    """The schedule of an error and the duration of its timeout."""
+    schedule = _bridge_nested_schedule(params.get(key), time_unit_seconds)
+    if schedule is None:
+        return None, 0.0
+    timeout = _error_timeout(key, component_specs(key, [schedule])[0])
+    return (schedule, 0.0) if timeout is None else (None, timeout)
+
+
 def _fold_trial_based_lh(node: Any) -> Any | None:
     """Fold a postfix ``LH`` on ``MTS`` / ``GoNoGo`` into the keyword form.
 
@@ -1470,8 +1516,8 @@ def _build_mts(
     consequence = _bridge_nested_schedule(
         params.get("consequence"), time_unit_seconds
     )
-    incorrect = _bridge_nested_schedule(
-        params.get("incorrect"), time_unit_seconds
+    incorrect, incorrect_duration = _bridge_error(
+        params, "incorrect", time_unit_seconds
     )
     assert iti_seconds is not None
     return MatchingToSample(
@@ -1480,6 +1526,7 @@ def _build_mts(
         choice_timeout=choice_timeout,
         consequence=consequence,
         incorrect=incorrect,
+        incorrect_duration=incorrect_duration,
         iti=iti_seconds,
         seed=_next_seed(),
         correction=correction,
@@ -1507,11 +1554,9 @@ def _build_go_nogo(
     consequence = _bridge_nested_schedule(
         params.get("consequence"), time_unit_seconds
     )
-    incorrect = _bridge_nested_schedule(
-        params.get("incorrect"), time_unit_seconds
-    )
-    false_alarm = _bridge_nested_schedule(
-        params.get("falseAlarm"), time_unit_seconds
+    miss, miss_duration = _bridge_error(params, "incorrect", time_unit_seconds)
+    false_alarm, false_alarm_duration = _bridge_error(
+        params, "falseAlarm", time_unit_seconds
     )
     # A miss follows ``incorrect`` and a false alarm ``falseAlarm``, which the
     # parser fills with ``incorrect`` when it is left out. A correct withhold
@@ -1521,7 +1566,9 @@ def _build_go_nogo(
         iti=iti_seconds,
         correct_go_schedule=consequence,
         false_alarm=false_alarm,
-        miss=incorrect,
+        false_alarm_duration=false_alarm_duration,
+        miss=miss,
+        miss_duration=miss_duration,
         seed=_next_seed(),
     )
 

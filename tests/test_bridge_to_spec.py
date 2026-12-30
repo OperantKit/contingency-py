@@ -265,9 +265,9 @@ def test_to_spec_matches_from_dsl_with_algorithm_seed(source: str) -> None:
         '@algorithm("fleshler-hoffman", n=20, seed=3)\nVI30s',
         '@algorithm("fleshler-hoffman", seed=5)\nConc(VI30s, RI30s, VR5, COD=1s)',
         '@algorithm("fleshler-hoffman", seed=8)\n'
-        "MTS(comparisons=3, consequence=VR2, incorrect=RT5s, ITI=1s)",
+        "MTS(comparisons=3, consequence=VR2, incorrect=RI5s, ITI=1s)",
         '@algorithm("fleshler-hoffman", seed=2)\n'
-        "GoNoGo(responseWindow=2s, consequence=RR2, ITI=1s, falseAlarm=VT3s)",
+        "GoNoGo(responseWindow=2s, consequence=RR2, ITI=1s, falseAlarm=VI3s)",
     ],
 )
 def test_to_spec_assigns_seeds_in_from_dsl_order(source: str) -> None:

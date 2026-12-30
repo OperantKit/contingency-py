@@ -394,6 +394,13 @@
     },
     {
       "kind": "stochastic",
+      "path": "trial/gonogo_error_timeouts_seed1.json",
+      "sha256": "88acfec12a6776d44d932037dcd12bad61b4474dfd122829dcaed5c14a042307",
+      "steps": 13,
+      "type": "GoNoGo"
+    },
+    {
+      "kind": "stochastic",
       "path": "trial/gonogo_miss_seed1.json",
       "sha256": "a88e03783fe67a8311e4186476a5e4db7ea41c023f136150ddc148476e203064",
       "steps": 8,
@@ -405,6 +412,13 @@
       "sha256": "f20f5a4ae1801e965efaec87ad6e6bfdac90071ff2f46bb334761e7f86cdb1fc",
       "steps": 8,
       "type": "GoNoGo"
+    },
+    {
+      "kind": "stochastic",
+      "path": "trial/mts_error_timeout_seed7.json",
+      "sha256": "50dabfc027382577b78f65125192d20f3ceb8b7f15618d7ef6fc45abc1e7e70d",
+      "steps": 7,
+      "type": "MatchingToSample"
     },
     {
       "kind": "stochastic",

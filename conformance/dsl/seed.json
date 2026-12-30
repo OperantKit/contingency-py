@@ -256,7 +256,7 @@
     },
     {
       "id": "mts_seed_after_nested",
-      "input": "@algorithm(\"fleshler-hoffman\", seed=8)\nMTS(comparisons=3, consequence=VR2, incorrect=RT5s, ITI=1s)",
+      "input": "@algorithm(\"fleshler-hoffman\", seed=8)\nMTS(comparisons=3, consequence=VR2, incorrect=RI5s, ITI=1s)",
       "spec": {
         "type": "MatchingToSample",
         "params": {
@@ -271,7 +271,7 @@
             }
           },
           "incorrect": {
-            "type": "RT",
+            "type": "RI",
             "params": {
               "mean_interval": 5.0,
               "seed": 9
@@ -284,7 +284,7 @@
     },
     {
       "id": "gonogo_seed_after_nested",
-      "input": "@algorithm(\"fleshler-hoffman\", seed=2)\nGoNoGo(responseWindow=2s, consequence=RR2, ITI=1s, falseAlarm=VT3s)",
+      "input": "@algorithm(\"fleshler-hoffman\", seed=2)\nGoNoGo(responseWindow=2s, consequence=RR2, ITI=1s, falseAlarm=VI3s)",
       "spec": {
         "type": "GoNoGo",
         "params": {
@@ -303,7 +303,7 @@
             "params": {}
           },
           "false_alarm": {
-            "type": "VT",
+            "type": "VI",
             "params": {
               "mean_interval": 3.0,
               "seed": 3

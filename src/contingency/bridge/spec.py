@@ -106,6 +106,7 @@ from contingency.bridge import (
     _aversive_time_param,
     _check_go_nogo_params,
     _check_program_blackout,
+    _error_timeout,
     _fleshler_hoffman_kwargs,
     _fold_trial_based_lh,
     _is_zero_param,
@@ -646,6 +647,12 @@ def _trial_based_spec(node: Any, recurse: Any, time_unit_seconds: float) -> Spec
         raw = params.get(key)
         return recurse(raw) if raw is not None else None
 
+    def error(key: str) -> tuple[Spec | None, float | None]:
+        """The schedule of an error and the duration of its timeout."""
+        spec = nested(key)
+        timeout = _error_timeout(key, spec) if spec is not None else None
+        return (spec, None) if timeout is None else (None, timeout)
+
     if trial_type == "MTS":
         if "samples" in params:
             raise SpecUnrepresentableError(
@@ -660,7 +667,7 @@ def _trial_based_spec(node: Any, recurse: Any, time_unit_seconds: float) -> Spec
         sample_duration = time("delay", "delay_unit", 0.0)
         choice_timeout = time("limitedHold", "limitedHoldUnit")
         consequence = nested("consequence")
-        incorrect = nested("incorrect")
+        incorrect, incorrect_duration = error("incorrect")
         return _spec(
             "MatchingToSample",
             n_comparisons=int(comparisons),
@@ -668,6 +675,7 @@ def _trial_based_spec(node: Any, recurse: Any, time_unit_seconds: float) -> Spec
             choice_timeout=choice_timeout if choice_timeout is not None else 5.0,
             consequence=consequence,
             incorrect=incorrect,
+            incorrect_duration=incorrect_duration,
             iti=iti,
             seed=_next_seed(),
             **({"correction": correction} if correction is not None else {}),
@@ -680,16 +688,18 @@ def _trial_based_spec(node: Any, recurse: Any, time_unit_seconds: float) -> Spec
             raise ScheduleConfigError("GoNoGo requires a 'responseWindow' parameter")
         iti = time("ITI", "ITI_unit", 0.0)
         consequence = nested("consequence")
-        incorrect = nested("incorrect")
-        false_alarm = nested("falseAlarm")
+        miss, miss_duration = error("incorrect")
+        false_alarm, false_alarm_duration = error("falseAlarm")
         return _spec(
             "GoNoGo",
             go_probability=0.5,
             response_window=response_window,
             iti=iti,
             correct_go_schedule=consequence,
-            miss=incorrect,
+            miss=miss,
+            miss_duration=miss_duration,
             false_alarm=false_alarm,
+            false_alarm_duration=false_alarm_duration,
             seed=_next_seed(),
         )
 

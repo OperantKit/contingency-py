@@ -60,19 +60,19 @@ if __name__ == "__main__":
     json.dump(observe(json.load(sys.stdin)), sys.stdout)
 ```
 
-このアダプタは FR だけを実装しているので、合格するのは `atomic/fr_basic.json` だけです。`--only` を外すと、他の 65 本はアダプタがスケジュールを組み立てられず `ERROR` になります。他も通すには `observe` で各スケジュールの `type` を組み立てます。複合スケジュールの 19 本 (Alternative・Chained・Concurrent・Conjunctive・Interpolate・Mixed・Multiple・Overlay・SecondOrder・Tandem)、包み型の 2 本 (Timeout・ResponseCost)、Percentile の 4 本、嫌悪制御の 3 本 (Sidman・DiscriminatedAvoidance・Escape)、試行型の 8 本 (MatchingToSample・GoNoGo・ProbabilisticReversal) は、一部の step で `meta` (`current_component`・`alternative_winner`・`cod_suppressed`・`timeout_active`・`in_probe`・`net_magnitude`・`phase`・`aversive_event`・`trial_outcome`・`correction_trial`・`changeover_punished` など) も求めます。どの step にどのキーが要るかは fixture ファイルに書いてあります。
+このアダプタは FR だけを実装しているので、合格するのは `atomic/fr_basic.json` だけです。`--only` を外すと、他の 67 本はアダプタがスケジュールを組み立てられず `ERROR` になります。他も通すには `observe` で各スケジュールの `type` を組み立てます。複合スケジュールの 19 本 (Alternative・Chained・Concurrent・Conjunctive・Interpolate・Mixed・Multiple・Overlay・SecondOrder・Tandem)、包み型の 2 本 (Timeout・ResponseCost)、Percentile の 4 本、嫌悪制御の 3 本 (Sidman・DiscriminatedAvoidance・Escape)、試行型の 10 本 (MatchingToSample・GoNoGo・ProbabilisticReversal) は、一部の step で `meta` (`current_component`・`alternative_winner`・`cod_suppressed`・`timeout_active`・`in_probe`・`net_magnitude`・`phase`・`aversive_event`・`trial_outcome`・`correction_trial`・`changeover_punished` など) も求めます。どの step にどのキーが要るかは fixture ファイルに書いてあります。
 
-`contingency-conformance replay-python` は本パッケージの実行系に対する同じ役目のアダプタで、`contingency-conformance run -- contingency-conformance replay-python` は 66 本すべてに合格します。
+`contingency-conformance replay-python` は本パッケージの実行系に対する同じ役目のアダプタで、`contingency-conformance run -- contingency-conformance replay-python` は 68 本すべてに合格します。
 
 ## 乱数の種を持つ fixture
 
-9 本 (種付きの VR・VI・VT・RR・RI・RT・MatchingToSample 2 本・GoNoGo) は Python の `random.Random(seed)` で固定されています。`--stochastic` で判定のしかたを選びます。
+`conformance-index.json` で `kind` が `stochastic` の 23 本 (種付きの VR・VI・VT・RR・RI・RT・DeltaP・順が無作為の Mixed・MatchingToSample・GoNoGo・ProbabilisticReversal) は Python の `random.Random(seed)` で固定されています。`--stochastic` で判定のしかたを選びます。
 
 - `count` (既定): 強化の回数が記録値の 0.5〜1.5 倍に入り、最初の強化が最初の step より前でないこと。独自の乱数生成器を持つ実装向けです。
 - `strict`: 決定的な fixture と同じ判定です。Python の乱数生成器を再現した実装向けです。
 - `skip`: 判定しません。
 
-試行型の 2 本では、どの比較刺激が正解か (MatchingToSample)、どの試行が Go か (GoNoGo) を乱数が決めます。生成器が違うと、同じ固定の反応で得る強化の回数が変わり、正しい実装でも `count` で落ちることがあります。Python の生成器を再現しない限り、この 2 本は `--stochastic skip` で流すか、生成器を移植してから `strict` で確かめてください。
+MatchingToSample と GoNoGo では、どの比較刺激が正解か (MatchingToSample)、どの試行が Go か (GoNoGo) を乱数が決めます。生成器が違うと、同じ固定の反応で得る強化の回数が変わり、正しい実装でも `count` で落ちることがあります。Python の生成器を再現しない限り、これらは `--stochastic skip` で流すか、生成器を移植してから `strict` で確かめてください。
 
 ## 出力と終了コード
 

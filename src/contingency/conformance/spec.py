@@ -418,6 +418,8 @@ def build_schedule_from_spec(spec: dict[str, Any]) -> Schedule:
             false_alarm=_optional_spec(params.get("false_alarm")),
             seed=params.get("seed"),
             miss=_optional_spec(params.get("miss")),
+            miss_duration=params.get("miss_duration", 0.0),
+            false_alarm_duration=params.get("false_alarm_duration", 0.0),
         )
     if stype == "ProbabilisticReversal":
         return ProbabilisticReversal(**params)

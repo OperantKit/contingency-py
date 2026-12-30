@@ -1,0 +1,115 @@
+{
+  "description": "MatchingToSample(n_comparisons=2, consequence=FI(10), incorrect_duration=5, iti=1, seed=7); the seeded RNG designates choice_1 for trials 0-2. The incorrect choice at t=0 starts a timeout that ends at t=5 and the one at t=6 a timeout that ends at t=11. The clock of FI stands still during both, so the correct choice at t=12 comes at 2 on that clock and is not reinforced.",
+  "name": "mts-error-timeout-seed7",
+  "schedule": {
+    "params": {
+      "choice_timeout": 5.0,
+      "consequence": {
+        "params": {
+          "interval": 10.0
+        },
+        "type": "FI"
+      },
+      "incorrect_duration": 5.0,
+      "iti": 1.0,
+      "n_comparisons": 2,
+      "sample_duration": 0.0,
+      "seed": 7
+    },
+    "type": "MatchingToSample"
+  },
+  "steps": [
+    {
+      "event": {
+        "operandum": "choice_0",
+        "time": 0.0
+      },
+      "expect": {
+        "meta": {
+          "phase": "consequence",
+          "trial_index": 0,
+          "trial_outcome": "incorrect"
+        },
+        "reinforced": false
+      },
+      "now": 0.0
+    },
+    {
+      "event": {
+        "operandum": "choice_1",
+        "time": 3.0
+      },
+      "expect": {
+        "meta": {
+          "phase": "consequence",
+          "trial_index": 0
+        },
+        "reinforced": false
+      },
+      "now": 3.0
+    },
+    {
+      "event": null,
+      "expect": {
+        "meta": {
+          "phase": "iti",
+          "trial_index": 0
+        },
+        "reinforced": false
+      },
+      "now": 5.0
+    },
+    {
+      "event": {
+        "operandum": "choice_0",
+        "time": 6.0
+      },
+      "expect": {
+        "meta": {
+          "phase": "iti",
+          "trial_index": 1,
+          "trial_outcome": "correct"
+        },
+        "reinforced": false
+      },
+      "now": 6.0
+    },
+    {
+      "event": null,
+      "expect": {
+        "meta": {
+          "phase": "choice",
+          "trial_index": 2
+        },
+        "reinforced": false
+      },
+      "now": 11.0
+    },
+    {
+      "event": {
+        "operandum": "choice_1",
+        "time": 12.0
+      },
+      "expect": {
+        "meta": {
+          "phase": "iti",
+          "trial_index": 2,
+          "trial_outcome": "correct"
+        },
+        "reinforced": false
+      },
+      "now": 12.0
+    },
+    {
+      "event": null,
+      "expect": {
+        "meta": {
+          "phase": "choice",
+          "trial_index": 3
+        },
+        "reinforced": false
+      },
+      "now": 13.0
+    }
+  ]
+}

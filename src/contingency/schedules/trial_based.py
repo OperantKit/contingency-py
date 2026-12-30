@@ -50,6 +50,11 @@ operant: Studies of matching-to-sample and related problems. In D. I.
 Mostofsky (Ed.), *Stimulus Generalization* (pp. 284-330). Stanford
 University Press.
 
+Ferster, C. B., & Appel, J. B. (1961). Punishment of S-delta responding
+in matching to sample by time out from positive reinforcement. *Journal
+of the Experimental Analysis of Behavior*, 4(1), 45-56.
+https://doi.org/10.1901/jeab.1961.4-45
+
 Nevin, J. A. (1969). Signal detection theory and operant behavior: A
 review of D. M. Green and J. A. Swets' Signal Detection Theory and
 Psychophysics. *Journal of the Experimental Analysis of Behavior*,
@@ -289,9 +294,9 @@ class MatchingToSample:
         the correct choice yields continuous reinforcement (``FR(1)``
         semantics: an immediate reinforcer timestamped at ``now``).
     incorrect:
-        Schedule driven on incorrect choice (e.g. a ``FT`` timeout).
+        Schedule of reinforcement driven on an incorrect choice.
         If ``None`` no consequence is delivered — the trial simply
-        ends.
+        ends. For a timeout use ``incorrect_duration``.
     iti:
         Inter-trial interval. Must be ``>= 0``.
     seed:
@@ -341,6 +346,11 @@ class MatchingToSample:
         Probe trials start the ITI at the choice, and so does a correct
         choice the ``consequence`` schedule does not reinforce (the
         duration is the time of a delivered reinforcer).
+        The clock of the ``consequence`` schedule stands still during
+        ``incorrect_duration``, a timeout (Ferster & Appel, 1961, p. 46):
+        with ``FI(20)`` and 10 s, two incorrect choices put the
+        reinforcer off by 20 s.
+        The DSL writes ``incorrect=FT10s`` for ``incorrect_duration=10``.
     shuffle_positions:
         ``True`` (default): the comparisons of a trial type are shuffled
         over the positions on each trial. ``False``: they are presented
@@ -390,6 +400,11 @@ class MatchingToSample:
     Cumming, W. W., & Berryman, R. (1961). Some data on matching behavior
     in the pigeon. *Journal of the Experimental Analysis of Behavior*,
     4(3), 281-284. https://doi.org/10.1901/jeab.1961.4-281
+
+    Ferster, C. B., & Appel, J. B. (1961). Punishment of S-delta
+    responding in matching to sample by time out from positive
+    reinforcement. *Journal of the Experimental Analysis of Behavior*,
+    4(1), 45-56. https://doi.org/10.1901/jeab.1961.4-45
 
     Cumming, W. W., & Berryman, R. (1965). The complex discriminated
     operant: Studies of matching-to-sample and related problems. In
@@ -536,6 +551,28 @@ class MatchingToSample:
             )
             if marker.step(0.0, None).meta.get("phase") != "retention":
                 raise core_too_old("MatchingToSample runs without the retention interval")
+        if self._incorrect_duration and self._consequence is not None:
+            marker = rust_schedule(
+                {
+                    "type": "MatchingToSample",
+                    "params": {
+                        "n_comparisons": 2,
+                        "iti": 0.0,
+                        "consequence": {"type": "FI", "params": {"interval": 1.0}},
+                        "incorrect_duration": 1.0,
+                        "seed": 0,
+                    },
+                }
+            )
+            right = str(marker.state()["correct_operandum"])
+            wrong = "choice_1" if right == "choice_0" else "choice_0"
+            marker.step(0.0, ResponseEvent(time=0.0, operandum=wrong))
+            marker.step(1.0, None)
+            right = str(marker.state()["correct_operandum"])
+            if marker.step(1.0, ResponseEvent(time=1.0, operandum=right)).reinforced:
+                raise core_too_old(
+                    "MatchingToSample runs the clock of the consequence during a timeout"
+                )
         if self._correction is False:
             return rust
         probe = rust_schedule(spec)
@@ -719,7 +756,18 @@ class GoNoGo:
         Schedule fired on a miss, a Go trial without a response. It is
         stepped with a time tick at the end of the response window, like
         ``correct_nogo_schedule``. ``None`` leaves the miss unconsequated.
-        The ``incorrect`` of the DSL's ``GoNoGo`` is this schedule.
+        The ``incorrect`` of the DSL's ``GoNoGo`` is this schedule, unless
+        it is a timeout.
+    miss_duration, false_alarm_duration:
+        Duration of the timeout after a miss and after a false alarm; the
+        ITI starts when it ends. The timeout of a miss starts at the end
+        of the response window. Responses during a timeout have no effect
+        and do not lengthen it, ``phase`` reports ``"consequence"``, and the
+        clocks of ``correct_go_schedule`` and ``correct_nogo_schedule``
+        stand still. ``0`` (default) starts the ITI at once. Terman and
+        Terman (1973, p. 440) had 5 s after a false alarm and no
+        consequence of a miss. The DSL writes ``incorrect=FT10s`` and
+        ``falseAlarm=FT10s``.
 
     References
     ----------
@@ -729,6 +777,11 @@ class GoNoGo:
     Nevin, J. A. (1969). Signal detection theory and operant behavior.
     *Journal of the Experimental Analysis of Behavior*, 12(3), 475-480.
     https://doi.org/10.1901/jeab.1969.12-475
+
+    Terman, M., & Terman, J. S. (1973). Latency differentiation of hits
+    and false alarms in an operant-psychophysical test. *Journal of the
+    Experimental Analysis of Behavior*, 20(3), 439-445.
+    https://doi.org/10.1901/jeab.1973.20-439
     """
 
     __slots__ = (
@@ -740,6 +793,8 @@ class GoNoGo:
         "_correct_nogo_schedule",
         "_false_alarm",
         "_miss",
+        "_miss_duration",
+        "_false_alarm_duration",
         "_seed",
     )
 
@@ -754,6 +809,8 @@ class GoNoGo:
         seed: int | None = None,
         *,
         miss: Schedule | None = None,
+        miss_duration: float = 0.0,
+        false_alarm_duration: float = 0.0,
     ) -> None:
         if isinstance(go_probability, bool) or not isinstance(
             go_probability, (int, float)
@@ -775,6 +832,12 @@ class GoNoGo:
         self._correct_nogo_schedule: Schedule | None = correct_nogo_schedule
         self._false_alarm: Schedule | None = false_alarm
         self._miss: Schedule | None = miss
+        self._miss_duration: float = _require_finite_nonnegative(
+            "miss_duration", miss_duration
+        )
+        self._false_alarm_duration: float = _require_finite_nonnegative(
+            "false_alarm_duration", false_alarm_duration
+        )
         self._seed: int | None = seed
         self._rust: Any = self._build_rust()
 
@@ -785,7 +848,8 @@ class GoNoGo:
         would leave the misses without their schedule. Unless that schedule
         is ``EXT``, an engine built with one that is due on the second of two
         misses must reinforce it, or the constructor raises
-        :class:`ScheduleConfigError`.
+        :class:`ScheduleConfigError`. In the same way, one that predates the
+        timeouts must report the phase of a timeout.
         """
         spec = self._rust_spec()
         rust = _trial_schedule(spec)
@@ -804,6 +868,21 @@ class GoNoGo:
             )
             if not [marker.step(t, None).reinforced for t in (0.0, 1.0, 2.0, 3.0)][-1]:
                 raise core_too_old("GoNoGo runs without the schedule of a miss")
+        if self._miss_duration or self._false_alarm_duration:
+            marker = rust_schedule(
+                {
+                    "type": "GoNoGo",
+                    "params": {
+                        "go_probability": 1 - 1e-9,
+                        "response_window": 1.0,
+                        "miss_duration": 1.0,
+                        "seed": 0,
+                    },
+                }
+            )
+            marker.step(0.0, None)
+            if marker.step(1.0, None).meta.get("phase") != "consequence":
+                raise core_too_old("GoNoGo runs without the timeouts of its errors")
         return rust
 
     def _rust_spec(self) -> dict[str, Any]:
@@ -813,6 +892,11 @@ class GoNoGo:
             "iti": self._iti,
             "seed": self._seed if self._seed is not None else fresh_seed(),
         }
+        # Sent only when set, so the spec of a schedule without them is unchanged.
+        if self._miss_duration:
+            params["miss_duration"] = self._miss_duration
+        if self._false_alarm_duration:
+            params["false_alarm_duration"] = self._false_alarm_duration
         _optional_specs(
             "GoNoGo",
             params,

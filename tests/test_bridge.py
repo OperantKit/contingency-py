@@ -1195,12 +1195,15 @@ _GONOGO_ERRORS = "GoNoGo(responseWindow=5s, consequence=CRF, incorrect={}, ITI=1
 
 
 @pytest.mark.unit
-def test_go_nogo_incorrect_is_the_schedule_of_a_miss() -> None:
-    # FT starts its clock on the first miss, so every later one is due.
-    seen = _gonogo_outcomes(_GONOGO_ERRORS.format("FT1s", ", falseAlarm=EXT"), respond_on=None)
-    assert seen["incorrect"] == [False] + [True] * (len(seen["incorrect"]) - 1)
-    assert len(seen["incorrect"]) > 5
-    assert not any(seen["correct_withhold"])
+def test_go_nogo_incorrect_is_the_outcome_of_a_miss() -> None:
+    schedule = from_dsl(parse_expr(_GONOGO_ERRORS.format("FT4s", ", falseAlarm=EXT")))
+    phases: dict[str, set[str]] = {}
+    for step in range(1000):
+        outcome = schedule.step(step * 0.5, None)
+        if outcome.meta["trial_outcome"] is not None:
+            phases.setdefault(outcome.meta["trial_outcome"], set()).add(outcome.meta["phase"])
+    # Only the misses have the timeout; a correct withhold has no consequence.
+    assert phases == {"incorrect": {"consequence"}, "correct_withhold": {"iti"}}
 
 
 @pytest.mark.unit

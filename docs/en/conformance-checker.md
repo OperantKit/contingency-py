@@ -60,19 +60,19 @@ if __name__ == "__main__":
     json.dump(observe(json.load(sys.stdin)), sys.stdout)
 ```
 
-This adapter implements FR only and passes `atomic/fr_basic.json`; without `--only`, the other 65 fixtures are reported as `ERROR` because the adapter cannot build their schedules. To cover them, build each schedule `type` in `observe`. The 19 compound fixtures (Alternative, Chained, Concurrent, Conjunctive, Interpolate, Mixed, Multiple, Overlay, SecondOrder, Tandem), the 2 wrapper fixtures (Timeout, ResponseCost), the 4 Percentile fixtures, the 3 aversive-control fixtures (Sidman, DiscriminatedAvoidance, Escape), and the 8 trial-based fixtures (MatchingToSample, GoNoGo, ProbabilisticReversal) also require `meta` on some steps, such as `current_component`, `alternative_winner`, `cod_suppressed`, `timeout_active`, `in_probe`, `net_magnitude`, `phase`, `aversive_event`, `trial_outcome`, `correction_trial`, or `changeover_punished`; the fixture files show which keys each step expects.
+This adapter implements FR only and passes `atomic/fr_basic.json`; without `--only`, the other 67 fixtures are reported as `ERROR` because the adapter cannot build their schedules. To cover them, build each schedule `type` in `observe`. The 19 compound fixtures (Alternative, Chained, Concurrent, Conjunctive, Interpolate, Mixed, Multiple, Overlay, SecondOrder, Tandem), the 2 wrapper fixtures (Timeout, ResponseCost), the 4 Percentile fixtures, the 3 aversive-control fixtures (Sidman, DiscriminatedAvoidance, Escape), and the 10 trial-based fixtures (MatchingToSample, GoNoGo, ProbabilisticReversal) also require `meta` on some steps, such as `current_component`, `alternative_winner`, `cod_suppressed`, `timeout_active`, `in_probe`, `net_magnitude`, `phase`, `aversive_event`, `trial_outcome`, `correction_trial`, or `changeover_punished`; the fixture files show which keys each step expects.
 
-`contingency-conformance replay-python` is the same adapter for this package's own runtime; `contingency-conformance run -- contingency-conformance replay-python` passes all 66 fixtures.
+`contingency-conformance replay-python` is the same adapter for this package's own runtime; `contingency-conformance run -- contingency-conformance replay-python` passes all 68 fixtures.
 
 ## Seeded fixtures
 
-Nine fixtures (seeded VR, VI, VT, RR, RI, RT, two MatchingToSample, GoNoGo) are pinned by Python's `random.Random(seed)`. `--stochastic` chooses how they are judged:
+The 23 fixtures of `kind` `stochastic` in `conformance-index.json` (seeded VR, VI, VT, RR, RI, RT, DeltaP, Mixed in random order, MatchingToSample, GoNoGo, ProbabilisticReversal) are pinned by Python's `random.Random(seed)`. `--stochastic` chooses how they are judged:
 
 - `count` (default): the number of reinforcers must lie within 0.5-1.5 times the recorded number, and the first reinforcer must not precede the first step. Use this when your implementation has its own random number generator.
 - `strict`: judged like the deterministic fixtures. Use this when you reproduce Python's generator.
 - `skip`: not checked.
 
-In the two trial-based fixtures the draw decides which comparison is correct (MatchingToSample) and which trials are Go (GoNoGo), so with a different generator the same fixed responses earn a different number of reinforcers and `count` can fail a correct implementation. Unless you reproduce Python's generator, run them with `--stochastic skip` or check them with `strict` after porting the generator.
+In the fixtures of MatchingToSample and GoNoGo the draw decides which comparison is correct (MatchingToSample) and which trials are Go (GoNoGo), so with a different generator the same fixed responses earn a different number of reinforcers and `count` can fail a correct implementation. Unless you reproduce Python's generator, run them with `--stochastic skip` or check them with `strict` after porting the generator.
 
 ## Output and exit codes
 
