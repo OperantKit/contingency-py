@@ -121,12 +121,16 @@ one, so an explicit inner seed can repeat a seed the outer sequence also
 hands out. Without the annotation seeds stay ``None``.
 
 ``@components`` says how ``Mult`` / ``Mix`` presents its components:
-``duration`` becomes ``component_duration`` and ``order`` (``"fixed"`` or
-``"random"``) the ``order`` of :class:`Multiple` / :class:`Mixed`. It
+``duration`` becomes ``component_duration`` of :class:`Multiple` /
+:class:`Mixed`, and ``order`` (``"fixed"`` or ``"random"``),
+``max_in_a_row``, ``per_session``, ``at_end`` and ``unobtained`` go to the
+parameters of the same names. ``BO`` becomes ``blackout``. The annotation
 applies to the ``Mult`` or ``Mix`` it is written on, or to the only one
 inside what it is written on. A random order takes its seed after the
-components have taken theirs. ``max_in_a_row``, ``per_session``,
-``at_end`` and ``unobtained`` raise :class:`ScheduleConfigError`. With
+components have taken theirs. ``per_session`` needs the ``Mult`` or ``Mix``
+to be the whole schedule, and ``at_end="finish"`` raises
+:class:`ScheduleConfigError` with a ``@reinforcer(duration=)`` that does
+not stop the clock. With
 ``@components``, ``@reinforcer(duration=,
 clock_resume="post_consumption")`` becomes ``reinforcer_duration``: the
 time of the reinforcers is not part of ``duration`` or of the intervals.
@@ -485,7 +489,6 @@ def from_dsl(
     from contingency_dsl.ast import SecondOrder as DSLSecondOrder
 
     if isinstance(ast_node, Program):
-        _check_program_blackout(ast_node)
         schedule = apply_program_decls(ast_node)
         with (
             components_of(ast_node.program_annotations, schedule),
@@ -651,33 +654,19 @@ _READ_COMPOUND_PARAMS: dict[str, frozenset[str]] = {
     "Overlay": frozenset({"target"}),
     "Interpolate": frozenset({"count", "onset"}),
     "Interp": frozenset({"count", "onset"}),
+    "Mult": frozenset({"BO"}),
+    "Mix": frozenset({"BO"}),
 }
-
-_BLACKOUT_COMBINATORS = frozenset({"Mult", "Mix"})
-
-_NO_BLACKOUT_MESSAGE = (
-    "the runtime has no blackout between components; running it would "
-    "silently drop the blackout"
-)
-
-
-def _is_zero_param(value: Any) -> bool:
-    return getattr(value, "value", None) == 0
 
 
 def _compound_params(node: Any) -> dict[str, Any]:
     """Return the combinator parameters of ``node`` that the runtime reads.
 
-    ``BO=0`` on ``Mult`` / ``Mix`` means no blackout and is dropped.
-    ``BO`` greater than zero, and any parameter the runtime does not read
-    for that combinator, raise :class:`ScheduleConfigError`.
+    Any parameter the runtime does not read for that combinator raises
+    :class:`ScheduleConfigError`.
     """
     name = node.combinator.value
     params = dict(node.params or {})
-    if name in _BLACKOUT_COMBINATORS and "BO" in params:
-        if not _is_zero_param(params["BO"]):
-            raise ScheduleConfigError(f"{name} parameter BO: {_NO_BLACKOUT_MESSAGE}")
-        del params["BO"]
     unused = sorted(set(params) - _READ_COMPOUND_PARAMS.get(name, frozenset()))
     if unused:
         raise ScheduleConfigError(
@@ -687,41 +676,17 @@ def _compound_params(node: Any) -> dict[str, Any]:
     return params
 
 
-def _contains_blackout_combinator(node: Any) -> bool:
-    """Whether ``node`` has, anywhere inside it, a ``Mult`` / ``Mix`` without
-    its own ``BO`` (one that a program-level ``BO`` would apply to)."""
-    import dataclasses
-
-    from contingency_dsl.ast import Compound
-
-    if (
-        isinstance(node, Compound)
-        and node.combinator.value in _BLACKOUT_COMBINATORS
-        and "BO" not in (node.params or {})
-    ):
-        return True
-    if isinstance(node, (list, tuple)):
-        return any(_contains_blackout_combinator(item) for item in node)
-    if isinstance(node, dict):
-        return any(_contains_blackout_combinator(item) for item in node.values())
-    if dataclasses.is_dataclass(node) and not isinstance(node, type):
-        return any(
-            _contains_blackout_combinator(getattr(node, f.name))
-            for f in dataclasses.fields(node)
-        )
-    return False
-
-
-def _check_program_blackout(program: Any) -> None:
-    """Reject a program-level ``BO`` greater than zero that would apply to a
-    ``Mult`` / ``Mix`` in the program."""
-    for decl in program.param_decls or ():
-        if decl.name != "BO" or decl.value == 0:
-            continue
-        if _contains_blackout_combinator(program.schedule):
-            raise ScheduleConfigError(
-                f"program-level BO declaration: {_NO_BLACKOUT_MESSAGE}"
-            )
+def _blackout_kwargs(name: str, params: dict[str, Any], time_unit_seconds: float) -> dict[str, Any]:
+    """The ``blackout`` of ``Multiple`` / ``Mixed`` from ``BO``. ``BO=0`` is
+    the same as none."""
+    if "BO" not in params:
+        return {}
+    value = getattr(params["BO"], "value", None)
+    if isinstance(value, bool) or not isinstance(value, (int, float)) or not value >= 0:
+        raise ScheduleConfigError(f"{name} BO must be a time >= 0, got {params['BO']!r}")
+    if value == 0:
+        return {}
+    return {"blackout": _scaled_time(float(value), params["BO"].time_unit, time_unit_seconds)}
 
 
 def _from_compound(node: Any, time_unit_seconds: float) -> Schedule:
@@ -756,6 +721,7 @@ def _from_compound(node: Any, time_unit_seconds: float) -> Schedule:
             components,
             stimuli=stimuli,
             **_alternation_kwargs(presentation, time_unit_seconds),
+            **_blackout_kwargs("Mult", params, time_unit_seconds),
         )
 
     if combinator is Combinator.CHAIN:
@@ -777,7 +743,11 @@ def _from_compound(node: Any, time_unit_seconds: float) -> Schedule:
         return conj_acc
 
     if combinator is Combinator.MIX:
-        return Mixed(components, **_alternation_kwargs(presentation, time_unit_seconds))
+        return Mixed(
+            components,
+            **_alternation_kwargs(presentation, time_unit_seconds),
+            **_blackout_kwargs("Mix", params, time_unit_seconds),
+        )
 
     if combinator is Combinator.OVERLAY:
         if len(components) != 2:

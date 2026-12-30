@@ -21,8 +21,8 @@ and :func:`contingency.to_spec` run the program as declared without
   itself (constraint 12), however deeply it is nested. On a ``Conc``
   with directional COD entries and no symmetric base, the program
   ``COD`` becomes the base (constraint 59).
-* ``BO`` is checked by the caller (the runtime has no blackout) and is
-  otherwise not applied.
+* ``BO`` is set on every ``Mult`` and ``Mix`` that does not set it itself
+  (constraint 14), however deeply it is nested.
 * ``RD`` greater than zero is rejected: the runtime has no
   reinforcement delay. ``RD=0s`` means immediate delivery and is
   dropped.
@@ -37,7 +37,8 @@ from contingency.errors import ScheduleConfigError
 
 __all__ = ["apply_program_decls"]
 
-_CONC_DECLS = ("COD", "FRCO")
+#: The combinators that each declaration is set on.
+_COMBINATOR_DECLS = {"COD": ("Conc",), "FRCO": ("Conc",), "BO": ("Mult", "Mix")}
 
 
 def apply_program_decls(program: Any) -> Any:
@@ -50,8 +51,8 @@ def apply_program_decls(program: Any) -> Any:
                     f"program-level LH must be greater than zero, got {decl.value!r}"
                 )
             schedule = _apply_lh(schedule, float(decl.value), decl.time_unit)
-        elif decl.name in _CONC_DECLS:
-            schedule = _apply_conc_param(schedule, decl.name, decl.value, decl.time_unit)
+        elif decl.name in _COMBINATOR_DECLS:
+            schedule = _apply_param(schedule, decl.name, decl.value, decl.time_unit)
         elif decl.name == "RD":
             if decl.value != 0:
                 raise ScheduleConfigError(
@@ -59,7 +60,7 @@ def apply_program_decls(program: Any) -> Any:
                     "delay; running it would silently drop the delay (write the delay "
                     "into the schedule, e.g. Tand(S, FT d))"
                 )
-        elif decl.name != "BO":
+        else:
             raise ScheduleConfigError(f"unknown program-level parameter declaration: {decl.name!r}")
     return schedule
 
@@ -105,9 +106,10 @@ def _apply_lh(expr: Any, hold: float, time_unit: str | None) -> Any:
     return expr
 
 
-def _apply_conc_param(node: Any, name: str, value: float, time_unit: str | None) -> Any:
+def _apply_param(node: Any, name: str, value: float, time_unit: str | None) -> Any:
     from contingency_dsl.ast import Compound, CompoundParam, DirectionalCOD
-    from contingency_dsl.enums import Combinator
+
+    combinators = _COMBINATOR_DECLS[name]
 
     def walk(item: Any) -> Any:
         if isinstance(item, tuple):
@@ -119,7 +121,7 @@ def _apply_conc_param(node: Any, name: str, value: float, time_unit: str | None)
         if not dataclasses.is_dataclass(item) or isinstance(item, type):
             return item
         changes = {f.name: walk(getattr(item, f.name)) for f in dataclasses.fields(item) if f.init}
-        if isinstance(item, Compound) and item.combinator is Combinator.CONC:
+        if isinstance(item, Compound) and item.combinator.value in combinators:
             params = dict(changes.get("params") or {})
             current = params.get(name)
             if current is None:

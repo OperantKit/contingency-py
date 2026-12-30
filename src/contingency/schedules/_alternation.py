@@ -55,6 +55,7 @@ class AlternationSettings:
     per_session: int | None
     at_end: str
     unobtained: str
+    blackout: float | None
 
     @classmethod
     def checked(
@@ -69,6 +70,7 @@ class AlternationSettings:
         per_session: int | None,
         at_end: str,
         unobtained: str,
+        blackout: float | None,
     ) -> AlternationSettings:
         for name, value, choices in (
             ("order", order, ("cyclic", "random")),
@@ -99,6 +101,9 @@ class AlternationSettings:
             per_session=None if per_session is None else _count("per_session", per_session),
             at_end=at_end,
             unobtained=unobtained,
+            # 0 is the same as no blackout.
+            blackout=(None if blackout is None else _duration("blackout", blackout, zero=True))
+            or None,
         )
 
     def params(self) -> dict[str, Any]:
@@ -170,6 +175,11 @@ class Alternating:
     def unobtained(self) -> str:
         """``"keep"`` or ``"cancel"``."""
         return self._settings.unobtained
+
+    @property
+    def blackout(self) -> float | None:
+        """Time between two components, or ``None`` (no blackout)."""
+        return self._settings.blackout
 
     @property
     def finished(self) -> bool:

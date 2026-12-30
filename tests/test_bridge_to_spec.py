@@ -451,8 +451,7 @@ def test_to_spec_shape(source: str, expected: dict[str, Any]) -> None:
     ("source", "match"),
     [
         ("Conc(FR3, FR5, BO=5s)", "BO"),
-        ("Mult(FR3, FR5, BO=5s)", "BO"),
-        ("Mix(FR3, FR5, BO=5s)", "BO"),
+        ("Alt(FR3, FR5, BO=5s)", "BO"),
         ("Pctl(latency, 50)", "latency"),
         ("Adj(delay, start=2s, step=1s)", "delay"),
         ("Adj(amount, start=2, step=1)", "amount"),

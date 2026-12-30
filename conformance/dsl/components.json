@@ -857,7 +857,129 @@
     {
       "id": "blackout",
       "input": "Mult(FI 5-s, EXT, BO=20-s) @components(duration=60-s)",
-      "error": "SpecUnrepresentable"
+      "spec": {
+        "type": "Multiple",
+        "params": {
+          "components": [
+            {
+              "type": "FI",
+              "params": {
+                "interval": 5.0
+              }
+            },
+            {
+              "type": "EXT",
+              "params": {}
+            }
+          ],
+          "stimuli": [
+            "s0",
+            "s1"
+          ],
+          "component_duration": 60.0,
+          "blackout": 20.0
+        }
+      }
+    },
+    {
+      "id": "blackout_of_zero_is_none",
+      "input": "Mult(FI 5-s, EXT, BO=0-s) @components(duration=60-s)",
+      "spec": {
+        "type": "Multiple",
+        "params": {
+          "components": [
+            {
+              "type": "FI",
+              "params": {
+                "interval": 5.0
+              }
+            },
+            {
+              "type": "EXT",
+              "params": {}
+            }
+          ],
+          "stimuli": [
+            "s0",
+            "s1"
+          ],
+          "component_duration": 60.0
+        }
+      }
+    },
+    {
+      "id": "podlesnik_et_al_2006",
+      "input": "@algorithm(\"fleshler-hoffman\", n=13, seed=1)\n@reinforcer(\"food\", duration=2-s, clock_resume=\"post_consumption\")\nMult(VI 60-s, Tand(VI 59.5-s, FT 0.5-s), Tand(VI 57-s, FT 3-s), BO=20-s)\n  @components(duration=60-s, order=\"random\", max_in_a_row=2, per_session=12, at_end=\"finish\", unobtained=\"keep\")",
+      "spec": {
+        "type": "Multiple",
+        "params": {
+          "components": [
+            {
+              "type": "VI",
+              "params": {
+                "mean_interval": 60.0,
+                "n_intervals": 13,
+                "seed": 1
+              }
+            },
+            {
+              "type": "Tandem",
+              "params": {
+                "components": [
+                  {
+                    "type": "VI",
+                    "params": {
+                      "mean_interval": 59.5,
+                      "n_intervals": 13,
+                      "seed": 2
+                    }
+                  },
+                  {
+                    "type": "FT",
+                    "params": {
+                      "interval": 0.5
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "type": "Tandem",
+              "params": {
+                "components": [
+                  {
+                    "type": "VI",
+                    "params": {
+                      "mean_interval": 57.0,
+                      "n_intervals": 13,
+                      "seed": 3
+                    }
+                  },
+                  {
+                    "type": "FT",
+                    "params": {
+                      "interval": 3.0
+                    }
+                  }
+                ]
+              }
+            }
+          ],
+          "stimuli": [
+            "s0",
+            "s1",
+            "s2"
+          ],
+          "component_duration": 60.0,
+          "order": "random",
+          "seed": 4,
+          "max_in_a_row": 2,
+          "per_session": 12,
+          "at_end": "finish",
+          "reinforcer_duration": 2.0,
+          "blackout": 20.0
+        }
+      }
     },
     {
       "id": "two_inside",

@@ -3,16 +3,6 @@
   "description": "Constructs with no spec form.",
   "cases": [
     {
-      "id": "mult_blackout",
-      "input": "Mult(FR3, FR5, BO=5s)",
-      "error": "SpecUnrepresentable"
-    },
-    {
-      "id": "mix_blackout",
-      "input": "Mix(FR3, FR5, BO=5s)",
-      "error": "SpecUnrepresentable"
-    },
-    {
       "id": "pctl_latency",
       "input": "Pctl(latency, 50)",
       "error": "SpecUnrepresentable"

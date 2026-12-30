@@ -81,10 +81,10 @@ class Mixed(Alternating):
         Two or more schedules, each satisfying the
         :class:`~contingency.interfaces.Schedule` protocol.
     component_duration, order, seed, reinforcer_duration, max_in_a_row, \
-per_session, at_end, unobtained:
+per_session, at_end, unobtained, blackout:
         When the components change and in what order, how long the clocks
-        stop after a reinforcer, how often a component is presented, and
-        what happens at its end, as in
+        stop after a reinforcer, how often a component is presented, what
+        happens at its end, and how long the blackout after it lasts, as in
         :class:`~contingency.schedules.Multiple`.
 
     Notes
@@ -130,6 +130,7 @@ per_session, at_end, unobtained:
         per_session: int | None = None,
         at_end: Literal["cut", "finish"] = "cut",
         unobtained: Literal["keep", "cancel"] = "keep",
+        blackout: float | None = None,
     ) -> None:
         self._components: list[Schedule] = _validate_components(components)
         self._settings = AlternationSettings.checked(
@@ -142,6 +143,7 @@ per_session, at_end, unobtained:
             per_session=per_session,
             at_end=at_end,
             unobtained=unobtained,
+            blackout=blackout,
         )
         self._rust: Any = self._build_rust()
 

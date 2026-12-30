@@ -253,6 +253,104 @@
           ]
         }
       }
+    },
+    {
+      "id": "bo_on_every_mult_and_mix",
+      "input": "BO = 5s\nConc(FR3, Mult(FR1, Mix(FR1, FR2)))",
+      "spec": {
+        "type": "Concurrent",
+        "params": {
+          "components": {
+            "c0": {
+              "type": "FR",
+              "params": {
+                "n": 3
+              }
+            },
+            "c1": {
+              "type": "Multiple",
+              "params": {
+                "components": [
+                  {
+                    "type": "FR",
+                    "params": {
+                      "n": 1
+                    }
+                  },
+                  {
+                    "type": "Mixed",
+                    "params": {
+                      "components": [
+                        {
+                          "type": "FR",
+                          "params": {
+                            "n": 1
+                          }
+                        },
+                        {
+                          "type": "FR",
+                          "params": {
+                            "n": 2
+                          }
+                        }
+                      ],
+                      "blackout": 5.0
+                    }
+                  }
+                ],
+                "stimuli": [
+                  "s0",
+                  "s1"
+                ],
+                "blackout": 5.0
+              }
+            }
+          },
+          "cod": 0.0,
+          "frco": 0
+        }
+      }
+    },
+    {
+      "id": "bo_of_its_own",
+      "input": "BO = 5s\nMult(FR1, Mix(FR1, FR2, BO=0s), BO=2s)",
+      "spec": {
+        "type": "Multiple",
+        "params": {
+          "components": [
+            {
+              "type": "FR",
+              "params": {
+                "n": 1
+              }
+            },
+            {
+              "type": "Mixed",
+              "params": {
+                "components": [
+                  {
+                    "type": "FR",
+                    "params": {
+                      "n": 1
+                    }
+                  },
+                  {
+                    "type": "FR",
+                    "params": {
+                      "n": 2
+                    }
+                  }
+                ]
+              }
+            }
+          ],
+          "stimuli": [
+            "s0",
+            "s1"
+          ],
+          "blackout": 2.0
+        }
+      }
     }
   ]
 }

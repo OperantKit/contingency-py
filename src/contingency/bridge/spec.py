@@ -27,9 +27,12 @@ Spec conventions
 * ``Percentile.target`` is lower-case ``"irt"``.
 * ``Concurrent`` keys are ``c0``, ``c1``, ...; ``Multiple`` / ``Chained``
   stimuli are ``s0``, ``s1``, ...
-* ``@components(duration=, order=)`` is written on its ``Multiple`` /
-  ``Mixed`` as ``component_duration`` and ``order`` (``"random"``;
-  ``"fixed"`` is the default and is left out), and the duration of a
+* ``@components`` is written on its ``Multiple`` / ``Mixed``:
+  ``duration`` as ``component_duration``, and ``order``,
+  ``max_in_a_row``, ``per_session``, ``at_end`` and ``unobtained`` under
+  their own names (``"fixed"``, ``"cut"`` and ``"keep"`` are the defaults
+  and are left out). ``BO`` is written as ``blackout`` (``BO=0`` is left
+  out), and the duration of a
   ``@reinforcer`` with ``clock_resume="post_consumption"`` as
   ``reinforcer_duration`` (one number, or one per component when they
   differ).
@@ -62,11 +65,11 @@ Lossy mappings kept from :func:`from_dsl`
 Program-level declarations
 --------------------------
 
-``LH``, ``COD`` and ``FRCO`` declared before the schedule are written
+``LH``, ``COD``, ``FRCO`` and ``BO`` declared before the schedule are written
 into the spec as if they were written on the schedule (see
 :mod:`contingency.bridge.program_decls`): ``LH = 2s`` + ``FI5s`` gives
 the spec of ``FI5s LH2s``. ``@algorithm`` seeds are kept.
-``RD = 0s`` and ``BO = 0s`` are dropped.
+``RD = 0s`` is dropped.
 
 Constructs without a spec form
 ------------------------------
@@ -74,20 +77,19 @@ Constructs without a spec form
 These raise :class:`SpecUnrepresentableError` (a
 :class:`ScheduleConfigError`) instead of being dropped:
 
-* ``Mult`` / ``Mix`` / ``Conc`` with ``BO`` greater than zero (the runtime
-  has no blackout; ``BO=0`` on ``Mult`` / ``Mix`` is written as no ``BO``);
-  ``Overlay`` with a ``target`` other than ``all`` / ``changeover``;
+* ``Overlay`` with a ``target`` other than ``all`` / ``changeover``;
 * any other combinator parameter the spec has no key for;
-* the parameters of ``@components`` other than ``duration`` and ``order``,
-  and ``clock_resume="post_consumption"`` with ``@components`` on a
-  ``Mult`` / ``Mix`` that is not the whole schedule;
+* ``@components`` with ``per_session``, or with
+  ``clock_resume="post_consumption"``, on a ``Mult`` / ``Mix`` that is not
+  the whole schedule, and with ``at_end="finish"`` and a
+  ``@reinforcer(duration=)`` that does not stop the clock;
 * ``Pctl`` with a target other than ``IRT``;
 * ``Adj`` with target ``delay`` or ``amount``;
 * the declaration form ``MTS(samples=...)``.
 
 Errors that :func:`from_dsl` raises (unresolved ``IdentifierRef``,
 malformed values, ``@algorithm`` misuse, and constructs the runtime does
-not run: program-level ``RD`` or ``BO`` greater than zero, ``GoNoGo``
+not run: program-level ``RD`` greater than zero, ``GoNoGo``
 with ``LH`` in either form, ``MTS`` /
 ``GoNoGo`` with more than one ``LH``) are raised here too, as
 :class:`ScheduleConfigError`.
@@ -104,12 +106,11 @@ from contingency.bridge import (
     _alternation_kwargs,
     _aversive_magnitude,
     _aversive_time_param,
+    _blackout_kwargs,
     _check_go_nogo_params,
-    _check_program_blackout,
     _error_timeout,
     _fleshler_hoffman_kwargs,
     _fold_trial_based_lh,
-    _is_zero_param,
     _lag_params,
     _mts_correction,
     _next_seed,
@@ -182,7 +183,6 @@ def to_spec(ast_node: Any, *, time_unit_seconds: float = 1.0) -> Spec:
         return float(_scaled_time(value, time_unit, time_unit_seconds))
 
     if isinstance(ast_node, Program):
-        _check_program_blackout(ast_node)
         schedule = apply_program_decls(ast_node)
         with (
             components_of(ast_node.program_annotations, schedule),
@@ -314,6 +314,8 @@ _COMPOUND_PARAMS: dict[str, frozenset[str]] = {
     "Overlay": frozenset({"target"}),
     "Interpolate": frozenset({"count", "onset"}),
     "Interp": frozenset({"count", "onset"}),
+    "Mult": frozenset({"BO"}),
+    "Mix": frozenset({"BO"}),
 }
 
 
@@ -326,9 +328,6 @@ def _compound_spec(node: Any, recurse: Any, t: Any, time_unit_seconds: float) ->
     presentation = take() if combinator in (Combinator.MULT, Combinator.MIX) else None
     components = [recurse(c) for c in node.components]
     params = dict(node.params or {})
-    if combinator.value in ("Mult", "Mix") and _is_zero_param(params.get("BO")):
-        # BO=0 means no blackout, the same as omitting it.
-        del params["BO"]
 
     unsupported = sorted(set(params) - _COMPOUND_PARAMS.get(combinator.value, frozenset()))
     if unsupported:
@@ -399,6 +398,7 @@ def _compound_spec(node: Any, recurse: Any, t: Any, time_unit_seconds: float) ->
             components=components,
             stimuli=[f"s{i}" for i in range(len(components))],
             **_alternation_kwargs(presentation, time_unit_seconds),
+            **_blackout_kwargs(combinator.value, params, time_unit_seconds),
         )
 
     if combinator is Combinator.TAND:
@@ -409,6 +409,7 @@ def _compound_spec(node: Any, recurse: Any, t: Any, time_unit_seconds: float) ->
             "Mixed",
             components=components,
             **_alternation_kwargs(presentation, time_unit_seconds),
+            **_blackout_kwargs(combinator.value, params, time_unit_seconds),
         )
 
     if combinator is Combinator.OVERLAY:

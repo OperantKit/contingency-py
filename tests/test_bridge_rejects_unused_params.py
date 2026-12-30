@@ -1,7 +1,7 @@
 """from_dsl refuses combinator parameters the runtime does not read.
 
 Silently dropping a parameter would run a different contingency from the
-one written (e.g. ``Mult(FR2, FR3, BO=5s)`` would run without the
+one written (e.g. ``Chain(FR5, FI30s, BO=5s)`` would run without the
 blackout), so the bridge raises instead.
 """
 
@@ -29,33 +29,17 @@ def _trace(schedule: object, steps: int = 12) -> list[tuple[bool, object]]:
 
 
 @pytest.mark.unit
+@pytest.mark.parametrize("combinator", ["Mult", "Mix"])
 @pytest.mark.parametrize(
-    "source",
-    [
-        "Mult(FR2, FR3, BO=5s)",
-        "Mix(FR2, FR3, BO=5s)",
-        "Mult(FR2, FR3, Blackout=5s)",
-        "Conc(FR1, Mult(FR2, FR3, BO=5s))",
-    ],
+    "source", ["{}(FR2, FR3, BO=5s)", "{}(FR2, FR3, Blackout=5s)", "BO = 5s\n{}(FR2, FR3)"]
 )
-def test_blackout_on_mult_mix_is_rejected(source: str) -> None:
-    with pytest.raises(ScheduleConfigError, match=r"BO.*no blackout"):
-        from_dsl(parse(source))
-
-
-@pytest.mark.unit
-@pytest.mark.parametrize(
-    "source",
-    [
-        "BO = 5s\nMult(FR2, FR3)",
-        "BO = 5s\nMix(FR2, FR3)",
-        "BO = 5s\nConc(FR1, Mult(FR2, FR3))",
-        "BO = 5s\nConc(FR1, FR2, PUNISH(1)=Mult(FR1, FR2))",
-    ],
-)
-def test_program_level_blackout_is_rejected(source: str) -> None:
-    with pytest.raises(ScheduleConfigError, match=r"BO.*no blackout"):
-        from_dsl(parse(source))
+def test_blackout_on_mult_mix_runs(source: str, combinator: str) -> None:
+    ast = parse(source.format(combinator))
+    assert to_spec(ast)["params"]["blackout"] == 5.0
+    # FR 2 at 2; dark until 7; FR 3 at 9.
+    trace = _trace(from_dsl(ast), 9)
+    assert [i + 1 for i, (reinforced, _) in enumerate(trace) if reinforced] == [2, 9]
+    assert [i + 1 for i, (_, component) in enumerate(trace) if component is None] == [3, 4, 5, 6]
 
 
 @pytest.mark.unit

@@ -109,7 +109,7 @@ def test_an_expression_without_a_program() -> None:
 
 def test_a_refused_program_leaves_nothing_for_the_next_one() -> None:
     with pytest.raises(ScheduleConfigError):
-        to_spec(_parse("@components(duration=60-s)\nMult(FR 2, FR 3, BO=5-s)"))
+        to_spec(_parse("@components(duration=60-s)\nMult(FR 2, FR 3, COD=5-s)"))
     assert "component_duration" not in to_spec(_parse("Mult(FR 2, FR 3)"))["params"]
 
 

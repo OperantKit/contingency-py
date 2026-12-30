@@ -200,6 +200,16 @@ class Multiple(Alternating):
         ``"cancel"`` raise :class:`ScheduleConfigError` for a component
         that cannot tell whether a reinforcer is set up, such as a
         second-order schedule.
+    blackout:
+        If given (finite, >= 0), the time between two presentations, also
+        between two of the same component, but not before the first and
+        after the last one. No component is in force during it: a response
+        is not passed on, every clock stands still, and ``meta`` has
+        ``blackout`` instead of ``current_component`` (Pinkston & Foss,
+        2018: "At the end of a component, the VI timer was stopped and a
+        10-s blackout was interposed between components"). It follows the
+        reinforcer when ``reinforcer_duration`` leaves that out. 0 is the
+        same as ``None``.
 
     Notes
     -----
@@ -223,6 +233,11 @@ class Multiple(Alternating):
     conventional extinction after fixed-interval and variable-interval
     schedules. *Journal of the Experimental Analysis of Behavior*, 18(1),
     133-140. https://doi.org/10.1901/jeab.1972.18-133
+
+    Pinkston, J. W., & Foss, E. K. (2018). The role of response force on
+    the persistence and structure of behavior during extinction. *Journal
+    of the Experimental Analysis of Behavior*, 109(1), 194-209.
+    https://doi.org/10.1002/jeab.306
 
     Podlesnik, C. A., Jimenez-Gomez, C., Ward, R. D., & Shahan, T. A.
     (2006). Resistance to change of responding maintained by unsignaled
@@ -255,6 +270,7 @@ class Multiple(Alternating):
         per_session: int | None = None,
         at_end: Literal["cut", "finish"] = "cut",
         unobtained: Literal["keep", "cancel"] = "keep",
+        blackout: float | None = None,
     ) -> None:
         self._components: list[Schedule] = _validate_components(components)
         self._stimuli: list[str] = _validate_stimuli(
@@ -270,6 +286,7 @@ class Multiple(Alternating):
             per_session=per_session,
             at_end=at_end,
             unobtained=unobtained,
+            blackout=blackout,
         )
         self._rust: Any = self._build_rust()
 

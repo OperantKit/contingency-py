@@ -280,6 +280,7 @@ def build_schedule_from_spec(spec: dict[str, Any]) -> Schedule:
             per_session=params.get("per_session"),
             at_end=params.get("at_end", "cut"),
             unobtained=params.get("unobtained", "keep"),
+            blackout=params.get("blackout"),
         )
     if stype == "Multiple":
         comp_list: list[Schedule] = [
@@ -297,6 +298,7 @@ def build_schedule_from_spec(spec: dict[str, Any]) -> Schedule:
             per_session=params.get("per_session"),
             at_end=params.get("at_end", "cut"),
             unobtained=params.get("unobtained", "keep"),
+            blackout=params.get("blackout"),
         )
     if stype == "Chained":
         comp_list = [build_schedule_from_spec(c) for c in params["components"]]
