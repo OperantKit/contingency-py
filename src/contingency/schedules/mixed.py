@@ -84,7 +84,12 @@ class Mixed:
     -----
     Inactive components are **not** stepped, and each component runs on
     its own clock that stops while it is inactive (matching
-    :class:`~contingency.schedules.Multiple`). The integer active
+    :class:`~contingency.schedules.Multiple`). The entered component's
+    clock resumes at the reinforcer that switched to it, so an FI
+    component is timed from the preceding reinforcement, including one
+    the other component produced (Ferster & Skinner, 1957, ch. 2, defs. C
+    and L): in ``mix FR 3 FI 4`` with one response per second the
+    reinforcers come at 3, 7, 10 and 14 s. The integer active
     index is reported in ``Outcome.meta["current_component"]`` on
     every step; this is the key difference from :class:`Multiple`,
     which reports a string stimulus name.

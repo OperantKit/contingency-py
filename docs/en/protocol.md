@@ -72,7 +72,10 @@ re-dispatch through the inner value.
    `Reinforcer.time == now`.
 6. **Anchor on first step.** Schedules that track "elapsed time since
    anchor" (FT, VT, RT, DRO) anchor their internal clock at the first
-   `now` received. The first step therefore never reinforces.
+   `now` received. The first step therefore never reinforces. The
+   exception is a component that `Multiple`, `Chained`, `Tandem` or
+   `Mixed` enters: its clock starts at the transition, so its first step
+   reinforces if the time has elapsed.
 
 ### `reset()`
 

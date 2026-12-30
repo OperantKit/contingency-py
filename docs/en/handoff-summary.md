@@ -125,9 +125,10 @@ pointers. Key semantic differences that a Rust port must honour
    COD. COD does not gate tick-side reinforcement from other
    components.
 4. **`Chained` / `Tandem` do not step inactive components**. A
-   time-based link anchors on its first step after activation, not
-   at the transition instant, on a clock that stops while the link
-   is inactive.
+   later link's clock resumes at the transition instant (the
+   completion of the preceding link), on a clock that stops while
+   the link is inactive. FT, VT, RT and DRO also count from the
+   transition, the first time their link is entered included.
 5. **`Alternative` forwards `(now, event)` to both components on
    every step**. Both components maintain their own state; the
    wrapper only gates surfaced outcomes and, on a win, starts the next

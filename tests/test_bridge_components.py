@@ -1,4 +1,4 @@
-"""from_dsl and to_spec refuse ``@components``, which the runtime does not follow yet.
+"""from_dsl and to_spec refuse ``@components``, which they do not pass on to the schedule.
 
 Without the annotation the components change after each reinforcer. Running
 the schedule that way would not be what the program declares.

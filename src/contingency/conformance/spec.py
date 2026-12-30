@@ -276,7 +276,13 @@ def build_schedule_from_spec(spec: dict[str, Any]) -> Schedule:
             build_schedule_from_spec(c) for c in params["components"]
         ]
         stimuli = params.get("stimuli")
-        return Multiple(comp_list, stimuli=stimuli)
+        return Multiple(
+            comp_list,
+            stimuli=stimuli,
+            component_duration=params.get("component_duration"),
+            order=params.get("order", "cyclic"),
+            seed=params.get("seed"),
+        )
     if stype == "Chained":
         comp_list = [build_schedule_from_spec(c) for c in params["components"]]
         stimuli = params.get("stimuli")

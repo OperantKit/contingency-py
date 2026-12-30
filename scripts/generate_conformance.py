@@ -1001,9 +1001,9 @@ def define_fixtures() -> list[tuple[Path, FixtureSpec]]:
     chained_fi = FixtureSpec(
         name="chained-fr2-fi5",
         description=(
-            "Chained FR(2) -> FI(5): the FI link counts from its first "
-            "step after activation, and its clock stops while the FR "
-            "link is active."
+            "Chained FR(2) -> FI(5): the FI link is timed from the "
+            "completion of the FR link (Ferster & Skinner, 1957, def. H), "
+            "and its clock stops while the FR link is active."
         ),
         schedule={
             "type": "Chained",
@@ -1016,11 +1016,12 @@ def define_fixtures() -> list[tuple[Path, FixtureSpec]]:
             },
         },
     )
-    # Link 0 completes at t=2; FI link first stepped at 3, arms at 8.
-    for t in (1.0, 2.0, 3.0, 7.0, 8.0):
+    # Link 0 completes at t=2; the FI link starts there and arms at 7.
+    for t in (1.0, 2.0, 3.0, 6.5, 7.0):
         chained_fi.add(now=t, event={"time": t, "operandum": "main"})
-    # Link 0 again completes at t=10; FI link resumes at 11, arms at 16.
-    for t in (9.0, 10.0, 11.0, 15.0, 16.0):
+    # Link 0 again completes at t=9; the FI link resumes there and arms
+    # at 14 (at 12 if its clock had run during link 0).
+    for t in (8.0, 9.0, 10.0, 13.5, 14.0):
         chained_fi.add(now=t, event={"time": t, "operandum": "main"})
     fixtures.append(
         (CONFORMANCE_DIR / "compound" / "chained_fr2_fi5.json", chained_fi)

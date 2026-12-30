@@ -1,5 +1,5 @@
 {
-  "description": "Chained FR(2) -> FI(5): the FI link counts from its first step after activation, and its clock stops while the FR link is active.",
+  "description": "Chained FR(2) -> FI(5): the FI link is timed from the completion of the FR link (Ferster & Skinner, 1957, def. H), and its clock stops while the FR link is active.",
   "name": "chained-fr2-fi5",
   "schedule": {
     "params": {
@@ -68,13 +68,31 @@
     {
       "event": {
         "operandum": "main",
-        "time": 7.0
+        "time": 6.5
       },
       "expect": {
         "meta": {
           "current_component": "s1"
         },
         "reinforced": false
+      },
+      "now": 6.5
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 7.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s0"
+        },
+        "reinforced": true,
+        "reinforcer": {
+          "label": "SR+",
+          "magnitude": 1.0,
+          "time": 7.0
+        }
       },
       "now": 7.0
     },
@@ -87,12 +105,7 @@
         "meta": {
           "current_component": "s0"
         },
-        "reinforced": true,
-        "reinforcer": {
-          "label": "SR+",
-          "magnitude": 1.0,
-          "time": 8.0
-        }
+        "reinforced": false
       },
       "now": 8.0
     },
@@ -103,7 +116,8 @@
       },
       "expect": {
         "meta": {
-          "current_component": "s0"
+          "chain_transition": true,
+          "current_component": "s1"
         },
         "reinforced": false
       },
@@ -116,7 +130,6 @@
       },
       "expect": {
         "meta": {
-          "chain_transition": true,
           "current_component": "s1"
         },
         "reinforced": false
@@ -126,7 +139,7 @@
     {
       "event": {
         "operandum": "main",
-        "time": 11.0
+        "time": 13.5
       },
       "expect": {
         "meta": {
@@ -134,25 +147,12 @@
         },
         "reinforced": false
       },
-      "now": 11.0
+      "now": 13.5
     },
     {
       "event": {
         "operandum": "main",
-        "time": 15.0
-      },
-      "expect": {
-        "meta": {
-          "current_component": "s1"
-        },
-        "reinforced": false
-      },
-      "now": 15.0
-    },
-    {
-      "event": {
-        "operandum": "main",
-        "time": 16.0
+        "time": 14.0
       },
       "expect": {
         "meta": {
@@ -162,10 +162,10 @@
         "reinforcer": {
           "label": "SR+",
           "magnitude": 1.0,
-          "time": 16.0
+          "time": 14.0
         }
       },
-      "now": 16.0
+      "now": 14.0
     }
   ]
 }

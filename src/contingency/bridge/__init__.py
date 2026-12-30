@@ -120,7 +120,7 @@ runtime generator, so it raises :class:`ScheduleConfigError` on a VI / VR
 one, so an explicit inner seed can repeat a seed the outer sequence also
 hands out. Without the annotation seeds stay ``None``.
 ``@components`` (how ``Mult`` / ``Mix`` presents its components) raises
-:class:`ScheduleConfigError`: the runtime does not follow it.
+:class:`ScheduleConfigError`: it is not passed on to the schedule.
 Other annotations and param declarations are ignored.
 
 :func:`to_spec` (in :mod:`contingency.bridge.spec`) translates the same
@@ -275,12 +275,13 @@ def _whole_number(value: Any, field: str, *, minimum: int | None = None) -> int:
 
 
 def _check_components(annotations: Any) -> None:
-    """Reject ``@components``: the runtime changes the components of
-    ``Mult`` / ``Mix`` after each reinforcer, whatever it declares."""
+    """Reject ``@components``: it is not passed on, so the components of
+    ``Mult`` / ``Mix`` would change after each reinforcer, whatever it
+    declares."""
     if any(a.keyword == "components" for a in annotations):
         raise ScheduleConfigError(
-            "@components: the runtime changes components only after a reinforcer; "
-            "running the schedule would silently drop the declared presentation"
+            "@components is not passed on to the schedule: its components would "
+            "change after each reinforcer, dropping the declared presentation"
         )
 
 

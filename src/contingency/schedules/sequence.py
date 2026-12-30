@@ -5,10 +5,11 @@ same :class:`~contingency.interfaces.Schedule` protocol as their primitive
 constituents. They differ in *what happens when the active component
 reinforces*:
 
-* :class:`Multiple` — components alternate cyclically. Each carries its
-  own discriminative stimulus (S^D). When the active component produces
-  a reinforcer, the primary reinforcer is delivered and the next
-  component becomes active.
+* :class:`Multiple` — components alternate. Each carries its own
+  discriminative stimulus (S^D). By default, when the active component
+  produces a reinforcer, the primary reinforcer is delivered and the
+  next component in cyclic order becomes active; components can instead
+  change every fixed time and follow each other at random.
 * :class:`Chained` — components form a chain with distinct S^Ds. Only the
   terminal component produces primary reinforcement. Completing a
   non-terminal component is a *conditioned* reinforcement event: the S^D
@@ -28,16 +29,18 @@ another S^D is in effect.
 Each component therefore runs on its own clock, which advances only
 while that component is active. The compound translates ``now`` into
 the component's clock before stepping it and translates the reinforcer
-time back. A newly-activated component's clock resumes on its first
-step *after* the transition, at the time it had accumulated while
-active (0 on its first activation). Time-based schedules (FI, FT, VI,
-VT, RI, RT, DRO) therefore count from their first step after
-activation — not from session start or from the component's last
-reinforcer — exactly as in a real operant chamber where the S^D and the
-clock both restart on link entry. The first component runs from time 0,
-as a standalone schedule does. The gap between the transition and that
-first step is counted by no component, so drive time-based links with a
-step grid fine enough for the intended timing.
+time back. A newly-activated component's clock resumes at the
+transition (the time of the step on which the preceding component
+completed or reinforced), at the time it had accumulated while active
+(0 on its first activation). Interval schedules (FI, VI, RI) therefore
+count from the transition, not from the next step after it, whether or
+not the caller steps in between: "In tand FR 300 FI 5 a response is
+reinforced after the lapse of 5 seconds, timed from the completion of
+300 responses" (Ferster & Skinner, 1957, ch. 2, def. H). Schedules that
+start their own clock (FT, VT, RT, DRO) count from the transition as
+well, on their first activation as on later ones. The first component
+runs as a standalone schedule does: from time 0, or from its first step
+for FT, VT, RT and DRO.
 
 References
 ----------
@@ -56,13 +59,18 @@ https://doi.org/10.1901/jeab.1961.4-57
 
 from __future__ import annotations
 
+import math
 from collections.abc import Sequence
-from typing import Any
+from typing import Any, Literal
 
 from contingency.entities import Outcome, ResponseEvent
 from contingency.errors import ScheduleConfigError
 from contingency.interfaces import Schedule
-from contingency.schedules._rust import component_specs, compound_schedule
+from contingency.schedules._rust import (
+    component_specs,
+    compound_schedule,
+    core_too_old,
+)
 
 __all__ = ["Multiple", "Chained", "Tandem"]
 
@@ -82,6 +90,35 @@ def _validate_components(components: Sequence[Schedule]) -> list[Schedule]:
                 f"component {i} does not satisfy the Schedule protocol: {type(c).__name__}"
             )
     return comp_list
+
+
+def _validate_component_duration(duration: float | None) -> float | None:
+    if duration is None:
+        return None
+    if isinstance(duration, bool) or not isinstance(duration, (int, float)):
+        raise ScheduleConfigError(
+            f"component_duration must be a number, got {type(duration).__name__}"
+        )
+    if not (math.isfinite(duration) and duration > 0):
+        raise ScheduleConfigError(
+            f"component_duration must be finite and > 0, got {duration!r}"
+        )
+    return float(duration)
+
+
+def _validate_order(order: str, seed: int | None) -> str:
+    if order not in ("cyclic", "random"):
+        raise ScheduleConfigError(
+            f'order must be "cyclic" or "random", got {order!r}'
+        )
+    if seed is not None:
+        if order != "random":
+            raise ScheduleConfigError('seed needs order="random"')
+        if isinstance(seed, bool) or not isinstance(seed, int) or seed < 0:
+            raise ScheduleConfigError(
+                f"seed must be a non-negative integer, got {seed!r}"
+            )
+    return order
 
 
 def _validate_stimuli(
@@ -115,10 +152,10 @@ class Multiple:
 
     Two or more independent component schedules alternate in the presence
     of distinctive discriminative stimuli (S^D). Exactly one component is
-    active at a time; responses are routed only to that component. When
-    the active component produces a reinforcer, the primary reinforcer
-    is delivered and the active index advances (wrapping to 0 after the
-    last component).
+    active at a time; responses are routed only to that component. By
+    default, when the active component produces a reinforcer, the
+    primary reinforcer is delivered and the active index advances
+    (wrapping to 0 after the last component).
 
     Parameters
     ----------
@@ -128,6 +165,24 @@ class Multiple:
     stimuli:
         Optional sequence of unique string labels naming the S^D that
         accompanies each component. Defaults to ``["comp_0", "comp_1", ...]``.
+    component_duration:
+        If given (finite, > 0), components change every that many time
+        units instead of after each reinforcement: each component stays
+        in force for ``component_duration`` from the time it was entered,
+        whatever reinforcers it delivers, and the change takes effect at
+        the end of the period even when no step falls on it. A step
+        exactly at the end belongs to the next component. Reynolds
+        (1961, p. 58) alternated 3 min of each component.
+    order:
+        ``"cyclic"`` (default): the components follow in the order given.
+        ``"random"``: each next component is drawn with equal
+        probability from all components, the one just left included, so
+        a component can follow itself (Ferster & Skinner, 1957: the
+        components alternate "usually at random"). The first component
+        is always the first one given.
+    seed:
+        Seed of the random order (only with ``order="random"``);
+        :meth:`reset` replays the same order.
 
     Notes
     -----
@@ -148,22 +203,55 @@ class Multiple:
     https://doi.org/10.1901/jeab.1961.4-57
     """
 
-    __slots__ = ("_components", "_stimuli", "_rust")
+    __slots__ = (
+        "_components",
+        "_stimuli",
+        "_component_duration",
+        "_order",
+        "_seed",
+        "_rust",
+    )
 
     def __init__(
         self,
         components: Sequence[Schedule],
         stimuli: Sequence[str] | None = None,
+        *,
+        component_duration: float | None = None,
+        order: Literal["cyclic", "random"] = "cyclic",
+        seed: int | None = None,
     ) -> None:
         self._components: list[Schedule] = _validate_components(components)
         self._stimuli: list[str] = _validate_stimuli(
             stimuli, len(self._components)
         )
-        self._rust: Any = compound_schedule(self._rust_spec(), needs_state=True)
+        self._component_duration = _validate_component_duration(component_duration)
+        self._order = _validate_order(order, seed)
+        self._seed = seed
+        self._rust: Any = self._build_rust()
+
+    def _build_rust(self) -> Any:
+        rust = compound_schedule(self._rust_spec(), needs_state=True)
+        if (
+            self._component_duration is not None or self._order != "cyclic"
+        ) and "random_order" not in rust.state():
+            raise core_too_old("Multiple ignores component_duration and order")
+        return rust
 
     @property
     def n_components(self) -> int:
         return len(self._components)
+
+    @property
+    def component_duration(self) -> float | None:
+        """Time each component stays in force, or ``None`` (the component
+        changes after each reinforcement)."""
+        return self._component_duration
+
+    @property
+    def order(self) -> str:
+        """``"cyclic"`` or ``"random"``."""
+        return self._order
 
     @property
     def active_index(self) -> int:
@@ -175,7 +263,14 @@ class Multiple:
 
     def _rust_spec(self) -> dict[str, Any]:
         specs = component_specs("Multiple", self._components)
-        return {"type": "Multiple", "params": {"components": specs, "stimuli": list(self._stimuli)}}
+        params: dict[str, Any] = {"components": specs, "stimuli": list(self._stimuli)}
+        if self._component_duration is not None:
+            params["component_duration"] = self._component_duration
+        if self._order != "cyclic":
+            params["order"] = self._order
+        if self._seed is not None:
+            params["seed"] = self._seed
+        return {"type": "Multiple", "params": params}
 
     @property
     def engine(self) -> str:
@@ -188,7 +283,7 @@ class Multiple:
     def reset(self) -> None:
         for component in self._components:
             component.reset()
-        self._rust = compound_schedule(self._rust_spec(), needs_state=True)
+        self._rust = self._build_rust()
 
 
 class Chained:
