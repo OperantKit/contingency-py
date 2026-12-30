@@ -29,6 +29,32 @@
       }
     },
     {
+      "id": "full_name",
+      "input": "Mult(FI 5-s, EXT) @procedure.components(duration=60-s)",
+      "spec": {
+        "type": "Multiple",
+        "params": {
+          "components": [
+            {
+              "type": "FI",
+              "params": {
+                "interval": 5.0
+              }
+            },
+            {
+              "type": "EXT",
+              "params": {}
+            }
+          ],
+          "stimuli": [
+            "s0",
+            "s1"
+          ],
+          "component_duration": 60.0
+        }
+      }
+    },
+    {
       "id": "mix_duration",
       "input": "Mix(FI 5-s, EXT) @components(duration=60-s)",
       "spec": {
