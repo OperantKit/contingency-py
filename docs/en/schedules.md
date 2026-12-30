@@ -39,6 +39,36 @@ The components of a concurrent schedule are named `c0`, `c1`, … in the order t
 
 **Concurrent schedules handle the changeover delay (COD)** — the time after a switch between operanda (levers, keys) during which no response is reinforced — and hold an arranged reinforcer until the next response on its operandum. When reinforcers of several components fall on the same step, they are delivered one per step instead of being lost.
 
+## When the components of a multiple schedule change
+
+By default, `Mult` and `Mix` change components after each reinforcer, so `Mult(FI 5-s, EXT)` stays in extinction once it gets there. `@components` changes them by time, in the order written or at random (`order="random"`). With `clock_resume="post_consumption"`, the time of the reinforcers is not counted.
+
+```python
+from contingency_dsl import parse
+from contingency_dsl.annotations import StimulusExtension, TemporalExtension
+from contingency_dsl.extensions import ExtensionRegistry
+from contingency import ResponseEvent, from_dsl
+
+registry = ExtensionRegistry.build(StimulusExtension(), TemporalExtension())
+source = """
+@reinforcer("food", duration=4-s, clock_resume="post_consumption")
+Mult(FI 5-s, EXT) @components(duration=10-s)
+"""
+schedule = from_dsl(parse(source, extensions=registry))
+
+components = [schedule.step(t, ResponseEvent(t)).meta["current_component"] for t in range(45)]
+print([t for t in range(1, 45) if components[t] != components[t - 1]])  # [14, 24, 42]
+```
+
+The first component lasts 14 s: 10 s and a reinforcer of 4 s. Extinction has no reinforcer and lasts 10 s. The second time, the first component has two reinforcers and lasts 18 s.
+
+- `Mult(FI 5-s @reinforcer("food", duration=2-s, clock_resume="post_consumption"), ...)` sets the time of the reinforcers for one component. The nearest `@reinforcer` decides.
+- A component whose interval has run out when its time is over reinforces the first response at its return.
+- `clock_resume="post_consumption"` needs the `Mult` or `Mix` to be the whole schedule. Without `@components` it is ignored.
+- `max_in_a_row`, `per_session`, `at_end`, and `unobtained` raise `ScheduleConfigError`.
+
+`Multiple` and `Mixed` take the same settings as `component_duration`, `order`, `seed`, and `reinforcer_duration`.
+
 ## Building a schedule
 
 From a contingency-dsl expression, use `from_dsl`. From Python calls, use `ScheduleBuilder` or the classes.

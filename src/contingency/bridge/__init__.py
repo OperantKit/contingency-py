@@ -101,11 +101,11 @@ mapped to runtime constructor kwargs inside :func:`_from_aversive`.
 ``IdentifierRef`` and the trial-based wrapper raise
 :class:`ScheduleConfigError` — they are not yet implemented.
 
-``Program`` nodes translate via ``program.schedule``. Of the
-annotations, only ``@algorithm(name, n=N, seed=S)`` affects the runtime
-schedule; it applies to the program (program-level) or to the schedule
-it is attached to (schedule-level), and an inner annotation overrides
-only the fields it sets. ``seed`` seeds every stochastic schedule in
+``Program`` nodes translate via ``program.schedule``. Two
+annotations affect the runtime schedule, ``@algorithm`` and
+``@components``. ``@algorithm(name, n=N, seed=S)`` applies to the program
+(program-level) or to the schedule it is attached to (schedule-level), and
+an inner annotation overrides only the fields it sets. ``seed`` seeds every stochastic schedule in
 scope (VI / VR / VT, RI / RR / RT, MTS, GoNoGo), assigning ``S``,
 ``S + 1``, ... in construction order, which is left to right except
 that a trial-based schedule takes its seed after its nested
@@ -119,8 +119,21 @@ runtime generator, so it raises :class:`ScheduleConfigError` on a VI / VR
 ``seed`` starts a fresh sequence and is not checked against the outer
 one, so an explicit inner seed can repeat a seed the outer sequence also
 hands out. Without the annotation seeds stay ``None``.
-``@components`` (how ``Mult`` / ``Mix`` presents its components) raises
-:class:`ScheduleConfigError`: it is not passed on to the schedule.
+
+``@components`` says how ``Mult`` / ``Mix`` presents its components:
+``duration`` becomes ``component_duration`` and ``order`` (``"fixed"`` or
+``"random"``) the ``order`` of :class:`Multiple` / :class:`Mixed`. It
+applies to the ``Mult`` or ``Mix`` it is written on, or to the only one
+inside what it is written on. A random order takes its seed after the
+components have taken theirs. ``max_in_a_row``, ``per_session``,
+``at_end`` and ``unobtained`` raise :class:`ScheduleConfigError`. With
+``@components``, ``@reinforcer(duration=,
+clock_resume="post_consumption")`` becomes ``reinforcer_duration``: the
+time of the reinforcers is not part of ``duration`` or of the intervals.
+The nearest ``@reinforcer`` decides for each component, and the ``Mult``
+or ``Mix`` must be the whole schedule. Without ``@components``,
+``clock_resume`` is ignored.
+
 Other annotations and param declarations are ignored.
 
 :func:`to_spec` (in :mod:`contingency.bridge.spec`) translates the same
@@ -150,6 +163,13 @@ from contextvars import ContextVar
 from dataclasses import dataclass
 from typing import Any, Literal
 
+from contingency.bridge.components import (
+    Presentation,
+    annotate,
+    components_of,
+    in_program,
+    take,
+)
 from contingency.errors import ScheduleConfigError
 from contingency.interfaces import Schedule
 from contingency.schedules import (
@@ -274,15 +294,26 @@ def _whole_number(value: Any, field: str, *, minimum: int | None = None) -> int:
     return number
 
 
-def _check_components(annotations: Any) -> None:
-    """Reject ``@components``: it is not passed on, so the components of
-    ``Mult`` / ``Mix`` would change after each reinforcer, whatever it
-    declares."""
-    if any(a.keyword == "components" for a in annotations):
-        raise ScheduleConfigError(
-            "@components is not passed on to the schedule: its components would "
-            "change after each reinforcer, dropping the declared presentation"
-        )
+def _alternation_kwargs(
+    presentation: Presentation | None, time_unit_seconds: float
+) -> dict[str, Any]:
+    """The settings of ``Multiple`` / ``Mixed`` from ``@components``, as the
+    constructors and the spec name them. Call it after the components are
+    built: a random order takes its seed after theirs."""
+    if presentation is None:
+        return {}
+    kwargs: dict[str, Any] = {}
+    if presentation.duration is not None:
+        kwargs["component_duration"] = _scaled_time(*presentation.duration, time_unit_seconds)
+    if presentation.random:
+        kwargs["order"] = "random"
+        seed = _next_seed()
+        if seed is not None:
+            kwargs["seed"] = seed
+    if presentation.reinforcers is not None:
+        times = [_scaled_time(*time, time_unit_seconds) for time in presentation.reinforcers]
+        kwargs["reinforcer_duration"] = times[0] if len(set(times)) == 1 else times
+    return kwargs
 
 
 def _algorithm_scope(annotations: Any) -> _AlgorithmScope | None:
@@ -446,15 +477,23 @@ def from_dsl(
 
     if isinstance(ast_node, Program):
         _check_program_blackout(ast_node)
-        _check_components(ast_node.program_annotations)
         schedule = apply_program_decls(ast_node)
-        with _algorithm(_algorithm_scope(ast_node.program_annotations)):
+        with (
+            components_of(ast_node.program_annotations, schedule),
+            _algorithm(_algorithm_scope(ast_node.program_annotations)),
+        ):
+            annotate(ast_node.program_annotations, schedule)
             return from_dsl(schedule, time_unit_seconds=time_unit_seconds)
 
+    if not in_program():
+        # An expression on its own is a whole schedule.
+        with components_of((), ast_node):
+            return from_dsl(ast_node, time_unit_seconds=time_unit_seconds)
+
     if isinstance(ast_node, AnnotatedSchedule):
-        # Only @algorithm affects the runtime schedule. @components would,
-        # and is refused; other annotations are metadata.
-        _check_components(ast_node.annotations)
+        # @algorithm, @components and, with it, @reinforcer affect the
+        # runtime schedule; other annotations are metadata.
+        annotate(ast_node.annotations, ast_node.expr)
         with _algorithm(_algorithm_scope(ast_node.annotations)):
             return from_dsl(ast_node.expr, time_unit_seconds=time_unit_seconds)
 
@@ -681,6 +720,8 @@ def _from_compound(node: Any, time_unit_seconds: float) -> Schedule:
 
     combinator = node.combinator
     params = _compound_params(node)
+    # Before the components, which may hold a Mult or Mix too.
+    presentation = take() if combinator in (Combinator.MULT, Combinator.MIX) else None
     components = [
         from_dsl(c, time_unit_seconds=time_unit_seconds)
         for c in node.components
@@ -702,7 +743,11 @@ def _from_compound(node: Any, time_unit_seconds: float) -> Schedule:
 
     if combinator is Combinator.MULT:
         stimuli = [f"s{i}" for i in range(len(components))]
-        return Multiple(components, stimuli=stimuli)
+        return Multiple(
+            components,
+            stimuli=stimuli,
+            **_alternation_kwargs(presentation, time_unit_seconds),
+        )
 
     if combinator is Combinator.CHAIN:
         stimuli = [f"s{i}" for i in range(len(components))]
@@ -723,7 +768,7 @@ def _from_compound(node: Any, time_unit_seconds: float) -> Schedule:
         return conj_acc
 
     if combinator is Combinator.MIX:
-        return Mixed(components)
+        return Mixed(components, **_alternation_kwargs(presentation, time_unit_seconds))
 
     if combinator is Combinator.OVERLAY:
         if len(components) != 2:

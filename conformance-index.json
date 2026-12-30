@@ -253,6 +253,20 @@
       "type": "Mixed"
     },
     {
+      "kind": "stochastic",
+      "path": "compound/mixed_random_order_seeded_7.json",
+      "sha256": "3b3977dd5b195c74b5c5db915cbf0363ac2140489de3947af667b3eb154ed304",
+      "steps": 200,
+      "type": "Mixed"
+    },
+    {
+      "kind": "deterministic",
+      "path": "compound/multiple_component_duration.json",
+      "sha256": "2c1361d4b75c422be7f0c385e0e30c11e2141b5cbcb6a921870e216e6d2612b7",
+      "steps": 185,
+      "type": "Multiple"
+    },
+    {
       "kind": "deterministic",
       "path": "compound/multiple_fr_fr.json",
       "sha256": "4db11845fe4df41ac410869ad11c49aea25bfcfd1b72085886faba0ac10ffdd9",

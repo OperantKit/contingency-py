@@ -270,7 +270,13 @@ def build_schedule_from_spec(spec: dict[str, Any]) -> Schedule:
             build_schedule_from_spec(params["second"]),
         )
     if stype == "Mixed":
-        return Mixed([build_schedule_from_spec(c) for c in params["components"]])
+        return Mixed(
+            [build_schedule_from_spec(c) for c in params["components"]],
+            component_duration=params.get("component_duration"),
+            order=params.get("order", "cyclic"),
+            seed=params.get("seed"),
+            reinforcer_duration=params.get("reinforcer_duration"),
+        )
     if stype == "Multiple":
         comp_list: list[Schedule] = [
             build_schedule_from_spec(c) for c in params["components"]

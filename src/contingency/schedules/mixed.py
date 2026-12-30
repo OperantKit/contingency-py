@@ -36,12 +36,17 @@ Ferster, C. B., & Skinner, B. F. (1957). *Schedules of reinforcement*
 from __future__ import annotations
 
 from collections.abc import Sequence
-from typing import Any
+from typing import Any, Literal
 
 from contingency.entities import Outcome, ResponseEvent
 from contingency.errors import ScheduleConfigError
 from contingency.interfaces import Schedule
-from contingency.schedules._rust import component_specs, compound_schedule
+from contingency.schedules._rust import component_specs, compound_schedule, core_too_old
+from contingency.schedules.sequence import (
+    _validate_component_duration,
+    _validate_order,
+    _validate_reinforcer_duration,
+)
 
 __all__ = ["Mixed"]
 
@@ -70,7 +75,7 @@ class Mixed:
     Two or more independent component schedules alternate on
     reinforcement, with no distinctive stimuli exposed to the subject.
     Exactly one component is active at a time; responses route only
-    to that component. When the active component produces a
+    to that component. By default, when the active component produces a
     reinforcer, the primary reinforcer is delivered and the active
     index advances (wrapping to 0 after the last component).
 
@@ -79,6 +84,10 @@ class Mixed:
     components:
         Two or more schedules, each satisfying the
         :class:`~contingency.interfaces.Schedule` protocol.
+    component_duration, order, seed, reinforcer_duration:
+        When the components change, in what order, and how long the clocks
+        stop after a reinforcer, as in
+        :class:`~contingency.schedules.Multiple`.
 
     Notes
     -----
@@ -105,16 +114,66 @@ class Mixed:
     reinforcement* (pp. 623-626). Appleton-Century-Crofts.
     """
 
-    __slots__ = ("_components", "_rust")
+    __slots__ = (
+        "_components",
+        "_component_duration",
+        "_order",
+        "_seed",
+        "_reinforcer_duration",
+        "_rust",
+    )
 
-    def __init__(self, components: Sequence[Schedule]) -> None:
+    def __init__(
+        self,
+        components: Sequence[Schedule],
+        *,
+        component_duration: float | None = None,
+        order: Literal["cyclic", "random"] = "cyclic",
+        seed: int | None = None,
+        reinforcer_duration: float | Sequence[float] | None = None,
+    ) -> None:
         self._components: list[Schedule] = _validate_components(components)
-        self._rust: Any = compound_schedule(self._rust_spec(), needs_state=True)
+        self._component_duration = _validate_component_duration(component_duration)
+        self._order = _validate_order(order, seed)
+        self._seed = seed
+        self._reinforcer_duration = _validate_reinforcer_duration(
+            reinforcer_duration, len(self._components)
+        )
+        self._rust: Any = self._build_rust()
+
+    def _build_rust(self) -> Any:
+        rust = compound_schedule(self._rust_spec(), needs_state=True)
+        if (
+            self._component_duration is not None
+            or self._order != "cyclic"
+            or self._reinforcer_duration is not None
+        ) and "random_order" not in rust.state():
+            raise core_too_old(
+                "Mixed ignores component_duration, order and reinforcer_duration"
+            )
+        return rust
 
     @property
     def n_components(self) -> int:
         """Number of component schedules."""
         return len(self._components)
+
+    @property
+    def component_duration(self) -> float | None:
+        """Time each component stays in force, or ``None`` (the component
+        changes after each reinforcement)."""
+        return self._component_duration
+
+    @property
+    def order(self) -> str:
+        """``"cyclic"`` or ``"random"``."""
+        return self._order
+
+    @property
+    def reinforcer_duration(self) -> tuple[float, ...] | None:
+        """How long the clocks stop after a reinforcer of each component,
+        or ``None`` (they do not stop)."""
+        return self._reinforcer_duration
 
     @property
     def active_index(self) -> int:
@@ -123,7 +182,16 @@ class Mixed:
 
     def _rust_spec(self) -> dict[str, Any]:
         specs = component_specs("Mixed", self._components)
-        return {"type": "Mixed", "params": {"components": specs}}
+        params: dict[str, Any] = {"components": specs}
+        if self._component_duration is not None:
+            params["component_duration"] = self._component_duration
+        if self._order != "cyclic":
+            params["order"] = self._order
+        if self._seed is not None:
+            params["seed"] = self._seed
+        if self._reinforcer_duration is not None:
+            params["reinforcer_duration"] = list(self._reinforcer_duration)
+        return {"type": "Mixed", "params": params}
 
     @property
     def engine(self) -> str:
@@ -136,4 +204,4 @@ class Mixed:
     def reset(self) -> None:
         for component in self._components:
             component.reset()
-        self._rust = compound_schedule(self._rust_spec(), needs_state=True)
+        self._rust = self._build_rust()

@@ -1,0 +1,665 @@
+{
+  "name": "components",
+  "description": "The @components annotation: duration and order of the components of Mult and Mix, and the time of the reinforcers left out by @reinforcer(clock_resume=\"post_consumption\"). The parameters the schedules have no setting for are refused.",
+  "cases": [
+    {
+      "id": "mult_duration",
+      "input": "Mult(FI 5-s, EXT) @components(duration=60-s)",
+      "spec": {
+        "type": "Multiple",
+        "params": {
+          "components": [
+            {
+              "type": "FI",
+              "params": {
+                "interval": 5.0
+              }
+            },
+            {
+              "type": "EXT",
+              "params": {}
+            }
+          ],
+          "stimuli": [
+            "s0",
+            "s1"
+          ],
+          "component_duration": 60.0
+        }
+      }
+    },
+    {
+      "id": "mix_duration",
+      "input": "Mix(FI 5-s, EXT) @components(duration=60-s)",
+      "spec": {
+        "type": "Mixed",
+        "params": {
+          "components": [
+            {
+              "type": "FI",
+              "params": {
+                "interval": 5.0
+              }
+            },
+            {
+              "type": "EXT",
+              "params": {}
+            }
+          ],
+          "component_duration": 60.0
+        }
+      }
+    },
+    {
+      "id": "duration_in_minutes",
+      "input": "Mult(FI 5-s, EXT) @components(duration=3-min)",
+      "spec": {
+        "type": "Multiple",
+        "params": {
+          "components": [
+            {
+              "type": "FI",
+              "params": {
+                "interval": 5.0
+              }
+            },
+            {
+              "type": "EXT",
+              "params": {}
+            }
+          ],
+          "stimuli": [
+            "s0",
+            "s1"
+          ],
+          "component_duration": 180.0
+        }
+      }
+    },
+    {
+      "id": "duration_without_a_unit",
+      "input": "Mult(FI 5-s, EXT) @components(duration=60)",
+      "spec": {
+        "type": "Multiple",
+        "params": {
+          "components": [
+            {
+              "type": "FI",
+              "params": {
+                "interval": 5.0
+              }
+            },
+            {
+              "type": "EXT",
+              "params": {}
+            }
+          ],
+          "stimuli": [
+            "s0",
+            "s1"
+          ],
+          "component_duration": 60.0
+        }
+      }
+    },
+    {
+      "id": "order_fixed_is_the_default",
+      "input": "Mult(FR 2, FR 3) @components(order=\"fixed\")",
+      "spec": {
+        "type": "Multiple",
+        "params": {
+          "components": [
+            {
+              "type": "FR",
+              "params": {
+                "n": 2
+              }
+            },
+            {
+              "type": "FR",
+              "params": {
+                "n": 3
+              }
+            }
+          ],
+          "stimuli": [
+            "s0",
+            "s1"
+          ]
+        }
+      }
+    },
+    {
+      "id": "order_random",
+      "input": "Mult(FR 2, FR 3) @components(order=\"random\")",
+      "spec": {
+        "type": "Multiple",
+        "params": {
+          "components": [
+            {
+              "type": "FR",
+              "params": {
+                "n": 2
+              }
+            },
+            {
+              "type": "FR",
+              "params": {
+                "n": 3
+              }
+            }
+          ],
+          "stimuli": [
+            "s0",
+            "s1"
+          ],
+          "order": "random"
+        }
+      }
+    },
+    {
+      "id": "before_the_schedule",
+      "input": "@components(duration=60-s, order=\"random\")\nMix(FI 5-s, EXT)",
+      "spec": {
+        "type": "Mixed",
+        "params": {
+          "components": [
+            {
+              "type": "FI",
+              "params": {
+                "interval": 5.0
+              }
+            },
+            {
+              "type": "EXT",
+              "params": {}
+            }
+          ],
+          "component_duration": 60.0,
+          "order": "random"
+        }
+      }
+    },
+    {
+      "id": "random_order_takes_its_seed_last",
+      "input": "@algorithm(\"fleshler-hoffman\", seed=7)\nMult(VI 30-s, VI 60-s) @components(duration=60-s, order=\"random\")",
+      "spec": {
+        "type": "Multiple",
+        "params": {
+          "components": [
+            {
+              "type": "VI",
+              "params": {
+                "mean_interval": 30.0,
+                "seed": 7
+              }
+            },
+            {
+              "type": "VI",
+              "params": {
+                "mean_interval": 60.0,
+                "seed": 8
+              }
+            }
+          ],
+          "stimuli": [
+            "s0",
+            "s1"
+          ],
+          "component_duration": 60.0,
+          "order": "random",
+          "seed": 9
+        }
+      }
+    },
+    {
+      "id": "inside_a_chain",
+      "input": "Chain(FR 1, Mult(FR 2, FR 3) @components(duration=60-s))",
+      "spec": {
+        "type": "Chained",
+        "params": {
+          "components": [
+            {
+              "type": "FR",
+              "params": {
+                "n": 1
+              }
+            },
+            {
+              "type": "Multiple",
+              "params": {
+                "components": [
+                  {
+                    "type": "FR",
+                    "params": {
+                      "n": 2
+                    }
+                  },
+                  {
+                    "type": "FR",
+                    "params": {
+                      "n": 3
+                    }
+                  }
+                ],
+                "stimuli": [
+                  "s0",
+                  "s1"
+                ],
+                "component_duration": 60.0
+              }
+            }
+          ],
+          "stimuli": [
+            "s0",
+            "s1"
+          ]
+        }
+      }
+    },
+    {
+      "id": "on_a_chain_that_holds_one",
+      "input": "@components(duration=60-s)\nChain(FR 1, Mult(FR 2, FR 3))",
+      "spec": {
+        "type": "Chained",
+        "params": {
+          "components": [
+            {
+              "type": "FR",
+              "params": {
+                "n": 1
+              }
+            },
+            {
+              "type": "Multiple",
+              "params": {
+                "components": [
+                  {
+                    "type": "FR",
+                    "params": {
+                      "n": 2
+                    }
+                  },
+                  {
+                    "type": "FR",
+                    "params": {
+                      "n": 3
+                    }
+                  }
+                ],
+                "stimuli": [
+                  "s0",
+                  "s1"
+                ],
+                "component_duration": 60.0
+              }
+            }
+          ],
+          "stimuli": [
+            "s0",
+            "s1"
+          ]
+        }
+      }
+    },
+    {
+      "id": "only_the_one_it_is_written_on",
+      "input": "Mult(Mix(FR 2, FR 3), EXT) @components(duration=60-s)",
+      "spec": {
+        "type": "Multiple",
+        "params": {
+          "components": [
+            {
+              "type": "Mixed",
+              "params": {
+                "components": [
+                  {
+                    "type": "FR",
+                    "params": {
+                      "n": 2
+                    }
+                  },
+                  {
+                    "type": "FR",
+                    "params": {
+                      "n": 3
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "type": "EXT",
+              "params": {}
+            }
+          ],
+          "stimuli": [
+            "s0",
+            "s1"
+          ],
+          "component_duration": 60.0
+        }
+      }
+    },
+    {
+      "id": "one_for_each",
+      "input": "Mult(Mix(FR 2, FR 3) @components(duration=5-s), EXT) @components(duration=60-s)",
+      "spec": {
+        "type": "Multiple",
+        "params": {
+          "components": [
+            {
+              "type": "Mixed",
+              "params": {
+                "components": [
+                  {
+                    "type": "FR",
+                    "params": {
+                      "n": 2
+                    }
+                  },
+                  {
+                    "type": "FR",
+                    "params": {
+                      "n": 3
+                    }
+                  }
+                ],
+                "component_duration": 5.0
+              }
+            },
+            {
+              "type": "EXT",
+              "params": {}
+            }
+          ],
+          "stimuli": [
+            "s0",
+            "s1"
+          ],
+          "component_duration": 60.0
+        }
+      }
+    },
+    {
+      "id": "reinforcer_time_left_out",
+      "input": "@reinforcer(\"food\", duration=4-s, clock_resume=\"post_consumption\")\nMult(FI 5-s, EXT) @components(duration=60-s)",
+      "spec": {
+        "type": "Multiple",
+        "params": {
+          "components": [
+            {
+              "type": "FI",
+              "params": {
+                "interval": 5.0
+              }
+            },
+            {
+              "type": "EXT",
+              "params": {}
+            }
+          ],
+          "stimuli": [
+            "s0",
+            "s1"
+          ],
+          "component_duration": 60.0,
+          "reinforcer_duration": 4.0
+        }
+      }
+    },
+    {
+      "id": "reinforcer_on_the_schedule",
+      "input": "Mix(FI 5-s, FI 9-s) @components(duration=60-s) @reinforcer(\"food\", duration=4-s, clock_resume=\"post_consumption\")",
+      "spec": {
+        "type": "Mixed",
+        "params": {
+          "components": [
+            {
+              "type": "FI",
+              "params": {
+                "interval": 5.0
+              }
+            },
+            {
+              "type": "FI",
+              "params": {
+                "interval": 9.0
+              }
+            }
+          ],
+          "component_duration": 60.0,
+          "reinforcer_duration": 4.0
+        }
+      }
+    },
+    {
+      "id": "reinforcer_of_each_component",
+      "input": "Mult(FI 5-s @reinforcer(\"food\", duration=2-s, clock_resume=\"post_consumption\"), FI 5-s @reinforcer(\"food\", duration=6-s, clock_resume=\"post_consumption\")) @components(duration=60-s)",
+      "spec": {
+        "type": "Multiple",
+        "params": {
+          "components": [
+            {
+              "type": "FI",
+              "params": {
+                "interval": 5.0
+              }
+            },
+            {
+              "type": "FI",
+              "params": {
+                "interval": 5.0
+              }
+            }
+          ],
+          "stimuli": [
+            "s0",
+            "s1"
+          ],
+          "component_duration": 60.0,
+          "reinforcer_duration": [
+            2.0,
+            6.0
+          ]
+        }
+      }
+    },
+    {
+      "id": "the_nearest_reinforcer_decides",
+      "input": "@reinforcer(\"food\", duration=4-s, clock_resume=\"post_consumption\")\nMult(FI 5-s, FI 5-s @reinforcer(\"water\", duration=9-s, clock_resume=\"delivery\")) @components(duration=60-s)",
+      "spec": {
+        "type": "Multiple",
+        "params": {
+          "components": [
+            {
+              "type": "FI",
+              "params": {
+                "interval": 5.0
+              }
+            },
+            {
+              "type": "FI",
+              "params": {
+                "interval": 5.0
+              }
+            }
+          ],
+          "stimuli": [
+            "s0",
+            "s1"
+          ],
+          "component_duration": 60.0,
+          "reinforcer_duration": [
+            4.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "id": "extinction_needs_no_reinforcer",
+      "input": "Mult(FI 5-s @reinforcer(\"food\", duration=4-s, clock_resume=\"post_consumption\"), EXT) @components(duration=60-s)",
+      "spec": {
+        "type": "Multiple",
+        "params": {
+          "components": [
+            {
+              "type": "FI",
+              "params": {
+                "interval": 5.0
+              }
+            },
+            {
+              "type": "EXT",
+              "params": {}
+            }
+          ],
+          "stimuli": [
+            "s0",
+            "s1"
+          ],
+          "component_duration": 60.0,
+          "reinforcer_duration": [
+            4.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "id": "clock_resume_at_delivery",
+      "input": "@reinforcer(\"food\", duration=4-s, clock_resume=\"delivery\")\nMult(FI 5-s, EXT) @components(duration=60-s)",
+      "spec": {
+        "type": "Multiple",
+        "params": {
+          "components": [
+            {
+              "type": "FI",
+              "params": {
+                "interval": 5.0
+              }
+            },
+            {
+              "type": "EXT",
+              "params": {}
+            }
+          ],
+          "stimuli": [
+            "s0",
+            "s1"
+          ],
+          "component_duration": 60.0
+        }
+      }
+    },
+    {
+      "id": "clock_resume_without_components",
+      "input": "@reinforcer(\"food\", duration=4-s, clock_resume=\"post_consumption\")\nMult(FI 5-s, EXT)",
+      "spec": {
+        "type": "Multiple",
+        "params": {
+          "components": [
+            {
+              "type": "FI",
+              "params": {
+                "interval": 5.0
+              }
+            },
+            {
+              "type": "EXT",
+              "params": {}
+            }
+          ],
+          "stimuli": [
+            "s0",
+            "s1"
+          ]
+        }
+      }
+    },
+    {
+      "id": "limited_hold_before_the_schedule",
+      "input": "@reinforcer(\"food\", duration=4-s, clock_resume=\"post_consumption\")\nLH = 2s\nMult(FI 5-s, EXT) @components(duration=60-s)",
+      "spec": {
+        "type": "Multiple",
+        "params": {
+          "components": [
+            {
+              "type": "LimitedHold",
+              "params": {
+                "inner": {
+                  "type": "FI",
+                  "params": {
+                    "interval": 5.0
+                  }
+                },
+                "hold": 2.0
+              }
+            },
+            {
+              "type": "EXT",
+              "params": {}
+            }
+          ],
+          "stimuli": [
+            "s0",
+            "s1"
+          ],
+          "component_duration": 60.0,
+          "reinforcer_duration": 4.0
+        }
+      }
+    },
+    {
+      "id": "max_in_a_row",
+      "input": "Mult(FI 5-s, EXT) @components(order=\"random\", max_in_a_row=2)",
+      "error": "SpecUnrepresentable"
+    },
+    {
+      "id": "per_session",
+      "input": "Mult(FI 5-s, EXT) @components(duration=60-s, per_session=12)",
+      "error": "SpecUnrepresentable"
+    },
+    {
+      "id": "at_end",
+      "input": "Mult(FI 5-s, EXT) @components(duration=60-s, at_end=\"finish\")",
+      "error": "SpecUnrepresentable"
+    },
+    {
+      "id": "unobtained",
+      "input": "Mult(FI 5-s, EXT) @components(duration=60-s, unobtained=\"keep\")",
+      "error": "SpecUnrepresentable"
+    },
+    {
+      "id": "blackout",
+      "input": "Mult(FI 5-s, EXT, BO=20-s) @components(duration=60-s)",
+      "error": "SpecUnrepresentable"
+    },
+    {
+      "id": "two_inside",
+      "input": "@components(duration=60-s)\nConc(Mult(FR 2, FR 3), Mult(FR 4, FR 5))",
+      "error": "SpecUnrepresentable"
+    },
+    {
+      "id": "reinforcer_time_inside_a_chain",
+      "input": "@reinforcer(\"food\", duration=4-s, clock_resume=\"post_consumption\")\nChain(FR 1, Mult(FR 2, FR 3) @components(duration=60-s))",
+      "error": "SpecUnrepresentable"
+    },
+    {
+      "id": "reinforcer_inside_a_component",
+      "input": "Mult(Tand(FR 2, FI 5-s @reinforcer(\"food\", duration=4-s, clock_resume=\"post_consumption\")), EXT) @components(duration=60-s)",
+      "error": "SpecUnrepresentable"
+    },
+    {
+      "id": "two_reinforcers",
+      "input": "@reinforcer(\"food\", duration=4-s, clock_resume=\"post_consumption\")\n@reinforcer(\"water\")\nMult(FI 5-s, EXT) @components(duration=60-s)",
+      "error": "SpecUnrepresentable"
+    },
+    {
+      "id": "duration_without_a_unit_under_a_clock_in_minutes",
+      "input": "@clock(unit=\"min\")\nMult(FI 5-s, EXT) @components(duration=1)",
+      "error": "SpecUnrepresentable"
+    }
+  ]
+}

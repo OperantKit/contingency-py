@@ -1096,7 +1096,73 @@ def define_fixtures() -> list[tuple[Path, FixtureSpec]]:
         )
     )
 
+    # Mult(FI 5-s, EXT) @components(duration=60-s).
+    multiple_timed = FixtureSpec(
+        name="multiple-component-duration",
+        description=(
+            "Multiple FI(5), EXT changing every 60: extinction ends at 120 "
+            "although it delivers no reinforcer. A response at the moment "
+            "of a change belongs to the next component, so the interval that "
+            "ran out at 60 reinforces at the return, at 120."
+        ),
+        schedule={
+            "type": "Multiple",
+            "params": {
+                "components": [
+                    {"type": "FI", "params": {"interval": 5.0}},
+                    {"type": "EXT", "params": {}},
+                ],
+                "stimuli": ["s0", "s1"],
+                "component_duration": 60.0,
+            },
+        },
+    )
+    for t in range(1, 186):
+        multiple_timed.add(
+            now=float(t), event={"time": float(t), "operandum": "main"}
+        )
+    fixtures.append(
+        (
+            CONFORMANCE_DIR / "compound" / "multiple_component_duration.json",
+            multiple_timed,
+        )
+    )
+
     # --- Compound: Mixed ----------------------------------------------
+
+    # Mix(FI 5-s, EXT, FI 3-s) @components(duration=10-s, order="random")
+    # with a 4-s reinforcer left out.
+    mixed_random = FixtureSpec(
+        name="mixed-random-order-reinforcer-duration-seed7",
+        description=(
+            "Mixed FI(5), EXT, FI(3) changing every 10 in a random order "
+            "(seed 7), with the clocks stopped for the 4 of each reinforcer."
+        ),
+        schedule={
+            "type": "Mixed",
+            "params": {
+                "components": [
+                    {"type": "FI", "params": {"interval": 5.0}},
+                    {"type": "EXT", "params": {}},
+                    {"type": "FI", "params": {"interval": 3.0}},
+                ],
+                "component_duration": 10.0,
+                "order": "random",
+                "seed": 7,
+                "reinforcer_duration": 4.0,
+            },
+        },
+    )
+    for t in range(1, 201):
+        mixed_random.add(
+            now=float(t), event={"time": float(t), "operandum": "main"}
+        )
+    fixtures.append(
+        (
+            CONFORMANCE_DIR / "compound" / "mixed_random_order_seeded_7.json",
+            mixed_random,
+        )
+    )
 
     mixed = FixtureSpec(
         name="mixed-fr2-fr3",

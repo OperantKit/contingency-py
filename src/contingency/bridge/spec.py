@@ -27,6 +27,12 @@ Spec conventions
 * ``Percentile.target`` is lower-case ``"irt"``.
 * ``Concurrent`` keys are ``c0``, ``c1``, ...; ``Multiple`` / ``Chained``
   stimuli are ``s0``, ``s1``, ...
+* ``@components(duration=, order=)`` is written on its ``Multiple`` /
+  ``Mixed`` as ``component_duration`` and ``order`` (``"random"``;
+  ``"fixed"`` is the default and is left out), and the duration of a
+  ``@reinforcer`` with ``clock_resume="post_consumption"`` as
+  ``reinforcer_duration`` (one number, or one per component when they
+  differ).
 * ``Conc`` directional COD ``COD(a->b)=x`` is written as
   ``cod_directional: [{"from": "c<a-1>", "to": "c<b-1>", "cod": x}, ...]``
   in source order; per-component ``PUNISH(k)=S`` is written as
@@ -72,6 +78,9 @@ These raise :class:`SpecUnrepresentableError` (a
   has no blackout; ``BO=0`` on ``Mult`` / ``Mix`` is written as no ``BO``);
   ``Overlay`` with a ``target`` other than ``all`` / ``changeover``;
 * any other combinator parameter the spec has no key for;
+* the parameters of ``@components`` other than ``duration`` and ``order``,
+  and ``clock_resume="post_consumption"`` with ``@components`` on a
+  ``Mult`` / ``Mix`` that is not the whole schedule;
 * ``Pctl`` with a target other than ``IRT``;
 * ``Adj`` with target ``delay`` or ``amount``;
 * the declaration form ``MTS(samples=...)``.
@@ -92,9 +101,9 @@ from contingency.bridge import (
     _adj_numeric,
     _algorithm,
     _algorithm_scope,
+    _alternation_kwargs,
     _aversive_magnitude,
     _aversive_time_param,
-    _check_components,
     _check_go_nogo_params,
     _check_program_blackout,
     _fleshler_hoffman_kwargs,
@@ -106,6 +115,7 @@ from contingency.bridge import (
     _scaled_time,
     _trial_based_time,
 )
+from contingency.bridge.components import annotate, components_of, in_program, take
 from contingency.bridge.program_decls import apply_program_decls
 from contingency.errors import ScheduleConfigError, SpecUnrepresentableError
 from contingency.schedules.trial_based import _correction_spec
@@ -172,13 +182,21 @@ def to_spec(ast_node: Any, *, time_unit_seconds: float = 1.0) -> Spec:
 
     if isinstance(ast_node, Program):
         _check_program_blackout(ast_node)
-        _check_components(ast_node.program_annotations)
         schedule = apply_program_decls(ast_node)
-        with _algorithm(_algorithm_scope(ast_node.program_annotations)):
+        with (
+            components_of(ast_node.program_annotations, schedule),
+            _algorithm(_algorithm_scope(ast_node.program_annotations)),
+        ):
+            annotate(ast_node.program_annotations, schedule)
             return recurse(schedule)
 
+    if not in_program():
+        # An expression on its own is a whole schedule.
+        with components_of((), ast_node):
+            return recurse(ast_node)
+
     if isinstance(ast_node, AnnotatedSchedule):
-        _check_components(ast_node.annotations)
+        annotate(ast_node.annotations, ast_node.expr)
         with _algorithm(_algorithm_scope(ast_node.annotations)):
             return recurse(ast_node.expr)
 
@@ -191,7 +209,7 @@ def to_spec(ast_node: Any, *, time_unit_seconds: float = 1.0) -> Spec:
         raise ScheduleConfigError(f"unknown Special kind: {ast_node.kind!r}")
 
     if isinstance(ast_node, Compound):
-        return _compound_spec(ast_node, recurse, t)
+        return _compound_spec(ast_node, recurse, t, time_unit_seconds)
 
     if isinstance(ast_node, Modifier):
         return _modifier_spec(ast_node, recurse, t)
@@ -298,11 +316,13 @@ _COMPOUND_PARAMS: dict[str, frozenset[str]] = {
 }
 
 
-def _compound_spec(node: Any, recurse: Any, t: Any) -> Spec:
+def _compound_spec(node: Any, recurse: Any, t: Any, time_unit_seconds: float) -> Spec:
     from contingency_dsl.ast import Compound, CompoundParam, DirectionalCOD
     from contingency_dsl.enums import Combinator
 
     combinator = node.combinator
+    # Before the components, which may hold a Mult or Mix too.
+    presentation = take() if combinator in (Combinator.MULT, Combinator.MIX) else None
     components = [recurse(c) for c in node.components]
     params = dict(node.params or {})
     if combinator.value in ("Mult", "Mix") and _is_zero_param(params.get("BO")):
@@ -377,13 +397,18 @@ def _compound_spec(node: Any, recurse: Any, t: Any) -> Spec:
             stype,
             components=components,
             stimuli=[f"s{i}" for i in range(len(components))],
+            **_alternation_kwargs(presentation, time_unit_seconds),
         )
 
     if combinator is Combinator.TAND:
         return _spec("Tandem", components=components)
 
     if combinator is Combinator.MIX:
-        return _spec("Mixed", components=components)
+        return _spec(
+            "Mixed",
+            components=components,
+            **_alternation_kwargs(presentation, time_unit_seconds),
+        )
 
     if combinator is Combinator.OVERLAY:
         if len(components) != 2:

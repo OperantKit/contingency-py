@@ -35,7 +35,9 @@ conformance/
 │   ├── chained_fr2_fr3.json
 │   ├── chained_fr2_fi5.json
 │   ├── multiple_fr_fr.json
+│   ├── multiple_component_duration.json
 │   ├── multiple_reinforcer_duration.json
+│   ├── mixed_random_order_seeded_7.json
 │   ├── mixed_fr2_fr3.json
 │   ├── tandem_fr_fr.json
 │   ├── alternative_fr_ft.json

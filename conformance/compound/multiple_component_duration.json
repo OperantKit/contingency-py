@@ -1,0 +1,2548 @@
+{
+  "description": "Multiple FI(5), EXT changing every 60: extinction ends at 120 although it delivers no reinforcer. A response at the moment of a change belongs to the next component, so the interval that ran out at 60 reinforces at the return, at 120.",
+  "name": "multiple-component-duration",
+  "schedule": {
+    "params": {
+      "component_duration": 60.0,
+      "components": [
+        {
+          "params": {
+            "interval": 5.0
+          },
+          "type": "FI"
+        },
+        {
+          "params": {},
+          "type": "EXT"
+        }
+      ],
+      "stimuli": [
+        "s0",
+        "s1"
+      ]
+    },
+    "type": "Multiple"
+  },
+  "steps": [
+    {
+      "event": {
+        "operandum": "main",
+        "time": 1.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s0"
+        },
+        "reinforced": false
+      },
+      "now": 1.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 2.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s0"
+        },
+        "reinforced": false
+      },
+      "now": 2.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 3.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s0"
+        },
+        "reinforced": false
+      },
+      "now": 3.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 4.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s0"
+        },
+        "reinforced": false
+      },
+      "now": 4.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 5.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s0"
+        },
+        "reinforced": true,
+        "reinforcer": {
+          "label": "SR+",
+          "magnitude": 1.0,
+          "time": 5.0
+        }
+      },
+      "now": 5.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 6.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s0"
+        },
+        "reinforced": false
+      },
+      "now": 6.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 7.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s0"
+        },
+        "reinforced": false
+      },
+      "now": 7.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 8.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s0"
+        },
+        "reinforced": false
+      },
+      "now": 8.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 9.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s0"
+        },
+        "reinforced": false
+      },
+      "now": 9.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 10.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s0"
+        },
+        "reinforced": true,
+        "reinforcer": {
+          "label": "SR+",
+          "magnitude": 1.0,
+          "time": 10.0
+        }
+      },
+      "now": 10.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 11.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s0"
+        },
+        "reinforced": false
+      },
+      "now": 11.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 12.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s0"
+        },
+        "reinforced": false
+      },
+      "now": 12.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 13.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s0"
+        },
+        "reinforced": false
+      },
+      "now": 13.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 14.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s0"
+        },
+        "reinforced": false
+      },
+      "now": 14.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 15.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s0"
+        },
+        "reinforced": true,
+        "reinforcer": {
+          "label": "SR+",
+          "magnitude": 1.0,
+          "time": 15.0
+        }
+      },
+      "now": 15.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 16.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s0"
+        },
+        "reinforced": false
+      },
+      "now": 16.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 17.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s0"
+        },
+        "reinforced": false
+      },
+      "now": 17.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 18.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s0"
+        },
+        "reinforced": false
+      },
+      "now": 18.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 19.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s0"
+        },
+        "reinforced": false
+      },
+      "now": 19.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 20.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s0"
+        },
+        "reinforced": true,
+        "reinforcer": {
+          "label": "SR+",
+          "magnitude": 1.0,
+          "time": 20.0
+        }
+      },
+      "now": 20.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 21.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s0"
+        },
+        "reinforced": false
+      },
+      "now": 21.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 22.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s0"
+        },
+        "reinforced": false
+      },
+      "now": 22.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 23.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s0"
+        },
+        "reinforced": false
+      },
+      "now": 23.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 24.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s0"
+        },
+        "reinforced": false
+      },
+      "now": 24.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 25.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s0"
+        },
+        "reinforced": true,
+        "reinforcer": {
+          "label": "SR+",
+          "magnitude": 1.0,
+          "time": 25.0
+        }
+      },
+      "now": 25.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 26.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s0"
+        },
+        "reinforced": false
+      },
+      "now": 26.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 27.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s0"
+        },
+        "reinforced": false
+      },
+      "now": 27.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 28.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s0"
+        },
+        "reinforced": false
+      },
+      "now": 28.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 29.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s0"
+        },
+        "reinforced": false
+      },
+      "now": 29.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 30.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s0"
+        },
+        "reinforced": true,
+        "reinforcer": {
+          "label": "SR+",
+          "magnitude": 1.0,
+          "time": 30.0
+        }
+      },
+      "now": 30.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 31.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s0"
+        },
+        "reinforced": false
+      },
+      "now": 31.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 32.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s0"
+        },
+        "reinforced": false
+      },
+      "now": 32.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 33.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s0"
+        },
+        "reinforced": false
+      },
+      "now": 33.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 34.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s0"
+        },
+        "reinforced": false
+      },
+      "now": 34.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 35.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s0"
+        },
+        "reinforced": true,
+        "reinforcer": {
+          "label": "SR+",
+          "magnitude": 1.0,
+          "time": 35.0
+        }
+      },
+      "now": 35.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 36.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s0"
+        },
+        "reinforced": false
+      },
+      "now": 36.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 37.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s0"
+        },
+        "reinforced": false
+      },
+      "now": 37.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 38.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s0"
+        },
+        "reinforced": false
+      },
+      "now": 38.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 39.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s0"
+        },
+        "reinforced": false
+      },
+      "now": 39.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 40.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s0"
+        },
+        "reinforced": true,
+        "reinforcer": {
+          "label": "SR+",
+          "magnitude": 1.0,
+          "time": 40.0
+        }
+      },
+      "now": 40.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 41.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s0"
+        },
+        "reinforced": false
+      },
+      "now": 41.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 42.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s0"
+        },
+        "reinforced": false
+      },
+      "now": 42.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 43.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s0"
+        },
+        "reinforced": false
+      },
+      "now": 43.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 44.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s0"
+        },
+        "reinforced": false
+      },
+      "now": 44.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 45.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s0"
+        },
+        "reinforced": true,
+        "reinforcer": {
+          "label": "SR+",
+          "magnitude": 1.0,
+          "time": 45.0
+        }
+      },
+      "now": 45.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 46.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s0"
+        },
+        "reinforced": false
+      },
+      "now": 46.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 47.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s0"
+        },
+        "reinforced": false
+      },
+      "now": 47.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 48.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s0"
+        },
+        "reinforced": false
+      },
+      "now": 48.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 49.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s0"
+        },
+        "reinforced": false
+      },
+      "now": 49.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 50.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s0"
+        },
+        "reinforced": true,
+        "reinforcer": {
+          "label": "SR+",
+          "magnitude": 1.0,
+          "time": 50.0
+        }
+      },
+      "now": 50.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 51.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s0"
+        },
+        "reinforced": false
+      },
+      "now": 51.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 52.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s0"
+        },
+        "reinforced": false
+      },
+      "now": 52.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 53.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s0"
+        },
+        "reinforced": false
+      },
+      "now": 53.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 54.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s0"
+        },
+        "reinforced": false
+      },
+      "now": 54.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 55.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s0"
+        },
+        "reinforced": true,
+        "reinforcer": {
+          "label": "SR+",
+          "magnitude": 1.0,
+          "time": 55.0
+        }
+      },
+      "now": 55.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 56.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s0"
+        },
+        "reinforced": false
+      },
+      "now": 56.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 57.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s0"
+        },
+        "reinforced": false
+      },
+      "now": 57.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 58.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s0"
+        },
+        "reinforced": false
+      },
+      "now": 58.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 59.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s0"
+        },
+        "reinforced": false
+      },
+      "now": 59.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 60.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s1"
+        },
+        "reinforced": false
+      },
+      "now": 60.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 61.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s1"
+        },
+        "reinforced": false
+      },
+      "now": 61.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 62.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s1"
+        },
+        "reinforced": false
+      },
+      "now": 62.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 63.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s1"
+        },
+        "reinforced": false
+      },
+      "now": 63.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 64.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s1"
+        },
+        "reinforced": false
+      },
+      "now": 64.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 65.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s1"
+        },
+        "reinforced": false
+      },
+      "now": 65.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 66.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s1"
+        },
+        "reinforced": false
+      },
+      "now": 66.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 67.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s1"
+        },
+        "reinforced": false
+      },
+      "now": 67.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 68.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s1"
+        },
+        "reinforced": false
+      },
+      "now": 68.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 69.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s1"
+        },
+        "reinforced": false
+      },
+      "now": 69.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 70.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s1"
+        },
+        "reinforced": false
+      },
+      "now": 70.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 71.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s1"
+        },
+        "reinforced": false
+      },
+      "now": 71.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 72.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s1"
+        },
+        "reinforced": false
+      },
+      "now": 72.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 73.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s1"
+        },
+        "reinforced": false
+      },
+      "now": 73.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 74.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s1"
+        },
+        "reinforced": false
+      },
+      "now": 74.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 75.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s1"
+        },
+        "reinforced": false
+      },
+      "now": 75.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 76.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s1"
+        },
+        "reinforced": false
+      },
+      "now": 76.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 77.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s1"
+        },
+        "reinforced": false
+      },
+      "now": 77.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 78.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s1"
+        },
+        "reinforced": false
+      },
+      "now": 78.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 79.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s1"
+        },
+        "reinforced": false
+      },
+      "now": 79.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 80.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s1"
+        },
+        "reinforced": false
+      },
+      "now": 80.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 81.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s1"
+        },
+        "reinforced": false
+      },
+      "now": 81.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 82.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s1"
+        },
+        "reinforced": false
+      },
+      "now": 82.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 83.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s1"
+        },
+        "reinforced": false
+      },
+      "now": 83.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 84.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s1"
+        },
+        "reinforced": false
+      },
+      "now": 84.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 85.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s1"
+        },
+        "reinforced": false
+      },
+      "now": 85.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 86.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s1"
+        },
+        "reinforced": false
+      },
+      "now": 86.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 87.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s1"
+        },
+        "reinforced": false
+      },
+      "now": 87.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 88.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s1"
+        },
+        "reinforced": false
+      },
+      "now": 88.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 89.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s1"
+        },
+        "reinforced": false
+      },
+      "now": 89.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 90.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s1"
+        },
+        "reinforced": false
+      },
+      "now": 90.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 91.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s1"
+        },
+        "reinforced": false
+      },
+      "now": 91.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 92.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s1"
+        },
+        "reinforced": false
+      },
+      "now": 92.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 93.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s1"
+        },
+        "reinforced": false
+      },
+      "now": 93.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 94.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s1"
+        },
+        "reinforced": false
+      },
+      "now": 94.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 95.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s1"
+        },
+        "reinforced": false
+      },
+      "now": 95.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 96.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s1"
+        },
+        "reinforced": false
+      },
+      "now": 96.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 97.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s1"
+        },
+        "reinforced": false
+      },
+      "now": 97.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 98.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s1"
+        },
+        "reinforced": false
+      },
+      "now": 98.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 99.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s1"
+        },
+        "reinforced": false
+      },
+      "now": 99.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 100.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s1"
+        },
+        "reinforced": false
+      },
+      "now": 100.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 101.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s1"
+        },
+        "reinforced": false
+      },
+      "now": 101.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 102.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s1"
+        },
+        "reinforced": false
+      },
+      "now": 102.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 103.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s1"
+        },
+        "reinforced": false
+      },
+      "now": 103.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 104.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s1"
+        },
+        "reinforced": false
+      },
+      "now": 104.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 105.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s1"
+        },
+        "reinforced": false
+      },
+      "now": 105.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 106.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s1"
+        },
+        "reinforced": false
+      },
+      "now": 106.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 107.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s1"
+        },
+        "reinforced": false
+      },
+      "now": 107.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 108.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s1"
+        },
+        "reinforced": false
+      },
+      "now": 108.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 109.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s1"
+        },
+        "reinforced": false
+      },
+      "now": 109.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 110.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s1"
+        },
+        "reinforced": false
+      },
+      "now": 110.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 111.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s1"
+        },
+        "reinforced": false
+      },
+      "now": 111.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 112.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s1"
+        },
+        "reinforced": false
+      },
+      "now": 112.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 113.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s1"
+        },
+        "reinforced": false
+      },
+      "now": 113.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 114.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s1"
+        },
+        "reinforced": false
+      },
+      "now": 114.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 115.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s1"
+        },
+        "reinforced": false
+      },
+      "now": 115.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 116.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s1"
+        },
+        "reinforced": false
+      },
+      "now": 116.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 117.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s1"
+        },
+        "reinforced": false
+      },
+      "now": 117.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 118.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s1"
+        },
+        "reinforced": false
+      },
+      "now": 118.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 119.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s1"
+        },
+        "reinforced": false
+      },
+      "now": 119.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 120.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s0"
+        },
+        "reinforced": true,
+        "reinforcer": {
+          "label": "SR+",
+          "magnitude": 1.0,
+          "time": 120.0
+        }
+      },
+      "now": 120.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 121.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s0"
+        },
+        "reinforced": false
+      },
+      "now": 121.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 122.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s0"
+        },
+        "reinforced": false
+      },
+      "now": 122.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 123.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s0"
+        },
+        "reinforced": false
+      },
+      "now": 123.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 124.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s0"
+        },
+        "reinforced": false
+      },
+      "now": 124.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 125.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s0"
+        },
+        "reinforced": true,
+        "reinforcer": {
+          "label": "SR+",
+          "magnitude": 1.0,
+          "time": 125.0
+        }
+      },
+      "now": 125.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 126.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s0"
+        },
+        "reinforced": false
+      },
+      "now": 126.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 127.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s0"
+        },
+        "reinforced": false
+      },
+      "now": 127.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 128.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s0"
+        },
+        "reinforced": false
+      },
+      "now": 128.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 129.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s0"
+        },
+        "reinforced": false
+      },
+      "now": 129.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 130.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s0"
+        },
+        "reinforced": true,
+        "reinforcer": {
+          "label": "SR+",
+          "magnitude": 1.0,
+          "time": 130.0
+        }
+      },
+      "now": 130.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 131.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s0"
+        },
+        "reinforced": false
+      },
+      "now": 131.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 132.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s0"
+        },
+        "reinforced": false
+      },
+      "now": 132.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 133.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s0"
+        },
+        "reinforced": false
+      },
+      "now": 133.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 134.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s0"
+        },
+        "reinforced": false
+      },
+      "now": 134.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 135.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s0"
+        },
+        "reinforced": true,
+        "reinforcer": {
+          "label": "SR+",
+          "magnitude": 1.0,
+          "time": 135.0
+        }
+      },
+      "now": 135.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 136.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s0"
+        },
+        "reinforced": false
+      },
+      "now": 136.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 137.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s0"
+        },
+        "reinforced": false
+      },
+      "now": 137.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 138.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s0"
+        },
+        "reinforced": false
+      },
+      "now": 138.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 139.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s0"
+        },
+        "reinforced": false
+      },
+      "now": 139.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 140.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s0"
+        },
+        "reinforced": true,
+        "reinforcer": {
+          "label": "SR+",
+          "magnitude": 1.0,
+          "time": 140.0
+        }
+      },
+      "now": 140.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 141.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s0"
+        },
+        "reinforced": false
+      },
+      "now": 141.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 142.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s0"
+        },
+        "reinforced": false
+      },
+      "now": 142.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 143.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s0"
+        },
+        "reinforced": false
+      },
+      "now": 143.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 144.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s0"
+        },
+        "reinforced": false
+      },
+      "now": 144.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 145.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s0"
+        },
+        "reinforced": true,
+        "reinforcer": {
+          "label": "SR+",
+          "magnitude": 1.0,
+          "time": 145.0
+        }
+      },
+      "now": 145.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 146.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s0"
+        },
+        "reinforced": false
+      },
+      "now": 146.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 147.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s0"
+        },
+        "reinforced": false
+      },
+      "now": 147.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 148.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s0"
+        },
+        "reinforced": false
+      },
+      "now": 148.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 149.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s0"
+        },
+        "reinforced": false
+      },
+      "now": 149.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 150.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s0"
+        },
+        "reinforced": true,
+        "reinforcer": {
+          "label": "SR+",
+          "magnitude": 1.0,
+          "time": 150.0
+        }
+      },
+      "now": 150.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 151.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s0"
+        },
+        "reinforced": false
+      },
+      "now": 151.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 152.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s0"
+        },
+        "reinforced": false
+      },
+      "now": 152.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 153.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s0"
+        },
+        "reinforced": false
+      },
+      "now": 153.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 154.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s0"
+        },
+        "reinforced": false
+      },
+      "now": 154.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 155.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s0"
+        },
+        "reinforced": true,
+        "reinforcer": {
+          "label": "SR+",
+          "magnitude": 1.0,
+          "time": 155.0
+        }
+      },
+      "now": 155.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 156.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s0"
+        },
+        "reinforced": false
+      },
+      "now": 156.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 157.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s0"
+        },
+        "reinforced": false
+      },
+      "now": 157.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 158.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s0"
+        },
+        "reinforced": false
+      },
+      "now": 158.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 159.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s0"
+        },
+        "reinforced": false
+      },
+      "now": 159.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 160.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s0"
+        },
+        "reinforced": true,
+        "reinforcer": {
+          "label": "SR+",
+          "magnitude": 1.0,
+          "time": 160.0
+        }
+      },
+      "now": 160.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 161.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s0"
+        },
+        "reinforced": false
+      },
+      "now": 161.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 162.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s0"
+        },
+        "reinforced": false
+      },
+      "now": 162.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 163.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s0"
+        },
+        "reinforced": false
+      },
+      "now": 163.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 164.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s0"
+        },
+        "reinforced": false
+      },
+      "now": 164.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 165.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s0"
+        },
+        "reinforced": true,
+        "reinforcer": {
+          "label": "SR+",
+          "magnitude": 1.0,
+          "time": 165.0
+        }
+      },
+      "now": 165.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 166.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s0"
+        },
+        "reinforced": false
+      },
+      "now": 166.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 167.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s0"
+        },
+        "reinforced": false
+      },
+      "now": 167.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 168.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s0"
+        },
+        "reinforced": false
+      },
+      "now": 168.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 169.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s0"
+        },
+        "reinforced": false
+      },
+      "now": 169.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 170.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s0"
+        },
+        "reinforced": true,
+        "reinforcer": {
+          "label": "SR+",
+          "magnitude": 1.0,
+          "time": 170.0
+        }
+      },
+      "now": 170.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 171.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s0"
+        },
+        "reinforced": false
+      },
+      "now": 171.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 172.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s0"
+        },
+        "reinforced": false
+      },
+      "now": 172.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 173.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s0"
+        },
+        "reinforced": false
+      },
+      "now": 173.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 174.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s0"
+        },
+        "reinforced": false
+      },
+      "now": 174.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 175.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s0"
+        },
+        "reinforced": true,
+        "reinforcer": {
+          "label": "SR+",
+          "magnitude": 1.0,
+          "time": 175.0
+        }
+      },
+      "now": 175.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 176.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s0"
+        },
+        "reinforced": false
+      },
+      "now": 176.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 177.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s0"
+        },
+        "reinforced": false
+      },
+      "now": 177.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 178.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s0"
+        },
+        "reinforced": false
+      },
+      "now": 178.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 179.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s0"
+        },
+        "reinforced": false
+      },
+      "now": 179.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 180.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s1"
+        },
+        "reinforced": false
+      },
+      "now": 180.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 181.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s1"
+        },
+        "reinforced": false
+      },
+      "now": 181.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 182.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s1"
+        },
+        "reinforced": false
+      },
+      "now": 182.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 183.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s1"
+        },
+        "reinforced": false
+      },
+      "now": 183.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 184.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s1"
+        },
+        "reinforced": false
+      },
+      "now": 184.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 185.0
+      },
+      "expect": {
+        "meta": {
+          "current_component": "s1"
+        },
+        "reinforced": false
+      },
+      "now": 185.0
+    }
+  ]
+}

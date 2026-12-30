@@ -15,6 +15,7 @@ from typing import Any
 
 import pytest
 from contingency_dsl import analyze, parse
+from contingency_dsl.annotations.stimulus.extension import StimulusExtension
 from contingency_dsl.annotations.temporal.extension import TemporalExtension
 from contingency_dsl.extensions import ExtensionRegistry
 
@@ -27,8 +28,9 @@ CORPUS = ROOT / "conformance" / "dsl"
 SPEC_BUILDER = ROOT / "src" / "contingency" / "conformance" / "spec.py"
 ERRORS = {"SpecUnrepresentable": SpecUnrepresentableError}
 FLOAT_TOL = 1e-9
-# ``@algorithm`` is an annotation, so the parser needs its extension.
-_REGISTRY = ExtensionRegistry.build(TemporalExtension())
+# ``@algorithm`` and ``@components`` are temporal annotations and
+# ``@reinforcer`` a stimulus one; the parser needs their extensions.
+_REGISTRY = ExtensionRegistry.build(StimulusExtension(), TemporalExtension())
 
 
 def _cases() -> list[tuple[str, dict[str, Any]]]:
