@@ -261,6 +261,13 @@
     },
     {
       "kind": "deterministic",
+      "path": "compound/mixed_unobtained_cancel.json",
+      "sha256": "dcb09e0aca1fa1d763fbcf620410e9c22530d24563f7de6a385edfd332dd82d2",
+      "steps": 50,
+      "type": "Mixed"
+    },
+    {
+      "kind": "deterministic",
       "path": "compound/multiple_component_duration.json",
       "sha256": "2c1361d4b75c422be7f0c385e0e30c11e2141b5cbcb6a921870e216e6d2612b7",
       "steps": 185,
@@ -271,6 +278,13 @@
       "path": "compound/multiple_fr_fr.json",
       "sha256": "4db11845fe4df41ac410869ad11c49aea25bfcfd1b72085886faba0ac10ffdd9",
       "steps": 6,
+      "type": "Multiple"
+    },
+    {
+      "kind": "stochastic",
+      "path": "compound/multiple_limits_seeded_3.json",
+      "sha256": "2ca234a743a3c4ee18d35d1da13513236fff925ef980d5e896bd72c28957319d",
+      "steps": 91,
       "type": "Multiple"
     },
     {

@@ -37,7 +37,9 @@ conformance/
 │   ├── multiple_fr_fr.json
 │   ├── multiple_component_duration.json
 │   ├── multiple_reinforcer_duration.json
+│   ├── multiple_limits_seeded_3.json
 │   ├── mixed_random_order_seeded_7.json
+│   ├── mixed_unobtained_cancel.json
 │   ├── mixed_fr2_fr3.json
 │   ├── tandem_fr_fr.json
 │   ├── alternative_fr_ft.json

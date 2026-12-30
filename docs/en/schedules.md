@@ -65,9 +65,41 @@ The first component lasts 14 s: 10 s and a reinforcer of 4 s. Extinction has no 
 - `Mult(FI 5-s @reinforcer("food", duration=2-s, clock_resume="post_consumption"), ...)` sets the time of the reinforcers for one component. The nearest `@reinforcer` decides.
 - A component whose interval has run out when its time is over reinforces the first response at its return.
 - `clock_resume="post_consumption"` needs the `Mult` or `Mix` to be the whole schedule. Without `@components` it is ignored.
-- `max_in_a_row`, `per_session`, `at_end`, and `unobtained` raise `ScheduleConfigError`.
 
-`Multiple` and `Mixed` take the same settings as `component_duration`, `order`, `seed`, and `reinforcer_duration`.
+More settings of `@components`, and the blackout:
+
+| Written | Effect |
+|---|---|
+| `max_in_a_row=2` (with `order="random"`) | The same component comes at most twice in a row. |
+| `per_session=12` | Each component is presented 12 times. A random order draws them without replacement. After the last one no component is in force and `meta` has `finished`; ending the session is up to the caller. The `Mult` or `Mix` must be the whole schedule. |
+| `at_end="finish"` | A component whose time is over during a delay of reinforcement (the `FT` of `Tand(VI 57-s, FT 3-s)`) goes on until the reinforcer is over. The default, `"cut"`, ends it at once, and the rest of the delay runs when it comes back. |
+| `unobtained="cancel"` | A reinforcer that was set up and not obtained is cancelled at the end of the component. The default, `"keep"`, holds it for the return. |
+| `Mult(..., BO=20-s)` | A blackout of 20 s separates the components. Every clock stops, a response has no effect, and `meta` has `blackout`. |
+
+`at_end="finish"` and `unobtained="cancel"` raise `ScheduleConfigError` for a component that cannot tell whether a reinforcer is set up, such as a second-order schedule. `at_end="finish"` also does with a `@reinforcer(duration=)` that does not stop the clock.
+
+This is the multiple schedule of Podlesnik et al. (2006), with food of 2 s as an example:
+
+```python
+from contingency_dsl import parse
+from contingency_dsl.annotations import StimulusExtension, TemporalExtension
+from contingency_dsl.extensions import ExtensionRegistry
+from contingency import from_dsl
+
+registry = ExtensionRegistry.build(StimulusExtension(), TemporalExtension())
+source = """
+@reinforcer("food", duration=2-s, clock_resume="post_consumption")
+Mult(VI 60-s, Tand(VI 59.5-s, FT 0.5-s), Tand(VI 57-s, FT 3-s), BO=20-s)
+  @components(duration=60-s, order="random", max_in_a_row=2, per_session=12,
+              at_end="finish", unobtained="keep")
+"""
+schedule = from_dsl(parse(source, extensions=registry))
+print(schedule.blackout, schedule.per_session)  # 20.0 12
+```
+
+`Multiple` and `Mixed` take the same settings as `component_duration`, `order`, `seed`, `reinforcer_duration`, `max_in_a_row`, `per_session`, `at_end`, `unobtained`, and `blackout`.
+
+Podlesnik, C. A., Jimenez-Gomez, C., Ward, R. D., & Shahan, T. A. (2006). Resistance to change of responding maintained by unsignaled delays to reinforcement: A response-bout analysis. *Journal of the Experimental Analysis of Behavior*, 85(3), 329-347. https://doi.org/10.1901/jeab.2006.47-05
 
 ## Building a schedule
 
@@ -83,7 +115,7 @@ from contingency.bridge import from_dsl
 
 What `from_dsl` does with some expressions:
 
-- **Parameters the engine does not read.** A `BO` greater than zero, for example, raises `ScheduleConfigError` instead of being dropped. So does `Pctl` with a target other than `IRT`.
+- **Parameters the engine does not read.** `BO` on a `Chain`, for example, raises `ScheduleConfigError` instead of being dropped. So does `Pctl` with a target other than `IRT`.
 - **`MTS(..., correction=true)`** repeats an incorrect trial after the ITI until it is answered correctly, and `correction=N` at most `N` times. The sample, the comparison positions, and the correct operandum stay the same.
 - **`MTS(...) LH 10-s`** limits the time to choose. It is the same as `MTS(..., LH=10-s)`.
 - **`Lag n` and `Lag(n, length=k)`** compare units of `k` responses by the operanda they were emitted on. On a single operandum, a `Lag n` with `n >= 1` therefore stops reinforcing from the second unit on.

@@ -1128,6 +1128,87 @@ def define_fixtures() -> list[tuple[Path, FixtureSpec]]:
         )
     )
 
+    # Mult(Tand(FI 5-s, FT 3-s), EXT, BO=3-s) @components(duration=6-s,
+    # order="random", max_in_a_row=2, per_session=4, at_end="finish")
+    multiple_limits = FixtureSpec(
+        name="multiple-limits-finish-blackout-seed3",
+        description=(
+            "Multiple tandem FI(5) FT(3), EXT of 6 each, separated by a "
+            "blackout of 3: four presentations of each in a random order "
+            "(seed 3), the same one at most twice in a row. A delay in "
+            "progress at the end is finished, with the reinforcer of 2, "
+            "which is left out of the times."
+        ),
+        schedule={
+            "type": "Multiple",
+            "params": {
+                "components": [
+                    {
+                        "type": "Tandem",
+                        "params": {
+                            "components": [
+                                {"type": "FI", "params": {"interval": 5.0}},
+                                {"type": "FT", "params": {"interval": 3.0}},
+                            ]
+                        },
+                    },
+                    {"type": "EXT", "params": {}},
+                ],
+                "stimuli": ["s0", "s1"],
+                "component_duration": 6.0,
+                "order": "random",
+                "seed": 3,
+                "max_in_a_row": 2,
+                "per_session": 4,
+                "at_end": "finish",
+                "reinforcer_duration": 2.0,
+                "blackout": 3.0,
+            },
+        },
+    )
+    for t in range(0, 91):
+        multiple_limits.add(
+            now=float(t), event={"time": float(t), "operandum": "main"}
+        )
+    fixtures.append(
+        (
+            CONFORMANCE_DIR / "compound" / "multiple_limits_seeded_3.json",
+            multiple_limits,
+        )
+    )
+
+    # Mix(FI 5-s, EXT) @components(duration=10-s, unobtained="cancel")
+    mixed_cancel = FixtureSpec(
+        name="mixed-unobtained-cancel",
+        description=(
+            "Mixed FI(5), EXT changing every 10. No response comes before "
+            "11, so the reinforcer set up at 5 is cancelled at 10, and the "
+            "next interval runs from the return at 20."
+        ),
+        schedule={
+            "type": "Mixed",
+            "params": {
+                "components": [
+                    {"type": "FI", "params": {"interval": 5.0}},
+                    {"type": "EXT", "params": {}},
+                ],
+                "component_duration": 10.0,
+                "unobtained": "cancel",
+            },
+        },
+    )
+    for t in range(1, 51):
+        mixed_cancel.add(
+            now=float(t),
+            event={"time": float(t), "operandum": "main"} if t >= 11 else None,
+        )
+    fixtures.append(
+        (
+            CONFORMANCE_DIR / "compound" / "mixed_unobtained_cancel.json",
+            mixed_cancel,
+        )
+    )
+
     # --- Compound: Mixed ----------------------------------------------
 
     # Mix(FI 5-s, EXT, FI 3-s) @components(duration=10-s, order="random")

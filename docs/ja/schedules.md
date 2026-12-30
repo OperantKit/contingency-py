@@ -65,9 +65,41 @@ print([t for t in range(1, 45) if components[t] != components[t - 1]])  # [14, 2
 - `Mult(FI 5-s @reinforcer("food", duration=2-s, clock_resume="post_consumption"), ...)` と書くと、成分ごとに強化子の時間を決められます。一番近い `@reinforcer` に従います。
 - 成分の時間が来たときに間隔が満ちていれば、次にその成分へ戻った最初の反応を強化します。
 - `clock_resume="post_consumption"` は、`Mult`・`Mix` がスケジュールの全体であるときだけ使えます。`@components` が無ければ無視します。
-- `max_in_a_row`・`per_session`・`at_end`・`unobtained` は `ScheduleConfigError` にします。
 
-`Multiple` と `Mixed` のクラスでは、同じ設定を `component_duration`・`order`・`seed`・`reinforcer_duration` で渡します。
+`@components` のほかの設定と、暗期:
+
+| 書き方 | 働き |
+|---|---|
+| `max_in_a_row=2` (`order="random"` のとき) | 同じ成分は続けて 2 回までしか出ません。 |
+| `per_session=12` | 成分ごとに 12 回出します。無作為の順なら、戻さずに引きます。最後の回が終わると、どの成分も働かず、`meta` に `finished` が入ります。セッションを終えるのは呼び出し側です。`Mult`・`Mix` がスケジュールの全体であるときだけ使えます。 |
+| `at_end="finish"` | 強化の遅延 (`Tand(VI 57-s, FT 3-s)` の `FT`) の途中で成分の時間が来たら、強化子が終わるまで成分を続けます。既定の `"cut"` ではその場で替わり、遅延の残りは次に戻ったときに進みます。 |
+| `unobtained="cancel"` | 用意されたまま得られていない強化子を、成分の終わりに取り消します。既定の `"keep"` では、次に戻るまで取っておきます。 |
+| `Mult(..., BO=20-s)` | 成分のあいだに 20 秒の暗期を入れます。その間は時計がすべて止まり、反応は効かず、`meta` に `blackout` が入ります。 |
+
+強化子が用意されているかを答えられない成分 (二次スケジュールなど) があると、`at_end="finish"` と `unobtained="cancel"` は `ScheduleConfigError` になります。`at_end="finish"` は、時計を止めない `@reinforcer(duration=)` と一緒に書いたときも同じです。
+
+次は Podlesnik ら (2006) の多元スケジュールです。餌の 2 秒は例です。
+
+```python
+from contingency_dsl import parse
+from contingency_dsl.annotations import StimulusExtension, TemporalExtension
+from contingency_dsl.extensions import ExtensionRegistry
+from contingency import from_dsl
+
+registry = ExtensionRegistry.build(StimulusExtension(), TemporalExtension())
+source = """
+@reinforcer("food", duration=2-s, clock_resume="post_consumption")
+Mult(VI 60-s, Tand(VI 59.5-s, FT 0.5-s), Tand(VI 57-s, FT 3-s), BO=20-s)
+  @components(duration=60-s, order="random", max_in_a_row=2, per_session=12,
+              at_end="finish", unobtained="keep")
+"""
+schedule = from_dsl(parse(source, extensions=registry))
+print(schedule.blackout, schedule.per_session)  # 20.0 12
+```
+
+`Multiple` と `Mixed` のクラスでは、同じ設定を `component_duration`・`order`・`seed`・`reinforcer_duration`・`max_in_a_row`・`per_session`・`at_end`・`unobtained`・`blackout` で渡します。
+
+Podlesnik, C. A., Jimenez-Gomez, C., Ward, R. D., & Shahan, T. A. (2006). Resistance to change of responding maintained by unsignaled delays to reinforcement: A response-bout analysis. *Journal of the Experimental Analysis of Behavior*, 85(3), 329-347. https://doi.org/10.1901/jeab.2006.47-05
 
 ## スケジュールの組み立て方
 
@@ -83,7 +115,7 @@ from contingency.bridge import from_dsl
 
 `from_dsl` での式の扱い:
 
-- **エンジンが読まない引数。** 0 より大きい `BO` などは、捨てずに `ScheduleConfigError` にします。`IRT` 以外を対象にした `Pctl` も同じです。
+- **エンジンが読まない引数。** `Chain` に書いた `BO` などは、捨てずに `ScheduleConfigError` にします。`IRT` 以外を対象にした `Pctl` も同じです。
 - **`MTS(..., correction=true)`** は、誤答した試行を ITI の後に正答するまで繰り返します。`correction=N` なら最大 `N` 回です。見本・比較刺激の並び・正解は変わりません。
 - **`MTS(...) LH 10-s`** は、選択の制限時間を決めます。`MTS(..., LH=10-s)` と同じです。
 - **`Lag n` と `Lag(n, length=k)`** は、`k` 個の反応の単位を、反応したオペランダムの並びで比べます。そのため、オペランダムが 1 つだけなら `n >= 1` の `Lag n` は 2 つ目の単位から強化しません。
