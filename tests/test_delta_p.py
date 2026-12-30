@@ -471,7 +471,7 @@ def test_the_component_object_is_not_stepped_by_the_compound() -> None:
     reason=(
         "as a component of Alternative or Conjunctive, a compound reinforcer "
         "resets DeltaP, so its draws start again from the beginning of the "
-        "sequence (as RT and VT components do); whether a component should "
+        "sequence; whether a component should "
         "keep drawing is not decided yet"
     ),
 )

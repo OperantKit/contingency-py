@@ -57,6 +57,13 @@ reinforcer:
   from the preceding reinforcement", Ferster & Skinner, 1957, chapter 2).
   VI and RI take the next interval of their series. When the component
   itself reinforced, its own step has already done this.
+- VR takes the next ratio of its series and counts it from the reinforcer
+  ("a random series of ratios", chapter 2). RR goes on with its draws.
+- VT and RT take the next interval of their series and time it from the
+  next step.
+- Progressive ratio: its own reinforcer raises the requirement; after a
+  reinforcer of the other component the requirement stays. Either way the
+  count starts again from the reinforcer.
 - Nested `Alternative` and `Conjunctive`: the same for their components.
 - Every other schedule: `reset()`.
 

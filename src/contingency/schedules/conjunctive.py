@@ -30,8 +30,8 @@ each maintains its own internal state (identical to
 reinforcement is emitted **only when both components would reinforce
 on the same step**. In that case both start their next cycle: interval
 components (FI, VI, RI, with or without a limited hold) time their next
-interval from the reinforcer, and every other component returns to its
-post-construction state.
+interval from the reinforcer, VR, RR, VT and RT go on with their series,
+a progressive ratio keeps the requirement it has reached, and every other component returns to its post-construction state.
 
 This mirrors the historical CONJ definition — "a response is
 reinforced only after two requirements have been met" (Ferster &

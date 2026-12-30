@@ -57,6 +57,11 @@ fn step(now, event):
   the preceding reinforcement", Ferster & Skinner, 1957, 第 2 章)。VI と
   RI は系列の次の間隔を取る。コンポーネント自身が強化したときは、その
   step で済んでいる。
+- VR は系列の次の比率を取り、強化から数える ("a random series of ratios",
+  第 2 章)。RR は抽選を続ける。
+- VT・RT は系列の次の間隔を取り、次の step から計る。
+- 累進比率: 自身の強化で要求数が 1 段上がり、相手のコンポーネントの強化では
+  変わらない。どちらでも反応は強化から数え直す。
 - 入れ子の `Alternative` と `Conjunctive`: その成分に同じことをする。
 - ほかのスケジュール: `reset()`。
 
