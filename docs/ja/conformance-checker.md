@@ -2,7 +2,7 @@
 
 [English](../en/conformance-checker.md)
 
-contingency-py を入れると ([README](../../README.ja.md) の「インストール」を参照)、適合性 fixture と `contingency-conformance` コマンドも入ります。強化スケジュールの実装であれば、どの言語で書いたものでも、同じ 46 個の fixture に照らして検算できます。
+contingency-py を入れると ([README](../../README.ja.md) の「インストール」を参照)、適合性 fixture と `contingency-conformance` コマンドも入ります。強化スケジュールの実装であれば、どの言語で書いたものでも、同じ 70 個の fixture に照らして検算できます。
 
 ```bash
 contingency-conformance list                    # fixture・種別・スケジュール型・step 数
