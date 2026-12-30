@@ -119,6 +119,8 @@ runtime generator, so it raises :class:`ScheduleConfigError` on a VI / VR
 ``seed`` starts a fresh sequence and is not checked against the outer
 one, so an explicit inner seed can repeat a seed the outer sequence also
 hands out. Without the annotation seeds stay ``None``.
+``@components`` (how ``Mult`` / ``Mix`` presents its components) raises
+:class:`ScheduleConfigError`: the runtime does not follow it.
 Other annotations and param declarations are ignored.
 
 :func:`to_spec` (in :mod:`contingency.bridge.spec`) translates the same
@@ -270,6 +272,16 @@ def _whole_number(value: Any, field: str, *, minimum: int | None = None) -> int:
             f"@algorithm {field!r} must be >= {minimum}, got {value!r}"
         )
     return number
+
+
+def _check_components(annotations: Any) -> None:
+    """Reject ``@components``: the runtime changes the components of
+    ``Mult`` / ``Mix`` after each reinforcer, whatever it declares."""
+    if any(a.keyword == "components" for a in annotations):
+        raise ScheduleConfigError(
+            "@components: the runtime changes components only after a reinforcer; "
+            "running the schedule would silently drop the declared presentation"
+        )
 
 
 def _algorithm_scope(annotations: Any) -> _AlgorithmScope | None:
@@ -433,13 +445,15 @@ def from_dsl(
 
     if isinstance(ast_node, Program):
         _check_program_blackout(ast_node)
+        _check_components(ast_node.program_annotations)
         schedule = apply_program_decls(ast_node)
         with _algorithm(_algorithm_scope(ast_node.program_annotations)):
             return from_dsl(schedule, time_unit_seconds=time_unit_seconds)
 
     if isinstance(ast_node, AnnotatedSchedule):
-        # Only @algorithm affects the runtime schedule; other annotations
-        # are metadata.
+        # Only @algorithm affects the runtime schedule. @components would,
+        # and is refused; other annotations are metadata.
+        _check_components(ast_node.annotations)
         with _algorithm(_algorithm_scope(ast_node.annotations)):
             return from_dsl(ast_node.expr, time_unit_seconds=time_unit_seconds)
 
