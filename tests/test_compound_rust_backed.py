@@ -229,8 +229,14 @@ class _Custom:
         lambda c: Concurrent({"a": FR(1), "b": FR(2)}, punish_changeover=c),
         lambda c: Multiple([FR(2), Tandem([FR(1), c])]),
     ],
-    ids=["Alternative", "Multiple", "Timeout", "Concurrent-punish", "Concurrent-changeover",
-         "nested"],
+    ids=[
+        "Alternative",
+        "Multiple",
+        "Timeout",
+        "Concurrent-punish",
+        "Concurrent-changeover",
+        "nested",
+    ],
 )
 def test_a_component_written_in_python_is_rejected(build: Callable[[Any], Any]) -> None:
     with pytest.raises(ScheduleConfigError, match="run on the Rust engine"):
@@ -308,3 +314,23 @@ def test_stepping_a_component_after_wrapping_does_not_affect_the_compound() -> N
     fr.step(1.0, ResponseEvent(time=1.0))
     assert not alt.step(1.0, ResponseEvent(time=1.0)).reinforced
     assert alt.step(2.0, ResponseEvent(time=2.0)).reinforced
+
+
+def test_classes_nest_past_the_depth_of_json_text() -> None:
+    schedule: Any = FR(1)
+    for _ in range(150):
+        schedule = Alternative(FR(9), schedule)
+    assert schedule.step(1.0, ResponseEvent(1.0)).reinforced
+
+
+def test_a_spec_nests_past_the_recursion_limit() -> None:
+    spec: dict[str, Any] = {"type": "FR", "params": {"n": 2}}
+    for _ in range(5_000):
+        spec = {
+            "type": "Tandem",
+            "params": {"components": [{"type": "FR", "params": {"n": 1}}, spec]},
+        }
+    schedule = engine.from_spec(spec)
+    assert not schedule.step(1.0, ResponseEvent(1.0)).reinforced
+    schedule.reset()
+    assert not schedule.step(0.0).reinforced

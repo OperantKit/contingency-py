@@ -12,7 +12,7 @@ build-backend = "maturin"
 
 [project]
 name = "operantkit-contingency-core"
-version = "0.1.7"
+version = "0.1.8"
 description = "contingency-rs reinforcement contingency engine as the contingency_core Python extension module."
 requires-python = ">=3.11"
 readme = "README.md"
