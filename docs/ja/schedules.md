@@ -198,7 +198,7 @@ Fantino, E. (1969). Choice and rate of reinforcement. *Journal of the Experiment
 
 ## 装置
 
-`contingency.hw` は `Apparatus` インタフェースと、仮想の装置、シリアル接続 (`pyserial` が必要)、ハードウェア・イン・ザ・ループ (HIL) 試験装置向けの TCP 接続を持ちます。
+`contingency.hw` は `Apparatus` インタフェースと、仮想の装置、シリアル接続 (`pyserial` が必要)、別のプログラムとして動く装置 (ハードウェア・イン・ザ・ループ (HIL) 試験装置など) 向けの TCP 接続を持ちます。TCP 接続の `HilBridgeApparatus` は、contingency-rs の[装置との通信形式](https://github.com/OperantKit/contingency-rs/blob/main/docs/ja/apparatus-wire.md)で話します。スケジュールは Python が動かし、装置は反応を知らせて強化子を提示します。contingency-rs の `contingency-hil --port 7788 --operandum left --responses script.jsonl` は、機材を使わないそのような装置です。反応は台本のファイルから出し、台本が無ければ反応は出ません。反応の `time` は装置の時計の値なので、スケジュールには自分の時刻を渡します: `schedule.step(now, ResponseEvent(now, response.operandum))`。
 
 ## 乱数
 

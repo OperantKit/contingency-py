@@ -16,8 +16,8 @@ Backends
   ``hw-serial`` optional dependency. Not re-exported at the top level
   of :mod:`contingency` so the base package stays importable without
   pyserial installed.
-* :class:`HilBridgeApparatus` — TCP/JSONL bridge for Hardware-In-the-Loop
-  test rigs (typically paired with ``contingency-rs``).
+* :class:`HilBridgeApparatus` — an apparatus in another program, over TCP,
+  such as ``contingency-hil`` of contingency-rs.
 
 No retry / reconnection logic lives in this layer; session runners can
 compose those behaviours around a backend.

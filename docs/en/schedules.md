@@ -198,7 +198,7 @@ Fantino, E. (1969). Choice and rate of reinforcement. *Journal of the Experiment
 
 ## Devices
 
-`contingency.hw` has an `Apparatus` interface with a virtual backend, a serial backend (needs `pyserial`), and a TCP backend for a hardware-in-the-loop (HIL) test rig.
+`contingency.hw` has an `Apparatus` interface with a virtual backend, a serial backend (needs `pyserial`), and a TCP backend for an apparatus in another program, such as a hardware-in-the-loop (HIL) test rig. The TCP backend, `HilBridgeApparatus`, speaks the [apparatus wire format](https://github.com/OperantKit/contingency-rs/blob/main/docs/en/apparatus-wire.md) of contingency-rs: Python runs the schedule, and the apparatus reports responses and presents reinforcers. `contingency-hil --port 7788 --operandum left --responses script.jsonl` of contingency-rs is such an apparatus without hardware; the responses come from the script, without which there are none. The `time` of a response is on the clock of the apparatus; step the schedule with your own time, `schedule.step(now, ResponseEvent(now, response.operandum))`.
 
 ## Random numbers
 
