@@ -39,6 +39,40 @@ The components of a concurrent schedule are named `c0`, `c1`, … in the order t
 
 **Concurrent schedules handle the changeover delay (COD)** — the time after a switch between operanda (levers, keys) during which no response is reinforced — and hold an arranged reinforcer until the next response on its operandum. When reinforcers of several components fall on the same step, they are delivered one per step instead of being lost.
 
+## Leaving the time of the reinforcers out
+
+An interval begins at the preceding reinforcer. When food is presented for 4 s, those 4 s are part of the next interval unless `clock_resume` says otherwise:
+
+```python
+from contingency_dsl import parse
+from contingency_dsl.annotations import StimulusExtension
+from contingency_dsl.extensions import ExtensionRegistry
+from contingency import ResponseEvent, from_dsl
+
+registry = ExtensionRegistry.build(StimulusExtension())
+source = """
+@reinforcer("food", duration=4-s, clock_resume="post_consumption")
+FI 5-s
+"""
+schedule = from_dsl(parse(source, extensions=registry))
+print([t for t in range(30) if schedule.step(t, ResponseEvent(t)).reinforced])  # [5, 14, 23]
+```
+
+The next interval begins when the food ends, so the reinforcers are 9 s apart instead of 5 s.
+
+| `clock_resume` | The next interval is timed from |
+|---|---|
+| `"delivery"`, or not written | the delivery of the reinforcer |
+| `"post_consumption"` | the end of the reinforcer, `duration` after its delivery |
+| `"availability"` | the moment the reinforcer became available: the end of the preceding interval (Cumming & Schoenfeld, 1958) |
+
+- It sets `timing` and `reinforcer_duration` of `FI`, `VI`, `FT`, `VT` and `RT`. `Mult` and `Mix` stop all of their components instead.
+- In `Conc`, a reinforcer stops only the clock of its own component. Write `@reinforcer` on each component, or once for all of them.
+- A schedule whose clock cannot be stopped (`RI`, `DRO`, `DRL`, a timeout, `MTS` and others) is an error, unless a `Mult` or `Mix` stops it.
+- The parts of the other compounds share one reinforcer. Write `@reinforcer` on the whole compound; parts that differ are an error.
+
+Cumming, W. W., & Schoenfeld, W. N. (1958). Behavior under extended exposure to a high-value fixed interval reinforcement schedule. *Journal of the Experimental Analysis of Behavior*, 1(3), 245-263. https://doi.org/10.1901/jeab.1958.1-245
+
 ## When the components of a multiple schedule change
 
 By default, `Mult` and `Mix` change components after each reinforcer, so `Mult(FI 5-s, EXT)` stays in extinction once it gets there. `@components` changes them by time, in the order written or at random (`order="random"`). With `clock_resume="post_consumption"`, the time of the reinforcers is not counted.
@@ -64,7 +98,7 @@ The first component lasts 14 s: 10 s and a reinforcer of 4 s. Extinction has no 
 
 - `Mult(FI 5-s @reinforcer("food", duration=2-s, clock_resume="post_consumption"), ...)` sets the time of the reinforcers for one component. The nearest `@reinforcer` decides.
 - A component whose interval has run out when its time is over reinforces the first response at its return.
-- `clock_resume="post_consumption"` needs the `Mult` or `Mix` to be the whole schedule. Without `@components` it is ignored.
+- Without `@components`, the time of the reinforcers is left out too.
 
 More settings of `@components`, and the blackout:
 

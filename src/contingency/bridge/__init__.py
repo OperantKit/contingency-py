@@ -101,9 +101,9 @@ mapped to runtime constructor kwargs inside :func:`_from_aversive`.
 ``IdentifierRef`` and the trial-based wrapper raise
 :class:`ScheduleConfigError` — they are not yet implemented.
 
-``Program`` nodes translate via ``program.schedule``. Two
-annotations affect the runtime schedule, ``@algorithm`` and
-``@components``. ``@algorithm(name, n=N, seed=S)`` applies to the program
+``Program`` nodes translate via ``program.schedule``. Three
+annotations affect the runtime schedule: ``@algorithm``, ``@components``
+and ``@reinforcer``. ``@algorithm(name, n=N, seed=S)`` applies to the program
 (program-level) or to the schedule it is attached to (schedule-level), and
 an inner annotation overrides only the fields it sets. ``seed`` seeds every stochastic schedule in
 scope (VI / VR / VT, RI / RR / RT, MTS, GoNoGo), assigning ``S``,
@@ -130,13 +130,19 @@ inside what it is written on. A random order takes its seed after the
 components have taken theirs. ``per_session`` needs the ``Mult`` or ``Mix``
 to be the whole schedule, and ``at_end="finish"`` raises
 :class:`ScheduleConfigError` with a ``@reinforcer(duration=)`` that does
-not stop the clock. With
-``@components``, ``@reinforcer(duration=,
-clock_resume="post_consumption")`` becomes ``reinforcer_duration``: the
-time of the reinforcers is not part of ``duration`` or of the intervals.
-The nearest ``@reinforcer`` decides for each component, and the ``Mult``
-or ``Mix`` must be the whole schedule. Without ``@components``,
-``clock_resume`` is ignored.
+not stop the clock.
+
+``@reinforcer(duration=, clock_resume=)`` says when the clock runs again
+after a reinforcer (:mod:`contingency.bridge.reinforcer_time`).
+``"post_consumption"`` leaves the duration of the reinforcer out:
+``reinforcer_duration`` of ``FI``, ``VI``, ``FT``, ``VT`` and ``RT``, or of
+the outermost ``Mult`` / ``Mix``, which stops its whole components.
+``"availability"`` times each interval from the end of the preceding one:
+``timing="by_the_clock"``. ``"delivery"`` is what the schedules do without a
+setting. The nearest ``@reinforcer`` decides. A schedule with a clock that
+has no such setting (``RI``, ``DRO``, ``DRL``, a timeout, ...) outside a
+``Mult`` or ``Mix`` raises :class:`SpecUnrepresentableError`, as do parts of
+one compound, other than ``Conc``, whose reinforcers differ.
 
 Other annotations and param declarations are ignored.
 
@@ -162,7 +168,7 @@ Behavior*, 5(4), 529-530. https://doi.org/10.1901/jeab.1962.5-529
 from __future__ import annotations
 
 from collections.abc import Iterator
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 from contextvars import ContextVar
 from dataclasses import dataclass
 from typing import Any, Literal
@@ -174,6 +180,7 @@ from contingency.bridge.components import (
     in_program,
     take,
 )
+from contingency.bridge.reinforcer_time import Time, check, clock_of, stopped_by, under
 from contingency.errors import ScheduleConfigError
 from contingency.interfaces import Schedule
 from contingency.schedules import (
@@ -323,9 +330,27 @@ def _alternation_kwargs(
         kwargs["at_end"] = "finish"
     if presentation.cancel:
         kwargs["unobtained"] = "cancel"
-    if presentation.reinforcers is not None:
-        times = [_scaled_time(*time, time_unit_seconds) for time in presentation.reinforcers]
-        kwargs["reinforcer_duration"] = times[0] if len(set(times)) == 1 else times
+    return kwargs
+
+
+def _stop_kwargs(reinforcers: tuple[Time, ...] | None, time_unit_seconds: float) -> dict[str, Any]:
+    """The ``reinforcer_duration`` of ``Multiple`` / ``Mixed``: one number, or
+    one per component when they differ."""
+    if reinforcers is None:
+        return {}
+    times = [_scaled_time(*time, time_unit_seconds) for time in reinforcers]
+    return {"reinforcer_duration": times[0] if len(set(times)) == 1 else times}
+
+
+def _clock_kwargs(time_unit_seconds: float) -> dict[str, Any]:
+    """``timing`` and ``reinforcer_duration`` of the interval or time schedule
+    being translated, from its ``@reinforcer``; a default is left out."""
+    timing, duration = clock_of()
+    kwargs: dict[str, Any] = {}
+    if timing is not None:
+        kwargs["timing"] = timing
+    if duration is not None:
+        kwargs["reinforcer_duration"] = _scaled_time(*duration, time_unit_seconds)
     return kwargs
 
 
@@ -492,6 +517,7 @@ def from_dsl(
         schedule = apply_program_decls(ast_node)
         with (
             components_of(ast_node.program_annotations, schedule),
+            check(ast_node.program_annotations, schedule),
             _algorithm(_algorithm_scope(ast_node.program_annotations)),
         ):
             annotate(ast_node.program_annotations, schedule)
@@ -499,14 +525,14 @@ def from_dsl(
 
     if not in_program():
         # An expression on its own is a whole schedule.
-        with components_of((), ast_node):
+        with components_of((), ast_node), check((), ast_node):
             return from_dsl(ast_node, time_unit_seconds=time_unit_seconds)
 
     if isinstance(ast_node, AnnotatedSchedule):
-        # @algorithm, @components and, with it, @reinforcer affect the
-        # runtime schedule; other annotations are metadata.
+        # @algorithm, @components and @reinforcer affect the runtime
+        # schedule; other annotations are metadata.
         annotate(ast_node.annotations, ast_node.expr)
-        with _algorithm(_algorithm_scope(ast_node.annotations)):
+        with _algorithm(_algorithm_scope(ast_node.annotations)), under(ast_node.annotations):
             return from_dsl(ast_node.expr, time_unit_seconds=time_unit_seconds)
 
     if isinstance(ast_node, Atomic):
@@ -602,20 +628,28 @@ def _from_atomic(node: Any, time_unit_seconds: float) -> Schedule:
             )
         return FR(int(value))
     if dist is Distribution.FIXED and domain is Domain.INTERVAL:
-        return FI(_scaled_time(value, node.time_unit, time_unit_seconds))
+        return FI(
+            _scaled_time(value, node.time_unit, time_unit_seconds),
+            **_clock_kwargs(time_unit_seconds),
+        )
     if dist is Distribution.FIXED and domain is Domain.TIME:
-        return FT(_scaled_time(value, node.time_unit, time_unit_seconds))
+        return FT(
+            _scaled_time(value, node.time_unit, time_unit_seconds),
+            **_clock_kwargs(time_unit_seconds),
+        )
     if dist is Distribution.VARIABLE and domain is Domain.RATIO:
         return VR(float(value), **_fleshler_hoffman_kwargs("VR"))
     if dist is Distribution.VARIABLE and domain is Domain.INTERVAL:
         return VI(
             _scaled_time(value, node.time_unit, time_unit_seconds),
             **_fleshler_hoffman_kwargs("VI"),
+            **_clock_kwargs(time_unit_seconds),
         )
     if dist is Distribution.VARIABLE and domain is Domain.TIME:
         return VT(
             _scaled_time(value, node.time_unit, time_unit_seconds),
             **_fleshler_hoffman_kwargs("VT"),
+            **_clock_kwargs(time_unit_seconds),
         )
     if dist is Distribution.RANDOM and domain is Domain.RATIO:
         if not (value > 0):
@@ -630,7 +664,9 @@ def _from_atomic(node: Any, time_unit_seconds: float) -> Schedule:
         )
     if dist is Distribution.RANDOM and domain is Domain.TIME:
         return RT(
-            _scaled_time(value, node.time_unit, time_unit_seconds), seed=_next_seed()
+            _scaled_time(value, node.time_unit, time_unit_seconds),
+            seed=_next_seed(),
+            **_clock_kwargs(time_unit_seconds),
         )
 
     raise ScheduleConfigError(
@@ -696,10 +732,12 @@ def _from_compound(node: Any, time_unit_seconds: float) -> Schedule:
     params = _compound_params(node)
     # Before the components, which may hold a Mult or Mix too.
     presentation = take() if combinator in (Combinator.MULT, Combinator.MIX) else None
-    components = [
-        from_dsl(c, time_unit_seconds=time_unit_seconds)
-        for c in node.components
-    ]
+    alternates = combinator in (Combinator.MULT, Combinator.MIX)
+    with stopped_by(node) if alternates else nullcontext() as reinforcers:
+        components = [
+            from_dsl(c, time_unit_seconds=time_unit_seconds)
+            for c in node.components
+        ]
 
     if combinator is Combinator.CONC:
         return _build_concurrent(components, params, time_unit_seconds)
@@ -721,6 +759,7 @@ def _from_compound(node: Any, time_unit_seconds: float) -> Schedule:
             components,
             stimuli=stimuli,
             **_alternation_kwargs(presentation, time_unit_seconds),
+            **_stop_kwargs(reinforcers, time_unit_seconds),
             **_blackout_kwargs("Mult", params, time_unit_seconds),
         )
 
@@ -746,6 +785,7 @@ def _from_compound(node: Any, time_unit_seconds: float) -> Schedule:
         return Mixed(
             components,
             **_alternation_kwargs(presentation, time_unit_seconds),
+            **_stop_kwargs(reinforcers, time_unit_seconds),
             **_blackout_kwargs("Mix", params, time_unit_seconds),
         )
 

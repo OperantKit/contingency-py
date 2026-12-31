@@ -39,6 +39,40 @@ print(reinforcers)  # {'c0': 16, 'c1': 9} — 種を固定しているので毎�
 
 **並立スケジュールは切り替え遅延 (COD) を扱います。** COD は、オペランダム (レバーやキー) を切り替えた直後に反応を強化しない時間のことです。設定済みの強化子は、そのオペランダムへの次の反応まで保持します。複数の成分の強化子が同じ step に重なったときは、失わずに 1 step に 1 つずつ渡します。
 
+## 強化子の時間を間隔から除く
+
+間隔は、直前の強化から計ります。餌を 4 秒提示するとき、その 4 秒は次の間隔に含まれます。除くには `clock_resume` を書きます。
+
+```python
+from contingency_dsl import parse
+from contingency_dsl.annotations import StimulusExtension
+from contingency_dsl.extensions import ExtensionRegistry
+from contingency import ResponseEvent, from_dsl
+
+registry = ExtensionRegistry.build(StimulusExtension())
+source = """
+@reinforcer("food", duration=4-s, clock_resume="post_consumption")
+FI 5-s
+"""
+schedule = from_dsl(parse(source, extensions=registry))
+print([t for t in range(30) if schedule.step(t, ResponseEvent(t)).reinforced])  # [5, 14, 23]
+```
+
+次の間隔は餌の提示が終わってから始まるので、強化の間は 5 秒ではなく 9 秒になります。
+
+| `clock_resume` | 次の間隔を計り始める時点 |
+|---|---|
+| `"delivery"`、または書かない | 強化子を提示した時点 |
+| `"post_consumption"` | 強化子が終わった時点 (提示から `duration` の後) |
+| `"availability"` | 強化子が得られるようになった時点、つまり前の間隔の終わり (Cumming & Schoenfeld, 1958) |
+
+- `FI`・`VI`・`FT`・`VT`・`RT` の `timing` と `reinforcer_duration` になります。`Mult`・`Mix` の中では、代わりに `Mult`・`Mix` が成分全部の時計を止めます。
+- `Conc` では、強化子はその成分の時計だけを止めます。`@reinforcer` は、成分ごとに書くか、全体に 1 つ書きます。
+- 時計を止められないスケジュール (`RI`・`DRO`・`DRL`・タイムアウト・`MTS` など) に書くとエラーになります。`Mult`・`Mix` が止めるときは使えます。
+- ほかの複合スケジュールでは、各部分が 1 つの強化子を共有します。`@reinforcer` は複合スケジュールの全体に書きます。部分ごとに違うとエラーになります。
+
+Cumming, W. W., & Schoenfeld, W. N. (1958). Behavior under extended exposure to a high-value fixed interval reinforcement schedule. *Journal of the Experimental Analysis of Behavior*, 1(3), 245-263. https://doi.org/10.1901/jeab.1958.1-245
+
 ## 多元スケジュールの成分が替わる時機
 
 `Mult` と `Mix` の成分は、既定では強化のたびに替わります。そのため `Mult(FI 5-s, EXT)` は、消去に入ると戻りません。`@components` を付けると、時間で替わります。順は書いた順か、無作為 (`order="random"`) です。`clock_resume="post_consumption"` を付けると、強化子の時間を数えません。
@@ -64,7 +98,7 @@ print([t for t in range(1, 45) if components[t] != components[t - 1]])  # [14, 2
 
 - `Mult(FI 5-s @reinforcer("food", duration=2-s, clock_resume="post_consumption"), ...)` と書くと、成分ごとに強化子の時間を決められます。一番近い `@reinforcer` に従います。
 - 成分の時間が来たときに間隔が満ちていれば、次にその成分へ戻った最初の反応を強化します。
-- `clock_resume="post_consumption"` は、`Mult`・`Mix` がスケジュールの全体であるときだけ使えます。`@components` が無ければ無視します。
+- `@components` が無くても、強化子の時間は除かれます。
 
 `@components` のほかの設定と、暗期:
 

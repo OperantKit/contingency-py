@@ -1,0 +1,626 @@
+{
+  "name": "reinforcer_time",
+  "description": "The time of the reinforcers left out of schedules by @reinforcer(clock_resume=): post_consumption stops the clock for the duration, availability times each interval from the end of the preceding one, and delivery, the default, leaves nothing out. Without @components, and with a Mult or Mix inside another schedule. What the schedules cannot do is refused.",
+  "cases": [
+    {
+      "id": "fi",
+      "input": "@reinforcer(\"food\", duration=4-s, clock_resume=\"post_consumption\")\nFI 5-s",
+      "spec": {
+        "type": "FI",
+        "params": {
+          "interval": 5.0,
+          "reinforcer_duration": 4.0
+        }
+      }
+    },
+    {
+      "id": "fi_on_the_schedule",
+      "input": "FI 5-s @reinforcer(\"food\", duration=4-s, clock_resume=\"post_consumption\")",
+      "spec": {
+        "type": "FI",
+        "params": {
+          "interval": 5.0,
+          "reinforcer_duration": 4.0
+        }
+      }
+    },
+    {
+      "id": "vi",
+      "input": "@algorithm(\"fleshler-hoffman\", n=6, seed=1)\n@reinforcer(\"food\", duration=4-s, clock_resume=\"post_consumption\")\nVI 30-s",
+      "spec": {
+        "type": "VI",
+        "params": {
+          "mean_interval": 30.0,
+          "seed": 1,
+          "n_intervals": 6,
+          "reinforcer_duration": 4.0
+        }
+      }
+    },
+    {
+      "id": "ft",
+      "input": "@reinforcer(\"food\", duration=4-s, clock_resume=\"post_consumption\")\nFT 5-s",
+      "spec": {
+        "type": "FT",
+        "params": {
+          "interval": 5.0,
+          "reinforcer_duration": 4.0
+        }
+      }
+    },
+    {
+      "id": "vt",
+      "input": "@algorithm(\"fleshler-hoffman\", seed=1)\n@reinforcer(\"food\", duration=4-s, clock_resume=\"post_consumption\")\nVT 5-s",
+      "spec": {
+        "type": "VT",
+        "params": {
+          "mean_interval": 5.0,
+          "seed": 1,
+          "reinforcer_duration": 4.0
+        }
+      }
+    },
+    {
+      "id": "rt",
+      "input": "@algorithm(\"fleshler-hoffman\", seed=1)\n@reinforcer(\"food\", duration=4-s, clock_resume=\"post_consumption\")\nRT 5-s",
+      "spec": {
+        "type": "RT",
+        "params": {
+          "mean_interval": 5.0,
+          "seed": 1,
+          "reinforcer_duration": 4.0
+        }
+      }
+    },
+    {
+      "id": "a_ratio_has_no_clock",
+      "input": "@reinforcer(\"food\", duration=4-s, clock_resume=\"post_consumption\")\nFR 5",
+      "spec": {
+        "type": "FR",
+        "params": {
+          "n": 5
+        }
+      }
+    },
+    {
+      "id": "milliseconds",
+      "input": "@reinforcer(\"food\", duration=500-ms, clock_resume=\"post_consumption\")\nFI 5-s",
+      "spec": {
+        "type": "FI",
+        "params": {
+          "interval": 5.0,
+          "reinforcer_duration": 0.5
+        }
+      }
+    },
+    {
+      "id": "no_unit_is_seconds",
+      "input": "@reinforcer(\"food\", duration=4, clock_resume=\"post_consumption\")\nFI 5-s",
+      "spec": {
+        "type": "FI",
+        "params": {
+          "interval": 5.0,
+          "reinforcer_duration": 4.0
+        }
+      }
+    },
+    {
+      "id": "zero_leaves_nothing_out",
+      "input": "@reinforcer(\"food\", duration=0-s, clock_resume=\"post_consumption\")\nFI 5-s",
+      "spec": {
+        "type": "FI",
+        "params": {
+          "interval": 5.0
+        }
+      }
+    },
+    {
+      "id": "without_clock_resume",
+      "input": "@reinforcer(\"food\", duration=4-s)\nFI 5-s",
+      "spec": {
+        "type": "FI",
+        "params": {
+          "interval": 5.0
+        }
+      }
+    },
+    {
+      "id": "at_delivery",
+      "input": "@reinforcer(\"food\", duration=4-s, clock_resume=\"delivery\")\nFI 5-s",
+      "spec": {
+        "type": "FI",
+        "params": {
+          "interval": 5.0
+        }
+      }
+    },
+    {
+      "id": "at_availability",
+      "input": "@reinforcer(\"food\", duration=4-s, clock_resume=\"availability\")\nFI 5-s",
+      "spec": {
+        "type": "FI",
+        "params": {
+          "interval": 5.0,
+          "timing": "by_the_clock",
+          "reinforcer_duration": 4.0
+        }
+      }
+    },
+    {
+      "id": "at_availability_without_a_duration",
+      "input": "@reinforcer(\"food\", clock_resume=\"availability\")\nFT 5-s",
+      "spec": {
+        "type": "FT",
+        "params": {
+          "interval": 5.0,
+          "timing": "by_the_clock"
+        }
+      }
+    },
+    {
+      "id": "at_availability_in_components",
+      "input": "@reinforcer(\"food\", duration=4-s, clock_resume=\"availability\")\nMult(FI 5-s, EXT) @components(duration=60-s)",
+      "spec": {
+        "type": "Multiple",
+        "params": {
+          "components": [
+            {
+              "type": "FI",
+              "params": {
+                "interval": 5.0,
+                "timing": "by_the_clock",
+                "reinforcer_duration": 4.0
+              }
+            },
+            {
+              "type": "EXT",
+              "params": {}
+            }
+          ],
+          "stimuli": [
+            "s0",
+            "s1"
+          ],
+          "component_duration": 60.0
+        }
+      }
+    },
+    {
+      "id": "limited_hold",
+      "input": "@reinforcer(\"food\", duration=4-s, clock_resume=\"post_consumption\")\nFI 5-s LH 2-s",
+      "spec": {
+        "type": "LimitedHold",
+        "params": {
+          "inner": {
+            "type": "FI",
+            "params": {
+              "interval": 5.0,
+              "reinforcer_duration": 4.0
+            }
+          },
+          "hold": 2.0
+        }
+      }
+    },
+    {
+      "id": "conc_each_its_own",
+      "input": "Conc(FI 5-s @reinforcer(\"food\", duration=4-s, clock_resume=\"post_consumption\"), FI 9-s @reinforcer(\"water\", duration=2-s, clock_resume=\"post_consumption\"), COD=0-s)",
+      "spec": {
+        "type": "Concurrent",
+        "params": {
+          "components": {
+            "c0": {
+              "type": "FI",
+              "params": {
+                "interval": 5.0,
+                "reinforcer_duration": 4.0
+              }
+            },
+            "c1": {
+              "type": "FI",
+              "params": {
+                "interval": 9.0,
+                "reinforcer_duration": 2.0
+              }
+            }
+          },
+          "cod": 0.0,
+          "frco": 0
+        }
+      }
+    },
+    {
+      "id": "conc_one_of_them",
+      "input": "Conc(FI 5-s @reinforcer(\"food\", duration=4-s, clock_resume=\"post_consumption\"), FR 9, COD=0-s)",
+      "spec": {
+        "type": "Concurrent",
+        "params": {
+          "components": {
+            "c0": {
+              "type": "FI",
+              "params": {
+                "interval": 5.0,
+                "reinforcer_duration": 4.0
+              }
+            },
+            "c1": {
+              "type": "FR",
+              "params": {
+                "n": 9
+              }
+            }
+          },
+          "cod": 0.0,
+          "frco": 0
+        }
+      }
+    },
+    {
+      "id": "tand",
+      "input": "@reinforcer(\"food\", duration=4-s, clock_resume=\"post_consumption\")\nTand(FR 5, FI 5-s)",
+      "spec": {
+        "type": "Tandem",
+        "params": {
+          "components": [
+            {
+              "type": "FR",
+              "params": {
+                "n": 5
+              }
+            },
+            {
+              "type": "FI",
+              "params": {
+                "interval": 5.0,
+                "reinforcer_duration": 4.0
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "chain",
+      "input": "@reinforcer(\"food\", duration=4-s, clock_resume=\"post_consumption\")\nChain(FI 3-s, FI 5-s)",
+      "spec": {
+        "type": "Chained",
+        "params": {
+          "components": [
+            {
+              "type": "FI",
+              "params": {
+                "interval": 3.0,
+                "reinforcer_duration": 4.0
+              }
+            },
+            {
+              "type": "FI",
+              "params": {
+                "interval": 5.0,
+                "reinforcer_duration": 4.0
+              }
+            }
+          ],
+          "stimuli": [
+            "s0",
+            "s1"
+          ]
+        }
+      }
+    },
+    {
+      "id": "alt",
+      "input": "@reinforcer(\"food\", duration=4-s, clock_resume=\"post_consumption\")\nAlt(FI 5-s, FR 20)",
+      "spec": {
+        "type": "Alternative",
+        "params": {
+          "first": {
+            "type": "FI",
+            "params": {
+              "interval": 5.0,
+              "reinforcer_duration": 4.0
+            }
+          },
+          "second": {
+            "type": "FR",
+            "params": {
+              "n": 20
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "conj",
+      "input": "@reinforcer(\"food\", duration=4-s, clock_resume=\"post_consumption\")\nConj(FI 5-s, FR 20)",
+      "spec": {
+        "type": "Conjunctive",
+        "params": {
+          "first": {
+            "type": "FI",
+            "params": {
+              "interval": 5.0,
+              "reinforcer_duration": 4.0
+            }
+          },
+          "second": {
+            "type": "FR",
+            "params": {
+              "n": 20
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "second_order",
+      "input": "@reinforcer(\"food\", duration=4-s, clock_resume=\"post_consumption\")\nFR 5(FI 5-s)",
+      "spec": {
+        "type": "SecondOrder",
+        "params": {
+          "overall": {
+            "type": "FR",
+            "params": {
+              "n": 5
+            }
+          },
+          "unit": {
+            "type": "FI",
+            "params": {
+              "interval": 5.0,
+              "reinforcer_duration": 4.0
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "mult_stops_whole_components",
+      "input": "@reinforcer(\"food\", duration=4-s, clock_resume=\"post_consumption\")\nMult(FI 5-s, RI 9-s, EXT)",
+      "spec": {
+        "type": "Multiple",
+        "params": {
+          "components": [
+            {
+              "type": "FI",
+              "params": {
+                "interval": 5.0
+              }
+            },
+            {
+              "type": "RI",
+              "params": {
+                "mean_interval": 9.0
+              }
+            },
+            {
+              "type": "EXT",
+              "params": {}
+            }
+          ],
+          "stimuli": [
+            "s0",
+            "s1",
+            "s2"
+          ],
+          "reinforcer_duration": 4.0
+        }
+      }
+    },
+    {
+      "id": "mix",
+      "input": "@reinforcer(\"food\", duration=4-s, clock_resume=\"post_consumption\")\nMix(FI 5-s, FR 9)",
+      "spec": {
+        "type": "Mixed",
+        "params": {
+          "components": [
+            {
+              "type": "FI",
+              "params": {
+                "interval": 5.0
+              }
+            },
+            {
+              "type": "FR",
+              "params": {
+                "n": 9
+              }
+            }
+          ],
+          "reinforcer_duration": 4.0
+        }
+      }
+    },
+    {
+      "id": "nested_mult_stops_the_outer_one",
+      "input": "@reinforcer(\"food\", duration=4-s, clock_resume=\"post_consumption\")\nMult(Mix(FI 5-s, FI 9-s) @components(duration=20-s), EXT)",
+      "spec": {
+        "type": "Multiple",
+        "params": {
+          "components": [
+            {
+              "type": "Mixed",
+              "params": {
+                "components": [
+                  {
+                    "type": "FI",
+                    "params": {
+                      "interval": 5.0
+                    }
+                  },
+                  {
+                    "type": "FI",
+                    "params": {
+                      "interval": 9.0
+                    }
+                  }
+                ],
+                "component_duration": 20.0
+              }
+            },
+            {
+              "type": "EXT",
+              "params": {}
+            }
+          ],
+          "stimuli": [
+            "s0",
+            "s1"
+          ],
+          "reinforcer_duration": 4.0
+        }
+      }
+    },
+    {
+      "id": "mult_inside_conc",
+      "input": "@reinforcer(\"food\", duration=4-s, clock_resume=\"post_consumption\")\nConc(Mult(FI 5-s, FI 9-s) @components(duration=60-s), VI 30-s, COD=0-s)",
+      "spec": {
+        "type": "Concurrent",
+        "params": {
+          "components": {
+            "c0": {
+              "type": "Multiple",
+              "params": {
+                "components": [
+                  {
+                    "type": "FI",
+                    "params": {
+                      "interval": 5.0
+                    }
+                  },
+                  {
+                    "type": "FI",
+                    "params": {
+                      "interval": 9.0
+                    }
+                  }
+                ],
+                "stimuli": [
+                  "s0",
+                  "s1"
+                ],
+                "component_duration": 60.0,
+                "reinforcer_duration": 4.0
+              }
+            },
+            "c1": {
+              "type": "VI",
+              "params": {
+                "mean_interval": 30.0,
+                "reinforcer_duration": 4.0
+              }
+            }
+          },
+          "cod": 0.0,
+          "frco": 0
+        }
+      }
+    },
+    {
+      "id": "the_nearest_reinforcer_decides",
+      "input": "@reinforcer(\"food\", duration=4-s, clock_resume=\"post_consumption\")\nConc(FI 5-s, FI 9-s @reinforcer(\"water\", duration=9-s, clock_resume=\"delivery\"), COD=0-s)",
+      "spec": {
+        "type": "Concurrent",
+        "params": {
+          "components": {
+            "c0": {
+              "type": "FI",
+              "params": {
+                "interval": 5.0,
+                "reinforcer_duration": 4.0
+              }
+            },
+            "c1": {
+              "type": "FI",
+              "params": {
+                "interval": 9.0
+              }
+            }
+          },
+          "cod": 0.0,
+          "frco": 0
+        }
+      }
+    },
+    {
+      "id": "ri",
+      "input": "@reinforcer(\"food\", duration=4-s, clock_resume=\"post_consumption\")\nRI 5-s",
+      "error": "SpecUnrepresentable"
+    },
+    {
+      "id": "dro",
+      "input": "@reinforcer(\"food\", duration=4-s, clock_resume=\"post_consumption\")\nDRO 5-s",
+      "error": "SpecUnrepresentable"
+    },
+    {
+      "id": "drl",
+      "input": "@reinforcer(\"food\", duration=4-s, clock_resume=\"post_consumption\")\nDRL 5-s",
+      "error": "SpecUnrepresentable"
+    },
+    {
+      "id": "drh",
+      "input": "@reinforcer(\"food\", duration=4-s, clock_resume=\"post_consumption\")\nDRH 5-s",
+      "error": "SpecUnrepresentable"
+    },
+    {
+      "id": "interlocking",
+      "input": "@reinforcer(\"food\", duration=4-s, clock_resume=\"post_consumption\")\nInterlock(R0=300, T=10min)",
+      "error": "SpecUnrepresentable"
+    },
+    {
+      "id": "pctl",
+      "input": "@reinforcer(\"food\", duration=4-s, clock_resume=\"post_consumption\")\nPctl(IRT, 50)",
+      "error": "SpecUnrepresentable"
+    },
+    {
+      "id": "adjusting_interval",
+      "input": "@reinforcer(\"food\", duration=4-s, clock_resume=\"post_consumption\")\nAdj(interval, start=5-s, step=1-s)",
+      "error": "SpecUnrepresentable"
+    },
+    {
+      "id": "timeout",
+      "input": "@reinforcer(\"food\", duration=4-s, clock_resume=\"post_consumption\")\nFR 5 TO(duration=10-s, reset_on_response=false)",
+      "error": "SpecUnrepresentable"
+    },
+    {
+      "id": "interpolate",
+      "input": "@reinforcer(\"food\", duration=4-s, clock_resume=\"post_consumption\")\nInterpolate(FI 5-s, FI 9-s, count=3, onset=60-s)",
+      "error": "SpecUnrepresentable"
+    },
+    {
+      "id": "mts",
+      "input": "@reinforcer(\"food\", duration=4-s, clock_resume=\"post_consumption\")\nMTS(comparisons=2, consequence=CRF, ITI=5-s)",
+      "error": "SpecUnrepresentable"
+    },
+    {
+      "id": "a_timed_punisher",
+      "input": "@reinforcer(\"food\", duration=4-s, clock_resume=\"post_consumption\")\nOverlay(FI 5-s, FI 9-s)",
+      "error": "SpecUnrepresentable"
+    },
+    {
+      "id": "ri_at_availability",
+      "input": "@reinforcer(\"food\", duration=4-s, clock_resume=\"availability\")\nRI 5-s",
+      "error": "SpecUnrepresentable"
+    },
+    {
+      "id": "different_reinforcers_of_one_compound",
+      "input": "Alt(FI 5-s @reinforcer(\"food\", duration=4-s, clock_resume=\"post_consumption\"), FI 9-s @reinforcer(\"water\", duration=2-s, clock_resume=\"post_consumption\"))",
+      "error": "SpecUnrepresentable"
+    },
+    {
+      "id": "a_link_without_a_reinforcer",
+      "input": "Chain(FR 5, FI 5-s @reinforcer(\"food\", duration=4-s, clock_resume=\"post_consumption\"))",
+      "error": "SpecUnrepresentable"
+    },
+    {
+      "id": "inside_a_component",
+      "input": "Mult(Tand(FR 2, FI 5-s @reinforcer(\"food\", duration=4-s, clock_resume=\"post_consumption\")), EXT)",
+      "error": "SpecUnrepresentable"
+    },
+    {
+      "id": "two_reinforcers",
+      "input": "@reinforcer(\"food\", duration=4-s, clock_resume=\"post_consumption\")\n@reinforcer(\"water\")\nFI 5-s",
+      "error": "SpecUnrepresentable"
+    }
+  ]
+}

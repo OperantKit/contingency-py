@@ -26,10 +26,11 @@ schedules do (:mod:`contingency.schedules.time_based`):
   reinforcer is presented and the next interval begins at the end of
   the reinforcer (Catania & Reynolds, 1968).
 * ``"by_the_clock"``: each interval is timed from the end of the
-  preceding one, during reinforcement too (Hearst, 1958, p. 47). An opportunity that comes due while the reinforcer is
-  presented can be taken as soon as that reinforcer ends (the 0-s
-  interval of Catania & Reynolds, 1968, p. 378). Due times that pass
-  while an earlier opportunity waits for a response are not queued.
+  preceding one, during reinforcement too (Hearst, 1958, p. 47). An
+  opportunity that comes due while the reinforcer is presented can be
+  taken as soon as that reinforcer ends (the 0-s interval of Catania &
+  Reynolds, 1968, p. 378). Due times that pass while an earlier
+  opportunity waits for a response are not queued.
 
 ``reinforcer_duration`` is 0 unless it is given, and the intervals are
 then timed from the *start* of the reinforcer: a caller that presents a

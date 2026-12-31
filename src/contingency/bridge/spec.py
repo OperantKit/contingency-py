@@ -32,10 +32,13 @@ Spec conventions
   ``max_in_a_row``, ``per_session``, ``at_end`` and ``unobtained`` under
   their own names (``"fixed"``, ``"cut"`` and ``"keep"`` are the defaults
   and are left out). ``BO`` is written as ``blackout`` (``BO=0`` is left
-  out), and the duration of a
-  ``@reinforcer`` with ``clock_resume="post_consumption"`` as
-  ``reinforcer_duration`` (one number, or one per component when they
-  differ).
+  out).
+* The duration of a ``@reinforcer`` with
+  ``clock_resume="post_consumption"`` is written as
+  ``reinforcer_duration`` of the outermost ``Multiple`` / ``Mixed`` (one
+  number, or one per component when they differ), and of an ``FI``,
+  ``VI``, ``FT``, ``VT`` or ``RT`` outside them. ``"availability"`` is
+  written as ``timing: "by_the_clock"`` of these five.
 * ``Conc`` directional COD ``COD(a->b)=x`` is written as
   ``cod_directional: [{"from": "c<a-1>", "to": "c<b-1>", "cod": x}, ...]``
   in source order; per-component ``PUNISH(k)=S`` is written as
@@ -79,10 +82,12 @@ These raise :class:`SpecUnrepresentableError` (a
 
 * ``Overlay`` with a ``target`` other than ``all`` / ``changeover``;
 * any other combinator parameter the spec has no key for;
-* ``@components`` with ``per_session``, or with
-  ``clock_resume="post_consumption"``, on a ``Mult`` / ``Mix`` that is not
+* ``@components`` with ``per_session`` on a ``Mult`` / ``Mix`` that is not
   the whole schedule, and with ``at_end="finish"`` and a
   ``@reinforcer(duration=)`` that does not stop the clock;
+* ``clock_resume`` on a schedule whose clock has no such setting, outside a
+  ``Mult`` / ``Mix``, or that differs between the parts of a compound other
+  than ``Conc``;
 * ``Pctl`` with a target other than ``IRT``;
 * ``Adj`` with target ``delay`` or ``amount``;
 * the declaration form ``MTS(samples=...)``.
@@ -97,6 +102,7 @@ with ``LH`` in either form, ``MTS`` /
 
 from __future__ import annotations
 
+from contextlib import nullcontext
 from typing import Any
 
 from contingency.bridge import (
@@ -108,6 +114,7 @@ from contingency.bridge import (
     _aversive_time_param,
     _blackout_kwargs,
     _check_go_nogo_params,
+    _clock_kwargs,
     _error_timeout,
     _fleshler_hoffman_kwargs,
     _fold_trial_based_lh,
@@ -115,10 +122,12 @@ from contingency.bridge import (
     _mts_correction,
     _next_seed,
     _scaled_time,
+    _stop_kwargs,
     _trial_based_time,
 )
 from contingency.bridge.components import annotate, components_of, in_program, take
 from contingency.bridge.program_decls import apply_program_decls
+from contingency.bridge.reinforcer_time import check, stopped_by, under
 from contingency.errors import ScheduleConfigError, SpecUnrepresentableError
 from contingency.schedules.trial_based import _correction_spec
 
@@ -186,6 +195,7 @@ def to_spec(ast_node: Any, *, time_unit_seconds: float = 1.0) -> Spec:
         schedule = apply_program_decls(ast_node)
         with (
             components_of(ast_node.program_annotations, schedule),
+            check(ast_node.program_annotations, schedule),
             _algorithm(_algorithm_scope(ast_node.program_annotations)),
         ):
             annotate(ast_node.program_annotations, schedule)
@@ -193,16 +203,16 @@ def to_spec(ast_node: Any, *, time_unit_seconds: float = 1.0) -> Spec:
 
     if not in_program():
         # An expression on its own is a whole schedule.
-        with components_of((), ast_node):
+        with components_of((), ast_node), check((), ast_node):
             return recurse(ast_node)
 
     if isinstance(ast_node, AnnotatedSchedule):
         annotate(ast_node.annotations, ast_node.expr)
-        with _algorithm(_algorithm_scope(ast_node.annotations)):
+        with _algorithm(_algorithm_scope(ast_node.annotations)), under(ast_node.annotations):
             return recurse(ast_node.expr)
 
     if isinstance(ast_node, Atomic):
-        return _atomic_spec(ast_node, t)
+        return _atomic_spec(ast_node, t, time_unit_seconds)
 
     if isinstance(ast_node, Special):
         if ast_node.kind in ("EXT", "CRF"):
@@ -274,27 +284,40 @@ def to_spec(ast_node: Any, *, time_unit_seconds: float = 1.0) -> Spec:
 # --- Per-node translators --------------------------------------------------
 
 
-def _atomic_spec(node: Any, t: Any) -> Spec:
+def _atomic_spec(node: Any, t: Any, time_unit_seconds: float) -> Spec:
     from contingency_dsl.enums import Distribution, Domain
 
     dist = node.dist
     domain = node.domain
     value = node.value
 
+    def clock() -> dict[str, Any]:
+        return _clock_kwargs(time_unit_seconds)
+
     if dist is Distribution.FIXED and domain is Domain.RATIO:
         if value != int(value) or value < 1:
             raise ScheduleConfigError(f"FR requires a positive integer ratio, got {value!r}")
         return _spec("FR", n=int(value))
     if dist is Distribution.FIXED and domain is Domain.INTERVAL:
-        return _spec("FI", interval=t(value, node.time_unit))
+        return _spec("FI", interval=t(value, node.time_unit), **clock())
     if dist is Distribution.FIXED and domain is Domain.TIME:
-        return _spec("FT", interval=t(value, node.time_unit))
+        return _spec("FT", interval=t(value, node.time_unit), **clock())
     if dist is Distribution.VARIABLE and domain is Domain.RATIO:
         return _spec("VR", mean=float(value), **_fleshler_hoffman_kwargs("VR"))
     if dist is Distribution.VARIABLE and domain is Domain.INTERVAL:
-        return _spec("VI", mean_interval=t(value, node.time_unit), **_fleshler_hoffman_kwargs("VI"))
+        return _spec(
+            "VI",
+            mean_interval=t(value, node.time_unit),
+            **_fleshler_hoffman_kwargs("VI"),
+            **clock(),
+        )
     if dist is Distribution.VARIABLE and domain is Domain.TIME:
-        return _spec("VT", mean_interval=t(value, node.time_unit), **_fleshler_hoffman_kwargs("VT"))
+        return _spec(
+            "VT",
+            mean_interval=t(value, node.time_unit),
+            **_fleshler_hoffman_kwargs("VT"),
+            **clock(),
+        )
     if dist is Distribution.RANDOM and domain is Domain.RATIO:
         if not (value > 0):
             raise ScheduleConfigError(
@@ -304,7 +327,9 @@ def _atomic_spec(node: Any, t: Any) -> Spec:
     if dist is Distribution.RANDOM and domain is Domain.INTERVAL:
         return _spec("RI", mean_interval=t(value, node.time_unit), seed=_next_seed())
     if dist is Distribution.RANDOM and domain is Domain.TIME:
-        return _spec("RT", mean_interval=t(value, node.time_unit), seed=_next_seed())
+        return _spec(
+            "RT", mean_interval=t(value, node.time_unit), seed=_next_seed(), **clock()
+        )
 
     raise ScheduleConfigError(f"unhandled atomic combination: dist={dist!r} domain={domain!r}")
 
@@ -326,7 +351,9 @@ def _compound_spec(node: Any, recurse: Any, t: Any, time_unit_seconds: float) ->
     combinator = node.combinator
     # Before the components, which may hold a Mult or Mix too.
     presentation = take() if combinator in (Combinator.MULT, Combinator.MIX) else None
-    components = [recurse(c) for c in node.components]
+    alternates = combinator in (Combinator.MULT, Combinator.MIX)
+    with stopped_by(node) if alternates else nullcontext() as reinforcers:
+        components = [recurse(c) for c in node.components]
     params = dict(node.params or {})
 
     unsupported = sorted(set(params) - _COMPOUND_PARAMS.get(combinator.value, frozenset()))
@@ -398,6 +425,7 @@ def _compound_spec(node: Any, recurse: Any, t: Any, time_unit_seconds: float) ->
             components=components,
             stimuli=[f"s{i}" for i in range(len(components))],
             **_alternation_kwargs(presentation, time_unit_seconds),
+            **_stop_kwargs(reinforcers, time_unit_seconds),
             **_blackout_kwargs(combinator.value, params, time_unit_seconds),
         )
 
@@ -409,6 +437,7 @@ def _compound_spec(node: Any, recurse: Any, t: Any, time_unit_seconds: float) ->
             "Mixed",
             components=components,
             **_alternation_kwargs(presentation, time_unit_seconds),
+            **_stop_kwargs(reinforcers, time_unit_seconds),
             **_blackout_kwargs(combinator.value, params, time_unit_seconds),
         )
 

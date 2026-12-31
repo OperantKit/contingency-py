@@ -1,4 +1,4 @@
-"""``@components`` and ``@reinforcer(clock_resume="post_consumption")``.
+"""``@components``, and the time of the reinforcers in its components.
 
 The corpus (``conformance/dsl/components.json``) pins the specs. Here are
 what the schedules of ``from_dsl`` then do, that both engines agree, and the
@@ -101,7 +101,7 @@ def test_an_expression_without_a_program() -> None:
     program = _parse(f"Mult(FI 5-s, EXT) @components(duration=60-s) {FOOD}")
     assert to_spec(program.schedule) == to_spec(program)
     # The chain is the whole schedule, not the part with the annotation.
-    chain = _parse(f"Chain(FR 1, Mult(FI 5-s, EXT) @components(duration=60-s) {FOOD})")
+    chain = _parse("Chain(FR 1, Mult(FI 5-s, EXT) @components(duration=60-s, per_session=2))")
     for build in (from_dsl, to_spec):
         with pytest.raises(SpecUnrepresentableError, match="whole schedule"):
             build(chain.schedule)

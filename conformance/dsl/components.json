@@ -600,7 +600,8 @@
           "stimuli": [
             "s0",
             "s1"
-          ]
+          ],
+          "reinforcer_duration": 4.0
         }
       }
     },
@@ -1015,7 +1016,48 @@
     {
       "id": "reinforcer_time_inside_a_chain",
       "input": "@reinforcer(\"food\", duration=4-s, clock_resume=\"post_consumption\")\nChain(FR 1, Mult(FR 2, FR 3) @components(duration=60-s))",
-      "error": "SpecUnrepresentable"
+      "spec": {
+        "type": "Chained",
+        "params": {
+          "components": [
+            {
+              "type": "FR",
+              "params": {
+                "n": 1
+              }
+            },
+            {
+              "type": "Multiple",
+              "params": {
+                "components": [
+                  {
+                    "type": "FR",
+                    "params": {
+                      "n": 2
+                    }
+                  },
+                  {
+                    "type": "FR",
+                    "params": {
+                      "n": 3
+                    }
+                  }
+                ],
+                "stimuli": [
+                  "s0",
+                  "s1"
+                ],
+                "component_duration": 60.0,
+                "reinforcer_duration": 4.0
+              }
+            }
+          ],
+          "stimuli": [
+            "s0",
+            "s1"
+          ]
+        }
+      }
     },
     {
       "id": "reinforcer_inside_a_component",
