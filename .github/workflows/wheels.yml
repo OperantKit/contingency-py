@@ -7,8 +7,8 @@
 # Targets:
 #   - Linux x86_64 and aarch64, manylinux2014 (built in the manylinux container,
 #     each on a runner of its own architecture)
-#   - macOS x86_64 and arm64 (both built on an arm64 runner; x86_64 is
-#     cross-compiled)
+#   - macOS x86_64 and arm64 (both built by one job on an arm64 runner; x86_64
+#     is cross-compiled)
 #   - Windows x86_64
 #
 # Each wheel is installed into a clean Python and imported, except the macOS
@@ -46,18 +46,18 @@ jobs:
       # A push to main leaves out macOS: GitHub often has no macOS runner free
       # and cancels the job after 15 minutes, which fails the run although
       # nothing was built. Pull requests, manual runs and releases (tags) build
-      # every platform.
+      # every platform. Both macOS wheels come from one job, so that a release
+      # waits for one runner and not for two.
       - name: Select the platforms
         id: select
         env:
           SKIP_MACOS: ${{ github.event_name == 'push' && github.ref_type == 'branch' }}
           PLATFORMS: |
             [
-              {"name": "linux-x86_64", "os": "ubuntu-latest", "target": "x86_64-unknown-linux-gnu", "manylinux": "2014", "smoke": true},
-              {"name": "linux-aarch64", "os": "ubuntu-24.04-arm", "target": "aarch64-unknown-linux-gnu", "manylinux": "2014", "smoke": true},
-              {"name": "macos-x86_64", "os": "macos-15", "target": "x86_64-apple-darwin", "manylinux": "", "smoke": false},
-              {"name": "macos-arm64", "os": "macos-15", "target": "aarch64-apple-darwin", "manylinux": "", "smoke": true},
-              {"name": "windows-x86_64", "os": "windows-latest", "target": "x86_64-pc-windows-msvc", "manylinux": "", "smoke": true}
+              {"name": "linux-x86_64", "os": "ubuntu-latest", "target": "x86_64-unknown-linux-gnu", "manylinux": "2014"},
+              {"name": "linux-aarch64", "os": "ubuntu-24.04-arm", "target": "aarch64-unknown-linux-gnu", "manylinux": "2014"},
+              {"name": "macos", "os": "macos-15", "target": "aarch64-apple-darwin", "second_target": "x86_64-apple-darwin", "manylinux": ""},
+              {"name": "windows-x86_64", "os": "windows-latest", "target": "x86_64-pc-windows-msvc", "manylinux": ""}
             ]
         run: |
           include="$(jq -c --argjson skip "$SKIP_MACOS" \
@@ -87,8 +87,17 @@ jobs:
           manylinux: ${{ matrix.manylinux || 'off' }}
           args: --release --locked --out dist
 
+      - name: Build wheel for the second target
+        if: matrix.second_target
+        uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
+        with:
+          working-directory: core
+          target: ${{ matrix.second_target }}
+          manylinux: "off"
+          args: --release --locked --out dist
+
+      # pip takes the wheel for the architecture of the runner.
       - name: Import the wheel in a clean venv
-        if: matrix.smoke
         shell: bash
         run: |
           python -m venv "$RUNNER_TEMP/smoke"
