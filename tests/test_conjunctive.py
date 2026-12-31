@@ -1,13 +1,14 @@
 """Tests for the Conjunctive (CONJ, AND) compound schedule.
 
-A conjunctive schedule reinforces when BOTH component schedules
-satisfy their criteria on the same step. Contrast with
-:class:`Alternative` (OR).
+A conjunctive schedule reinforces when BOTH component schedules have
+been satisfied since the preceding reinforcement, in either order.
+Contrast with :class:`Alternative` (OR).
 
 References
 ----------
-Ferster, C. B., & Skinner, B. F. (1957). *Schedules of reinforcement*
-(pp. 508-509). Appleton-Century-Crofts.
+Herrnstein, R. J., & Morse, W. H. (1958). A conjunctive schedule of
+reinforcement. *Journal of the Experimental Analysis of Behavior,
+1*(1), 15-24. https://doi.org/10.1901/jeab.1958.1-15
 """
 
 from __future__ import annotations
@@ -66,12 +67,7 @@ class TestFRFI:
             assert out.reinforced is False
 
     def test_reinforces_when_both_fire_same_step(self) -> None:
-        """Conj(FR3, FI5): on the 3rd response AT t>=5s, both fire → reinforced.
-
-        After the 3 quick responses above the FR3 has reset its count.
-        To make both fire on the same step, arrange a fresh Conjunctive
-        where the response crossing the FI threshold is also the FR-th.
-        """
+        """Conj(FR3, FI5): the 3rd response at t=5 s meets both → reinforced."""
         conj = Conjunctive(FR(3), FI(5.0))
         conj.step(0.0)
         # Two responses during the FI interval — FR counts to 2 but does
@@ -96,19 +92,104 @@ class TestFRFI:
         assert out.reinforced is False
 
 
+class TestHeldRequirements:
+    """Requirements met on different steps are held until the reinforcer."""
+
+    def test_fr3_fi5_one_response_per_second_reinforces_at_5s(self) -> None:
+        """Herrnstein & Morse (1958, p. 15): after t and n - 1 responses."""
+        conj = Conjunctive(FR(3), FI(5.0))
+        conj.step(0.0)
+        got = [t for t in range(1, 8) if _respond(conj, float(t)).reinforced]
+        assert got == [5]
+
+    def test_fr3_fi5_reinforces_every_5s(self) -> None:
+        conj = Conjunctive(FR(3), FI(5.0))
+        conj.step(0.0)
+        got = [t for t in range(1, 31) if _respond(conj, float(t)).reinforced]
+        assert got == [5, 10, 15, 20, 25, 30]
+
+    def test_interval_met_first_waits_for_the_ratio(self) -> None:
+        """Herrnstein & Morse (1958, p. 16): via the ratio component."""
+        conj = Conjunctive(FR(3), FI(5.0))
+        conj.step(0.0)
+        got = [t for t in (6.0, 7.0, 8.0, 9.0) if _respond(conj, t).reinforced]
+        assert got == [8.0]
+
+    def test_two_ratios_are_a_ratio_of_the_larger(self) -> None:
+        conj = Conjunctive(FR(3), FR(5))
+        got = [t for t in range(1, 16) if _respond(conj, float(t)).reinforced]
+        assert got == [5, 10, 15]
+
+    def test_time_component_met_last_reinforces_without_a_response(self) -> None:
+        """Zeiler (1976): with the responses made, food as soon as the time elapsed."""
+        conj = Conjunctive(FR(3), FT(5.0))
+        conj.step(0.0)
+        got = []
+        for cycle in range(3):
+            start = 5.0 * cycle
+            for t in (start + 1.0, start + 2.0, start + 3.0):
+                assert _respond(conj, t).reinforced is False
+            assert conj.step(start + 4.0).reinforced is False
+            out = conj.step(start + 5.0)
+            assert out.meta.get("conjunctive") is True
+            got.append(out.reinforcer.time if out.reinforcer else None)
+        # The time of every cycle is counted from the reinforcer before it.
+        assert got == [5.0, 10.0, 15.0]
+
+
+def _reinforced_times(conj: Schedule, steps: list[tuple[float, bool]]) -> list[float]:
+    got = []
+    for now, responded in steps:
+        out = _respond(conj, now) if responded else conj.step(now)
+        if out.reinforced:
+            got.append(now)
+    return got
+
+
+class TestNesting:
+    """The way the components are grouped does not change the schedule."""
+
+    def test_three_ratios_in_either_grouping(self) -> None:
+        steps = [(float(t), True) for t in range(1, 21)]
+        left = Conjunctive(Conjunctive(FR(2), FR(3)), FR(5))
+        right = Conjunctive(FR(2), Conjunctive(FR(3), FR(5)))
+        assert _reinforced_times(left, steps) == [5.0, 10.0, 15.0, 20.0]
+        assert _reinforced_times(right, steps) == [5.0, 10.0, 15.0, 20.0]
+
+    def test_a_time_component_in_either_grouping(self) -> None:
+        # One response every 2 s, a tick in between: 4 responses take 7 s,
+        # the 3 s of the FT are met first.
+        steps = [(0.0, False)] + [(t / 2, t % 4 == 2) for t in range(1, 49)]
+        left = Conjunctive(Conjunctive(FR(2), FT(3.0)), FR(4))
+        right = Conjunctive(FR(2), Conjunctive(FT(3.0), FR(4)))
+        flat = _reinforced_times(left, steps)
+        assert flat == _reinforced_times(right, steps)
+        assert flat == [7.0, 15.0, 23.0]
+
+    def test_a_time_component_met_last_in_either_grouping(self) -> None:
+        # Three responses at the start of every 5 s, a tick every 0.5 s:
+        # the FT is met last, on a tick, timed from the reinforcer before it.
+        steps = [(t / 2, t % 2 == 0 and (t // 2) % 5 in (1, 2, 3)) for t in range(31)]
+        left = Conjunctive(Conjunctive(FR(2), FT(5.0)), FR(3))
+        right = Conjunctive(FR(2), Conjunctive(FT(5.0), FR(3)))
+        flat = _reinforced_times(left, steps)
+        assert flat == _reinforced_times(right, steps)
+        assert flat == [5.0, 10.0, 15.0]
+
+
 class TestFRFT:
     def test_fr_alone_firing_is_suppressed(self) -> None:
-        """Conj(FR3, FT5): FR fires on response 3 before FT elapses → no reinforcement."""
+        """Conj(FR3, FT5): FR met on response 3 before FT elapses → not yet."""
         conj = Conjunctive(FR(3), FT(5.0))
         conj.step(0.0)
         _respond(conj, 1.0)
         _respond(conj, 2.0)
         out = _respond(conj, 3.0)
-        # FR fired, FT did not → suppressed.
+        # FR met and held, FT not yet → no reinforcement.
         assert out.reinforced is False
 
     def test_ft_alone_firing_is_suppressed(self) -> None:
-        """Conj(FR10, FT1): FT elapses with response, but FR not met → suppressed."""
+        """Conj(FR10, FT1): FT elapses, but FR not met → not yet."""
         conj = Conjunctive(FR(10), FT(1.0))
         conj.step(0.0)
         out = _respond(conj, 1.0)
@@ -155,14 +236,13 @@ class TestResetSemantics:
 
 class TestEventForwarding:
     def test_event_forwarded_to_both_components(self) -> None:
-        """Both components see every response so each maintains its own state."""
-        # FR on both sides: joint satisfaction requires both counters
-        # to hit their thresholds on the same response.
+        """Each unsatisfied component sees every response."""
+        # FR on both sides: both counters reach 3 on the same response.
         conj = Conjunctive(FR(3), FR(3))
         _respond(conj, 1.0)
         _respond(conj, 2.0)
         out = _respond(conj, 3.0)
-        # Both FRs fire on the 3rd response simultaneously.
+        # Both FRs are met on the 3rd response.
         assert out.reinforced is True
 
 
@@ -195,8 +275,8 @@ class TestMeta:
 
 class TestChainingConjunctives:
     def test_three_component_conjunctive_via_nesting(self) -> None:
-        """Conj(Conj(FR1, FR1), FR1): all three must fire same response."""
+        """Conj(Conj(FR1, FR1), FR1): all three are met by the first response."""
         conj = Conjunctive(Conjunctive(FR(1), FR(1)), FR(1))
         out = _respond(conj, 1.0)
-        # On the first response, all FR(1)s reinforce simultaneously.
+        # The first response meets all three FR(1)s.
         assert out.reinforced is True

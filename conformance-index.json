@@ -234,7 +234,7 @@
     {
       "kind": "deterministic",
       "path": "compound/conjunctive_fr3_fi5.json",
-      "sha256": "214fcbf0329d3e04863c994b588eaf94dc783479ec6c060faaed20b2c3f96f44",
+      "sha256": "072c0f2cda735835a0f32429540a9c38b953d2cb6d677d762c3b04af088da302",
       "steps": 10,
       "type": "Conjunctive"
     },

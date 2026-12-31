@@ -4,11 +4,12 @@ They have no Python implementation of their own: their trajectories are
 checked against traces recorded from the Python implementation they used
 to have (``fixtures/compound_traces/compound.json``; when it was
 recorded, the Python implementation and the Rust engine gave the same
-traces), except ``Alternative``, whose trace is computed from the
-definition: a response is reinforced when it is the 5th since the
-preceding reinforcer or comes at least 2.0 after it. A component that
-cannot run on the Rust engine, one already stepped, and one object used
-twice are rejected at construction.
+traces), except ``Alternative`` and ``Conjunctive``, whose traces are
+computed from the definitions: a response is reinforced when it is the
+5th since the preceding reinforcer or comes at least 2.0 after it, and
+when it is the 3rd or a later one and comes at least 2.0 after it. A
+component that cannot run on the Rust engine, one already stepped, and
+one object used twice are rejected at construction.
 """
 
 from __future__ import annotations

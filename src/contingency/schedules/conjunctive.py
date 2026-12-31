@@ -1,11 +1,14 @@
 """Conjunctive compound schedule (``CONJ``).
 
-A conjunctive schedule (Ferster & Skinner, 1957, pp. 508-509)
-reinforces only when **both** component schedules simultaneously
-satisfy their individual criteria. The canonical example is
-``Conj(FR5, FI10)``: reinforcement occurs on a response that is both
-the 5th (or later) since the last reinforcement *and* emitted after
-the 10-second interval has elapsed.
+A conjunctive schedule reinforces when **both** component schedules
+have been satisfied since the preceding reinforcement, in either
+order. Ferster and Skinner (1957) give the example of a response
+reinforced "when at least 5 minutes have elapsed since the preceding
+reinforcement and after at least 300 responses"; Herrnstein and Morse
+(1958) state it as a response reinforced after time *t* and *n* - 1
+unreinforced responses; Zeiler (1976) notes that the order in which
+the requirements are met is irrelevant. ``Conj(FR3, FI5)`` with one
+response per second from ``t = 0`` reinforces at 5 s, 10 s, 15 s, ...
 
 Contrast with related compounds
 -------------------------------
@@ -13,45 +16,55 @@ Contrast with related compounds
   first component to satisfy its criterion; both start their next cycle.
 * :class:`~contingency.schedules.Concurrent` — components are
   independent and each maintains its own reinforcement stream.
-* :class:`Conjunctive` (AND) — reinforcement is delivered only when
-  both components fire on the same step; both start their next cycle.
+* :class:`Conjunctive` (AND) — reinforcement is delivered when the
+  second of the two components is satisfied; both start their next
+  cycle.
 
 Binary shape
 ------------
 ``Conjunctive`` is strictly binary. To compose three or more
-conjuncts, nest: ``Conjunctive(Conjunctive(a, b), c)``. Binary shape
-keeps reset semantics unambiguous.
+conjuncts, nest: ``Conjunctive(Conjunctive(a, b), c)``. A satisfied
+inner conjunctive marks its slot in the outer one, so the grouping
+does not change the outcome.
 
-Event forwarding & simultaneity semantics
------------------------------------------
-Each :meth:`step` forwards ``(now, event)`` to both components so
-each maintains its own internal state (identical to
-:class:`~contingency.schedules.Alternative`). A conjunctive
-reinforcement is emitted **only when both components would reinforce
-on the same step**. In that case both start their next cycle: interval
-components (FI, VI, RI, with or without a limited hold) time their next
-interval from the reinforcer, VR, RR, VT and RT go on with their series,
-a progressive ratio keeps the requirement it has reached, and every other component returns to its post-construction state.
+Event forwarding & held requirements
+------------------------------------
+Each :meth:`step` forwards ``(now, event)`` to every component that
+has not yet been satisfied since the preceding reinforcement. A
+component that reinforces is marked satisfied and receives no further
+steps until the conjunctive reinforces, so a random series (VR, VI,
+RR, RI) advances once per reinforcer. When the last unsatisfied
+component is satisfied the conjunctive reinforces on that step, even a
+step without a response when that component is a time schedule (FT,
+VT, RT): Zeiler (1976) reports that when the ratio was completed
+first, food occurred as soon as the time elapsed. Both components then
+start their next cycle at the reinforcer: FI, VI and RI, with or without
+a limited hold, and FT, VT, RT and DRO, also inside a component that is
+itself a compound, are timed from it; VR, RR, VI, VT and RT go on with
+their series; a progressive ratio keeps the requirement it has reached;
+every other schedule returns to its post-construction state. A satisfied
+mark is kept until the reinforcer, also for a component with a limited
+hold.
 
-This mirrors the historical CONJ definition — "a response is
-reinforced only after two requirements have been met" (Ferster &
-Skinner, 1957, p. 508) — under the simultaneity interpretation:
-satisfaction is evaluated in lock-step at each (time, event) tuple.
-Combinations where satisfaction of the two components is naturally
-synchronous on the terminal response (FR + FI, FR + FT, etc.) work
-cleanly; exotic combinations where one component "consumes" its own
-satisfaction on a step where the other does not (e.g. RR + RI where
-RR can fire probabilistically on any response) may under-deliver
-conjunctive reinforcement because the RR win is suppressed without
-being re-armed. For such combinations prefer
-:class:`~contingency.schedules.Alternative` or
-:class:`~contingency.schedules.Concurrent`, or wrap components in
-ratio/interval shells that only fire on joint satisfaction.
+As a component of :class:`~contingency.schedules.Multiple` or
+:class:`~contingency.schedules.Mixed`, a conjunctive schedule keeps what
+has been satisfied until its next presentation. Those schedules refuse
+``at_end="finish"`` and ``unobtained="cancel"`` for it, because it does
+not tell whether a reinforcer is set up.
 
 References
 ----------
-Ferster, C. B., & Skinner, B. F. (1957). *Schedules of reinforcement*
-(pp. 508-509). Appleton-Century-Crofts.
+Ferster, C. B., & Skinner, B. F. (1957). *Schedules of reinforcement*.
+Appleton-Century-Crofts. https://doi.org/10.1037/10627-000
+
+Herrnstein, R. J., & Morse, W. H. (1958). A conjunctive schedule of
+reinforcement. *Journal of the Experimental Analysis of Behavior,
+1*(1), 15-24. https://doi.org/10.1901/jeab.1958.1-15
+
+Zeiler, M. D. (1976). Conjunctive schedules of response-dependent and
+response-independent reinforcement. *Journal of the Experimental
+Analysis of Behavior, 26*(3), 505-521.
+https://doi.org/10.1901/jeab.1976.26-505
 """
 
 from __future__ import annotations
@@ -77,11 +90,10 @@ class Conjunctive:
 
     Notes
     -----
-    Both components are stepped on every call with the same
-    ``(now, event)``. Reinforcement is delivered *only* when both
-    components would reinforce on the same step. Both start
-    their next cycle after a joint win. See the module docstring for the
-    simultaneity semantics and their practical limits.
+    Each component is stepped until it is satisfied and then held as
+    satisfied. Reinforcement is delivered on the step that satisfies
+    the last unsatisfied component; both then start their next cycle.
+    See the module docstring for the held requirements.
 
     The compound runs on the Rust engine. Its components must be
     schedules of this package that run there, not yet stepped, and
@@ -90,8 +102,9 @@ class Conjunctive:
 
     References
     ----------
-    Ferster, C. B., & Skinner, B. F. (1957). *Schedules of
-    reinforcement* (pp. 508-509). Appleton-Century-Crofts.
+    Herrnstein, R. J., & Morse, W. H. (1958). A conjunctive schedule of
+    reinforcement. *Journal of the Experimental Analysis of Behavior,
+    1*(1), 15-24. https://doi.org/10.1901/jeab.1958.1-15
     """
 
     __slots__ = ("_first", "_second", "_rust")

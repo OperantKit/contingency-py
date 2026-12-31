@@ -1276,11 +1276,12 @@ def define_fixtures() -> list[tuple[Path, FixtureSpec]]:
     conj = FixtureSpec(
         name="conjunctive-fr3-fi5",
         description=(
-            "Conjunctive FR(3) AND FI(5): reinforcement only on a step where "
-            "both components reinforce. FR(3) completes alone at t=3 and "
-            "t=7 and FI(5) alone at t=6; each lone completion resets only "
-            "its own component and produces no SR+. Both complete at t=12, "
-            "which reinforces and resets both."
+            "Conjunctive FR(3) AND FI(5): reinforcement once both requirements "
+            "have been met since the preceding reinforcement, in either order "
+            "(Herrnstein & Morse, 1958). FR(3) is met at t=3 and held; FI(5) "
+            "is met by the response at t=6, which is reinforced and restarts "
+            "both. FR(3) is met again at t=9 and FI(5), timed from t=6, by "
+            "the response at t=12."
         ),
         schedule={
             "type": "Conjunctive",
