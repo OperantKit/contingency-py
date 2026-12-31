@@ -159,12 +159,10 @@ class Multiple(Alternating):
         starts when the reinforcer is over (Harper & McLean, 1992:
         "Component and VI timing was suspended during reinforcement"). The
         components need no setting of their own. A response during the
-        reinforcer is not passed on to the component. Do not use it when
-        the times passed to :meth:`step` already leave the reinforcers
-        out, or on a schedule whose completion delivers no reinforcer (a
-        link of a chain that is not the last, the unit of a second-order
-        schedule); in nested multiple schedules, set it on one of them
-        only.
+        reinforcer is not passed on to the component. Do not use it when the caller already
+        leaves the reinforcers out of ``now``. A component, or a nested
+        multiple schedule, with a reinforcer duration of its own does
+        not leave out the same reinforcer again.
     max_in_a_row:
         If given (>= 1, only with ``order="random"``), the same component
         is presented at most that many times in a row: a component that

@@ -23,8 +23,8 @@ from contingency.conformance.replay import replay
 
 ROOT = Path(__file__).resolve().parents[1]
 CORPUS = ROOT / "conformance"
-N_FIXTURES = 71
-N_STOCHASTIC = 24
+N_FIXTURES = 78
+N_STOCHASTIC = 25
 ADAPTER = [sys.executable, "-m", "contingency.conformance.cli", "replay-python"]
 
 
@@ -218,8 +218,8 @@ def test_run_only_glob_and_adapter_error(capsys: pytest.CaptureFixture[str]) -> 
     code = main(["run", "--dir", str(CORPUS), "--only", "atomic/f*", "--", *failing])
     out = capsys.readouterr().out
     assert code == 1
-    assert out.count("ERROR ") == 3  # fi_basic, fr_basic, ft_basic
-    assert "0 passed, 0 failed, 3 errors, 0 skipped" in out
+    assert out.count("ERROR ") == 7  # fr_basic, 3 of FI, 3 of FT
+    assert "0 passed, 0 failed, 7 errors, 0 skipped" in out
 
 
 def test_run_without_command_exits_2() -> None:

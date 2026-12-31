@@ -65,6 +65,20 @@
     },
     {
       "kind": "deterministic",
+      "path": "atomic/fi_by_the_clock.json",
+      "sha256": "0a57b6f65d072cf12f59056cea9683626b6ebf36f079c89590c049bb98e71e9b",
+      "steps": 60,
+      "type": "FI"
+    },
+    {
+      "kind": "deterministic",
+      "path": "atomic/fi_reinforcer_duration.json",
+      "sha256": "9cdd2816317aaca55895068b4636c9c0245b273c5fea2574b32ce0bbd0d60191",
+      "steps": 60,
+      "type": "FI"
+    },
+    {
+      "kind": "deterministic",
       "path": "atomic/fr_basic.json",
       "sha256": "e9d42f710e8fa0cae45756bb34687bb74b5f8a4c18df496b1104526e604809b4",
       "steps": 11,
@@ -75,6 +89,20 @@
       "path": "atomic/ft_basic.json",
       "sha256": "a43b819d5468023932c00ee3dbd4c53462f64d2ff753a4875782c5e89f04ec39",
       "steps": 6,
+      "type": "FT"
+    },
+    {
+      "kind": "deterministic",
+      "path": "atomic/ft_by_the_clock.json",
+      "sha256": "c0b2f942f6fbe666c1aee23dabe828a5cc299569f17486a7794aaa29f437b4e8",
+      "steps": 21,
+      "type": "FT"
+    },
+    {
+      "kind": "deterministic",
+      "path": "atomic/ft_reinforcer_duration.json",
+      "sha256": "b764ac3b6d6ac7fbe8b24f125ddcf29efb6b348ee196d672806fac421e426672",
+      "steps": 81,
       "type": "FT"
     },
     {
@@ -104,6 +132,13 @@
       "sha256": "b6600db8e764ba3244f87f7b673f7090c415d18f4f2da99d66bf582638259ebc",
       "steps": 81,
       "type": "RT"
+    },
+    {
+      "kind": "stochastic",
+      "path": "atomic/vi_reinforcer_duration_seeded_3.json",
+      "sha256": "8b275e7f62a755d68568c1da2649e44309bae2bdb473916a1c8626256d2b8570",
+      "steps": 60,
+      "type": "VI"
     },
     {
       "kind": "stochastic",
@@ -303,10 +338,24 @@
     },
     {
       "kind": "deterministic",
+      "path": "compound/multiple_reinforcer_duration_of_both.json",
+      "sha256": "72de7066e67884f4637d58dd3791f1fb15a0767f82e1f4e73a7489ffbe988f72",
+      "steps": 60,
+      "type": "Multiple"
+    },
+    {
+      "kind": "deterministic",
       "path": "compound/overlay_fr2_fr3.json",
       "sha256": "ff8bd3c59b1e13b89153e204a06d45cf962666e2a0556bd6c39060904ae9ffb9",
       "steps": 7,
       "type": "Overlay"
+    },
+    {
+      "kind": "deterministic",
+      "path": "compound/second_order_fr2_fi5_reinforcer_duration.json",
+      "sha256": "30bd0bfa3f9f5224f5aadff4648e66353f8cc671c982860bb264b5fbf5e71732",
+      "steps": 60,
+      "type": "SecondOrder"
     },
     {
       "kind": "deterministic",

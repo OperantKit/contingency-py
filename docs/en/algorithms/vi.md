@@ -68,6 +68,16 @@ fn next_interval() -> float:
 - Sub-seed domain: `rng.getrandbits(64)` — 64 random bits, passed as
   the seed to the Fleshler-Hoffman generator.
 
+## Interval origin and the duration of the reinforcer
+
+`timing` and `reinforcer_duration` work as in
+[fi.md](fi.md#interval-origin-and-the-duration-of-the-reinforcer). Without
+`reinforcer_duration` the next interval is timed from the start of the
+reinforcer. By the clock, intervals of the series that end while an
+earlier opportunity waits for a response are used up. The clock starts at
+0, so `now` has to be session time: with a `now` of 1e9, every interval up
+to it would be drawn on the first response.
+
 ## Inside LimitedHold
 
 `LimitedHold` takes VI as its inner schedule. On window expiry the

@@ -558,6 +558,131 @@ def define_fixtures() -> list[tuple[Path, FixtureSpec]]:
     delta_p_session(dp_negative, alternate, 40.0)
     fixtures.append((CONFORMANCE_DIR / "atomic" / "delta_p_negative_seed_2p40.json", dp_negative))
 
+    ft10_held = FixtureSpec(
+        name="ft10-reinforcer-duration-3",
+        description=(
+            "FT 10 with a 3s reinforcer, default timing: the timer stops "
+            "while the reinforcer is presented, so reinforcers come at "
+            "10, 23, 36 (session time excluding reinforcer time 10, 20, 30)."
+        ),
+        schedule={
+            "type": "FT",
+            "params": {"interval": 10.0, "reinforcer_duration": 3.0},
+        },
+    )
+    for t in [float(i) * 0.5 for i in range(0, 81)]:  # 0..40 s, 0.5s ticks
+        ft10_held.add(now=t, event=None)
+    fixtures.append(
+        (CONFORMANCE_DIR / "atomic" / "ft_reinforcer_duration.json", ft10_held)
+    )
+
+    ft10_clock = FixtureSpec(
+        name="ft10-by-the-clock",
+        description=(
+            "FT 10 timed by the clock with a 3s reinforcer and 3s steps: "
+            "the reinforcer comes on the first step at or after 10, 20, "
+            "30, ... (12, 21, 30, 42, 51, 60); neither the reinforcer time "
+            "nor the late steps accumulate."
+        ),
+        schedule={
+            "type": "FT",
+            "params": {
+                "interval": 10.0,
+                "timing": "by_the_clock",
+                "reinforcer_duration": 3.0,
+            },
+        },
+    )
+    for t in [float(i) * 3.0 for i in range(0, 21)]:  # 0..60 s, 3s ticks
+        ft10_clock.add(now=t, event=None)
+    fixtures.append((CONFORMANCE_DIR / "atomic" / "ft_by_the_clock.json", ft10_clock))
+
+    # --- Interval origin of FI and VI ----------------------------------
+
+    fi_params = {"interval": 10.0, "reinforcer_duration": 4.0}
+    interval_origin = [
+        (
+            "atomic/fi_reinforcer_duration.json",
+            "fi10-reinforcer-duration-4",
+            "FI 10 with a 4s reinforcer, default timing, a response every "
+            "second: each interval begins when the reinforcer ends, so "
+            "reinforcers come at 10, 24, 38, 52.",
+            {"type": "FI", "params": fi_params},
+        ),
+        (
+            "atomic/fi_by_the_clock.json",
+            "fi4-by-the-clock-reinforcer-5",
+            "FI 4 timed by the clock with a 5s reinforcer, a response every "
+            "second: the opportunities that come due during a reinforcer "
+            "wait for its end, so reinforcers come at 4, 9, 14, 19, ...",
+            {
+                "type": "FI",
+                "params": {
+                    "interval": 4.0,
+                    "timing": "by_the_clock",
+                    "reinforcer_duration": 5.0,
+                },
+            },
+        ),
+        (
+            "atomic/vi_reinforcer_duration_seeded_3.json",
+            "vi10-seed3-reinforcer-duration-4",
+            "VI 10 with a 4s reinforcer, default timing, a response every second.",
+            {
+                "type": "VI",
+                "params": {
+                    "mean_interval": 10.0,
+                    "n_intervals": 6,
+                    "seed": 3,
+                    "reinforcer_duration": 4.0,
+                },
+            },
+        ),
+        (
+            "compound/second_order_fr2_fi5_reinforcer_duration.json",
+            "second-order-fr2-fi5-reinforcer-duration-4",
+            "FR 2 (FI 5) with a 4s reinforcer, a response every second: the "
+            "unit that ends without a reinforcer adds no reinforcer time, so "
+            "units end at 5, 10 (reinforced), 19, 24 (reinforced), ...",
+            {
+                "type": "SecondOrder",
+                "params": {
+                    "overall": {"type": "FR", "params": {"n": 2}},
+                    "unit": {
+                        "type": "FI",
+                        "params": {"interval": 5.0, "reinforcer_duration": 4.0},
+                    },
+                },
+            },
+        ),
+        (
+            "compound/multiple_reinforcer_duration_of_both.json",
+            "multiple-fi5-ext-10-reinforcer-duration-4-of-both",
+            "Multiple FI(5), EXT changing every 10, with a 4s reinforcer given "
+            "to both the Multiple and the FI: the same reinforcer is left out "
+            "once. The component ends at 14 and comes back at 24.",
+            {
+                "type": "Multiple",
+                "params": {
+                    "components": [
+                        {
+                            "type": "FI",
+                            "params": {"interval": 5.0, "reinforcer_duration": 4.0},
+                        },
+                        {"type": "EXT", "params": {}},
+                    ],
+                    "component_duration": 10.0,
+                    "reinforcer_duration": 4.0,
+                },
+            },
+        ),
+    ]
+    for path, name, description, schedule in interval_origin:
+        origin_spec = FixtureSpec(name=name, description=description, schedule=schedule)
+        for t in [float(i) for i in range(1, 61)]:
+            origin_spec.add(now=t, event={"time": t, "operandum": "main"})
+        fixtures.append((CONFORMANCE_DIR / path, origin_spec))
+
     # --- LimitedHold --------------------------------------------------
 
     lh_fi = FixtureSpec(

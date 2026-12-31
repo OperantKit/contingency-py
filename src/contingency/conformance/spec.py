@@ -164,6 +164,14 @@ def _punish_directional_from_spec(entries: Any) -> dict[tuple[str, str], Schedul
     return out
 
 
+def _time_origin(params: dict[str, Any]) -> dict[str, Any]:
+    """The optional ``timing`` and ``reinforcer_duration`` of the interval and time schedules."""
+    return {
+        "timing": params.get("timing", "from_reinforcer"),
+        "reinforcer_duration": params.get("reinforcer_duration", 0.0),
+    }
+
+
 def build_schedule_from_spec(spec: dict[str, Any]) -> Schedule:
     """Instantiate a Schedule from a JSON-serialisable spec.
 
@@ -188,25 +196,33 @@ def build_schedule_from_spec(spec: dict[str, Any]) -> Schedule:
     if stype == "RR":
         return RR(float(params["probability"]), seed=params.get("seed"))
     if stype == "FI":
-        return FI(float(params["interval"]))
+        return FI(float(params["interval"]), **_time_origin(params))
     if stype == "VI":
         return VI(
             float(params["mean_interval"]),
             n_intervals=int(params.get("n_intervals", 12)),
             seed=params.get("seed"),
+            **_time_origin(params),
         )
     if stype == "RI":
+        if {"timing", "reinforcer_duration"} & set(params):
+            raise ScheduleConfigError(
+                "RI: \"timing\" and \"reinforcer_duration\" are not supported"
+            )
         return RI(float(params["mean_interval"]), seed=params.get("seed"))
     if stype == "FT":
-        return FT(float(params["interval"]))
+        return FT(float(params["interval"]), **_time_origin(params))
     if stype == "VT":
         return VT(
             float(params["mean_interval"]),
             n_intervals=int(params.get("n_intervals", 12)),
             seed=params.get("seed"),
+            **_time_origin(params),
         )
     if stype == "RT":
-        return RT(float(params["mean_interval"]), seed=params.get("seed"))
+        return RT(
+            float(params["mean_interval"]), seed=params.get("seed"), **_time_origin(params)
+        )
     if stype == "DeltaP":
         return DeltaP(
             float(params["interval"]),

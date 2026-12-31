@@ -17,6 +17,37 @@ emitted at ``now`` *and* past the currently armed target time.
 (``contingency_core``); the classes validate their arguments and keep
 their parameters.
 
+Interval origin
+---------------
+FI and VI take ``timing`` and ``reinforcer_duration``, as the time
+schedules do (:mod:`contingency.schedules.time_based`):
+
+* ``"from_reinforcer"`` (the default): the timer stops while the
+  reinforcer is presented and the next interval begins at the end of
+  the reinforcer (Catania & Reynolds, 1968).
+* ``"by_the_clock"``: each interval is timed from the end of the
+  preceding one, during reinforcement too (Hearst, 1958, p. 47). An opportunity that comes due while the reinforcer is
+  presented can be taken as soon as that reinforcer ends (the 0-s
+  interval of Catania & Reynolds, 1968, p. 378). Due times that pass
+  while an earlier opportunity waits for a response are not queued.
+
+``reinforcer_duration`` is 0 unless it is given, and the intervals are
+then timed from the *start* of the reinforcer: a caller that presents a
+reinforcer for some time and gives neither the duration nor a ``now``
+excluding that time shortens every interval by it (FI 10 with 4 s of
+food leaves 6 s from the end of the food to the next reinforcer). A
+caller whose ``now`` already excludes the reinforcers leaves the duration
+at 0. Responses during the presentation are never reinforced. RI has no
+such setting.
+
+In Concurrent, and in Interpolate with a probe duration, only the
+reinforcers of the schedule itself stop its timer.
+In Alternative, Conjunctive and the sequence compounds it is the
+compound's reinforcer, whichever component delivered it; a link or a unit
+that ends without a reinforcer adds no reinforcer time. A Multiple or
+Mixed with a ``reinforcer_duration`` of its own stops its components, and
+a component does not leave out the same reinforcer again.
+
 LimitedHold wrapping
 --------------------
 Classical FI/VI/RI have no "missed opportunity" notion: any response
@@ -41,6 +72,9 @@ References
   of the responding maintained by interval schedules of
   reinforcement. *JEAB*, 11(3 Pt 2), 327-383.
   https://doi.org/10.1901/jeab.1968.11-s327
+- Hearst, E. (1958). The behavioral effects of some temporally defined
+  schedules of reinforcement. *JEAB*, 1(1), 45-55.
+  https://doi.org/10.1901/jeab.1958.1-45
 """
 
 from __future__ import annotations
@@ -56,8 +90,20 @@ from contingency.schedules._rust import (
     rust_schedule,
     seed_of,
 )
+from contingency.schedules.time_based import TIMINGS, _time_origin
 
 __all__ = ["FI", "VI", "RI", "LimitedHold"]
+
+
+def _timing_params(
+    kind: str, timing: str, reinforcer_duration: float
+) -> dict[str, object]:
+    """The spec params of the two settings; none for the defaults, so that
+    a spec without them stays as it is."""
+    params = _time_origin(kind, timing, reinforcer_duration)
+    if (timing, reinforcer_duration) == (TIMINGS[0], 0):
+        return {}
+    return params
 
 
 class FI:
@@ -72,6 +118,12 @@ class FI:
     ----------
     interval:
         Length of the fixed interval. Must be strictly positive.
+    timing:
+        Where each interval is timed from: ``"from_reinforcer"`` (the
+        default) or ``"by_the_clock"``. See the module docstring.
+    reinforcer_duration:
+        How long each reinforcer is presented, ``>= 0``. The default, 0,
+        times the intervals from the start of the reinforcer.
 
     Notes
     -----
@@ -82,14 +134,36 @@ class FI:
     ``event is None`` never produces reinforcement.
     """
 
-    def __init__(self, interval: float) -> None:
+    def __init__(
+        self,
+        interval: float,
+        *,
+        timing: str = "from_reinforcer",
+        reinforcer_duration: float = 0.0,
+    ) -> None:
         if not (interval > 0):
             raise ScheduleConfigError(
                 f"interval must be > 0, got {interval!r}"
             )
+        origin = _timing_params("FI", timing, reinforcer_duration)
         self._interval: float = float(interval)
-        self._rust_spec: dict[str, Any] = {"type": "FI", "params": {"interval": self._interval}}
+        self._timing: str = timing
+        self._reinforcer_duration: float = float(reinforcer_duration)
+        self._rust_spec: dict[str, Any] = {
+            "type": "FI",
+            "params": {"interval": self._interval, **origin},
+        }
         self._rust = rust_schedule(self._rust_spec)
+
+    @property
+    def timing(self) -> str:
+        """Where each interval is timed from."""
+        return self._timing
+
+    @property
+    def reinforcer_duration(self) -> float:
+        """The configured reinforcer duration."""
+        return self._reinforcer_duration
 
     @property
     def engine(self) -> str:
@@ -123,6 +197,12 @@ class VI:
     seed:
         Optional RNG seed for deterministic sequences. Without it every
         :meth:`reset` draws a new sequence.
+    timing:
+        Where each interval is timed from: ``"from_reinforcer"`` (the
+        default) or ``"by_the_clock"``. See the module docstring.
+    reinforcer_duration:
+        How long each reinforcer is presented, ``>= 0``. The default, 0,
+        times the intervals from the start of the reinforcer.
     """
 
     def __init__(
@@ -130,6 +210,9 @@ class VI:
         mean_interval: float,
         n_intervals: int = 12,
         seed: int | None = None,
+        *,
+        timing: str = "from_reinforcer",
+        reinforcer_duration: float = 0.0,
     ) -> None:
         if not (mean_interval > 0):
             raise ScheduleConfigError(
@@ -139,16 +222,30 @@ class VI:
             raise ScheduleConfigError(
                 f"n_intervals must be >= 1, got {n_intervals!r}"
             )
+        origin = _timing_params("VI", timing, reinforcer_duration)
         self._mean_interval: float = float(mean_interval)
+        self._timing: str = timing
+        self._reinforcer_duration: float = float(reinforcer_duration)
         self._n_intervals: int = int(n_intervals)
         self._seed: int | None = seed
         vi_params: dict[str, object] = {
             "mean_interval": self._mean_interval,
             "n_intervals": self._n_intervals,
+            **origin,
         }
         vi_params["seed"] = seed if seed is not None else fresh_seed()
         self._rust_spec: dict[str, Any] = {"type": "VI", "params": vi_params}
         self._rust = rust_schedule(self._rust_spec)
+
+    @property
+    def timing(self) -> str:
+        """Where each interval is timed from."""
+        return self._timing
+
+    @property
+    def reinforcer_duration(self) -> float:
+        """The configured reinforcer duration."""
+        return self._reinforcer_duration
 
     @property
     def engine(self) -> str:
@@ -230,7 +327,8 @@ class LimitedHold:
     inner schedule delivers its reinforcer normally. If the window
     closes before any response, the opportunity is *withdrawn* —
     the inner schedule is re-armed at ``now`` with a freshly
-    sampled interval, and no reinforcer is produced.
+    sampled interval (timed by the clock, at its next due time), and no
+    reinforcer is produced.
 
     Parameters
     ----------
