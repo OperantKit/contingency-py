@@ -1128,6 +1128,46 @@ def define_fixtures() -> list[tuple[Path, FixtureSpec]]:
         )
     )
 
+    # Mult(Mix(FT 2.75-s, EXT) @components(duration=3-s), EXT)
+    # @components(duration=10-s)
+    nested_periods = FixtureSpec(
+        name="multiple-nested-periods-first-step-22",
+        description=(
+            "Multiple changing every 10 of a Mixed FT(2.75), EXT changing "
+            "every 3, and EXT. Nobody steps before 22. The Mixed is in force "
+            "from 0 to 10 and from 20 on, and its FT from 0 to 3, 6 to 9 and "
+            "22 to 25. Without a step before it, the interval begins when FT is "
+            "entered at 6. It has run 3 at 9, so it is over at the first step."
+        ),
+        schedule={
+            "type": "Multiple",
+            "params": {
+                "components": [
+                    {
+                        "type": "Mixed",
+                        "params": {
+                            "components": [
+                                {"type": "FT", "params": {"interval": 2.75}},
+                                {"type": "EXT", "params": {}},
+                            ],
+                            "component_duration": 3.0,
+                        },
+                    },
+                    {"type": "EXT", "params": {}},
+                ],
+                "component_duration": 10.0,
+            },
+        },
+    )
+    for t in (22.0, 24.0, 25.0, 40.0, 45.0, 50.0, 70.0, 100.0):
+        nested_periods.add(now=t)
+    fixtures.append(
+        (
+            CONFORMANCE_DIR / "compound" / "multiple_nested_periods.json",
+            nested_periods,
+        )
+    )
+
     # Mult(Tand(FI 5-s, FT 3-s), EXT, BO=3-s) @components(duration=6-s,
     # order="random", max_in_a_row=2, per_session=4, at_end="finish")
     multiple_limits = FixtureSpec(

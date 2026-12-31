@@ -1,0 +1,131 @@
+{
+  "description": "Multiple changing every 10 of a Mixed FT(2.75), EXT changing every 3, and EXT. Nobody steps before 22. The Mixed is in force from 0 to 10 and from 20 on, and its FT from 0 to 3, 6 to 9 and 22 to 25. Without a step before it, the interval begins when FT is entered at 6. It has run 3 at 9, so it is over at the first step.",
+  "name": "multiple-nested-periods-first-step-22",
+  "schedule": {
+    "params": {
+      "component_duration": 10.0,
+      "components": [
+        {
+          "params": {
+            "component_duration": 3.0,
+            "components": [
+              {
+                "params": {
+                  "interval": 2.75
+                },
+                "type": "FT"
+              },
+              {
+                "params": {},
+                "type": "EXT"
+              }
+            ]
+          },
+          "type": "Mixed"
+        },
+        {
+          "params": {},
+          "type": "EXT"
+        }
+      ]
+    },
+    "type": "Multiple"
+  },
+  "steps": [
+    {
+      "event": null,
+      "expect": {
+        "meta": {
+          "current_component": "comp_0"
+        },
+        "reinforced": true,
+        "reinforcer": {
+          "label": "SR+",
+          "magnitude": 1.0,
+          "time": 22.0
+        }
+      },
+      "now": 22.0
+    },
+    {
+      "event": null,
+      "expect": {
+        "meta": {
+          "current_component": "comp_0"
+        },
+        "reinforced": false
+      },
+      "now": 24.0
+    },
+    {
+      "event": null,
+      "expect": {
+        "meta": {
+          "current_component": "comp_0"
+        },
+        "reinforced": false
+      },
+      "now": 25.0
+    },
+    {
+      "event": null,
+      "expect": {
+        "meta": {
+          "current_component": "comp_0"
+        },
+        "reinforced": true,
+        "reinforcer": {
+          "label": "SR+",
+          "magnitude": 1.0,
+          "time": 40.0
+        }
+      },
+      "now": 40.0
+    },
+    {
+      "event": null,
+      "expect": {
+        "meta": {
+          "current_component": "comp_0"
+        },
+        "reinforced": false
+      },
+      "now": 45.0
+    },
+    {
+      "event": null,
+      "expect": {
+        "meta": {
+          "current_component": "comp_1"
+        },
+        "reinforced": false
+      },
+      "now": 50.0
+    },
+    {
+      "event": null,
+      "expect": {
+        "meta": {
+          "current_component": "comp_1"
+        },
+        "reinforced": false
+      },
+      "now": 70.0
+    },
+    {
+      "event": null,
+      "expect": {
+        "meta": {
+          "current_component": "comp_0"
+        },
+        "reinforced": true,
+        "reinforcer": {
+          "label": "SR+",
+          "magnitude": 1.0,
+          "time": 100.0
+        }
+      },
+      "now": 100.0
+    }
+  ]
+}

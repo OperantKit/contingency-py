@@ -289,6 +289,13 @@
     },
     {
       "kind": "deterministic",
+      "path": "compound/multiple_nested_periods.json",
+      "sha256": "b58f5c5d44f03c9536839c87e0ba624a80404b985696ba7ef73e00f76d03ecc6",
+      "steps": 8,
+      "type": "Multiple"
+    },
+    {
+      "kind": "deterministic",
       "path": "compound/multiple_reinforcer_duration.json",
       "sha256": "c0ba0db6b888536b2411965faee68dab005baf3dcab1ab5c92a821aef4f94030",
       "steps": 41,
