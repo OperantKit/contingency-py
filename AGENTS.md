@@ -54,5 +54,6 @@ Use behavior-analytic terms: *reinforcer* (not "reward"), *discriminative stimul
 - Python 3.11+. Create the environment with `python -m venv .venv` and `.venv/bin/python -m pip install -e ".[dev]"`; run `.venv/bin/pytest`.
 - `README.md` (English) is canonical; keep `README.ja.md` in sync in the same commit.
 - Every `python` code block in the READMEs and in the `docs/` pages listed in `tests/test_readme_examples.py` is executed by that test. Details go in `docs/`, not in the README.
+- `scripts/run_differential.sh` compares the Rust engine, on random specs and responses, with the Python implementation this package had before (`tests/differential_reference.txt`). CI runs it here and in contingency-rs. After an intended change of the engine, add the change to `CHANGES` and `comparable()` in `tests/test_differential_reference.py`.
 - Regenerate fixtures with `scripts/generate_conformance.py` only when a behavior change is intended.
 - The schedule arithmetic lives in [contingency-rs](https://github.com/OperantKit/contingency-rs); this package's classes check arguments, keep the public attributes and hand `step` / `reset` to it. A behavior change is made there, with the fixtures, not in `src/contingency/schedules/`.

@@ -101,6 +101,13 @@ jobs:
       - name: pytest
         run: python -m pytest -q
 
+      # The pytest step skips the comparison with the Python implementation of
+      # an earlier commit. This one installs that commit, and fails if a
+      # differential test is skipped or runs too few cases.
+      - name: Compare the engine with the Python implementation
+        if: matrix.python-version == '3.11'
+        run: scripts/run_differential.sh "$RUNNER_TEMP/reference"
+
   # Newer releases on PyPI do not fail this job: pip is given the lock, so only
   # a lock and a pyproject.toml that do not match each other do.
   lock:

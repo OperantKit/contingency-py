@@ -30,11 +30,14 @@ implementation (Percentile) where it is not inside a compound or a
 trial-based schedule. The former Python trajectories of the other
 classes are pinned by the recorded traces under
 ``tests/fixtures/single_schedule_traces/`` and
-``tests/fixtures/compound_traces/`` instead.
+``tests/fixtures/compound_traces/`` instead, and
+``tests/test_differential_reference.py`` compares the engine with the Python
+implementation of an earlier commit, in another process.
 
 The test runs once per outermost type (every type in
 ``contingency_core.SPEC_TYPES``) with ``DIFFERENTIAL_EXAMPLES / 39``
-examples each (at least 5; ``DIFFERENTIAL_EXAMPLES`` defaults to 200).
+examples each, rounded up (at least 5; ``DIFFERENTIAL_EXAMPLES`` defaults to
+200).
 ``scripts/differential_report.py`` runs the same comparison without
 failing and writes every mismatch as a fixture-shaped record.
 """
@@ -55,13 +58,13 @@ import pytest
 pytest.importorskip("contingency_core")
 
 import contingency_core  # type: ignore[import-untyped]  # noqa: E402
-from hypothesis import HealthCheck, event, given, settings  # noqa: E402
+from hypothesis import HealthCheck, Phase, event, given, settings  # noqa: E402
 
 import contingency.conformance.spec as _spec_module  # noqa: E402
 from contingency.engine import from_spec  # noqa: E402
-from contingency.entities import ResponseEvent  # noqa: E402
 from contingency.schedules import _rust  # noqa: E402
 
+from .differential_ref_runner import Observation, observe, run_side  # noqa: E402
 from .strategies_spec import (  # noqa: E402
     SEEDED_TYPES,
     SPEC_TYPES_COVERED,
@@ -74,59 +77,12 @@ from .strategies_spec import (  # noqa: E402
 pytestmark = pytest.mark.differential
 
 EXAMPLES = int(os.environ.get("DIFFERENTIAL_EXAMPLES", "200"))
-
-Observation = tuple[Any, ...]
-
+CI = bool(os.environ.get("CI"))
+# Shrinking a failing case takes minutes, longer than a CI job may run. The
+# cases are the same in every run with CI=1, so a failure there comes back here.
+PHASES = tuple(p for p in Phase if not (CI and p in (Phase.shrink, Phase.explain)))
 
 # -- running one side ---------------------------------------------------------
-
-
-def _norm(value: Any) -> Any:
-    """JSON-safe form that keeps bool, int and float apart and floats bit-exact."""
-    if isinstance(value, bool) or value is None or isinstance(value, str):
-        return value
-    if isinstance(value, float):
-        if math.isnan(value):
-            return ["NaN", math.copysign(1.0, value) < 0]
-        return ["float", value.hex()]
-    if isinstance(value, int):
-        return ["int", value]
-    if isinstance(value, dict):
-        return [
-            "dict",
-            [[_norm(k), _norm(v)] for k, v in sorted(value.items(), key=lambda kv: repr(kv[0]))],
-        ]
-    if isinstance(value, list | tuple):
-        return [_norm(v) for v in value]
-    return ["repr", type(value).__name__, repr(value)]
-
-
-def observe(outcome: Any) -> Observation:
-    """One step's output in a form that compares bit-for-bit."""
-    r = outcome.reinforcer
-    reinforcer = None if r is None else (_norm(r.time), _norm(r.magnitude), r.label)
-    meta = {k: _norm(v) for k, v in dict(outcome.meta).items() if v is not None}
-    return ("ok", bool(outcome.reinforced), reinforcer, json.dumps(meta, sort_keys=True))
-
-
-def run_side(make: Callable[[], Any], steps: list[Step]) -> list[Observation]:
-    """Build with ``make`` and step through ``steps``; stop at the first exception."""
-    try:
-        schedule = make()
-    except Exception as exc:  # noqa: BLE001 - the class name is the observation
-        return [("build_error", type(exc).__name__)]
-    out: list[Observation] = []
-    for now, operandum, reset in steps:
-        try:
-            if reset:
-                schedule.reset()
-            event_ = None if operandum is None else ResponseEvent(now, operandum)
-            out.append(observe(schedule.step(now, event_)))
-        except Exception as exc:  # noqa: BLE001
-            out.append(("step_error", type(exc).__name__))
-            break
-    return out
-
 
 # Types whose class runs only on the Rust engine and takes only components
 # that run there (the compounds and the trial-based schedules).
@@ -278,7 +234,7 @@ def test_seeded_types_are_spec_types() -> None:
 
 
 TYPES = sorted(SPEC_TYPES_COVERED)
-PER_TYPE = max(5, EXAMPLES // len(TYPES))
+PER_TYPE = max(5, -(-EXAMPLES // len(TYPES)))
 
 
 def check_case(spec: Spec, steps: list[Step]) -> None:
@@ -308,12 +264,15 @@ def check_case(spec: Spec, steps: list[Step]) -> None:
 
 
 @pytest.mark.parametrize("outer", TYPES)
-def test_python_and_rust_agree(outer: str) -> None:
+def test_python_and_rust_agree(outer: str, record_property: Callable[[str, int], None]) -> None:
+    cases = 0
+
     @settings(
         max_examples=PER_TYPE,
         deadline=None,
         database=None,
-        derandomize=bool(os.environ.get("CI")),
+        derandomize=CI,
+        phases=PHASES,
         suppress_health_check=[
             HealthCheck.too_slow,
             HealthCheck.filter_too_much,
@@ -322,9 +281,12 @@ def test_python_and_rust_agree(outer: str) -> None:
     )
     @given(cases_of_type(outer))
     def run(case: tuple[Spec, list[Step]]) -> None:
+        nonlocal cases
+        cases += 1
         check_case(*case)
 
     run()
+    record_property("cases", cases)  # read by scripts/run_differential.sh
 
 
 def test_known_differences_still_occur() -> None:

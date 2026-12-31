@@ -1,0 +1,5 @@
+# The commit whose Python implementation tests/test_differential_reference.py
+# compares the Rust engine with: the last one in which every schedule class
+# still has one. scripts/run_differential.sh installs it (without its
+# dependencies, which the comparison does not use).
+contingency-py @ git+https://github.com/OperantKit/contingency-py@eeceb248d15d4cc06cca3782d1d675230dae8d73

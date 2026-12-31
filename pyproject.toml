@@ -85,7 +85,7 @@ markers = [
   "hw_hil: requires HIL bridge endpoint (skipped by default)",
   "unit: pure unit tests with no external dependencies",
   "integration: tests that exercise cross-module interactions",
-  "differential: random specs and responses fed to the Python implementation and the Rust engine",
+  "differential: random specs and responses fed to the Rust engine and to the schedule classes or an earlier Python implementation",
 ]
 
 [tool.coverage.run]
