@@ -111,6 +111,10 @@ class Concurrent:
     ``event.operandum`` receives the :class:`ResponseEvent`; all other
     components receive ``None`` at the same ``now``.
 
+    Whose reinforcer. A reinforced outcome has ``meta["operandum"]``, the
+    key of the component that produced the reinforcer. It is not always
+    the operandum of the last response: time can complete a component.
+
     Gating. While COD is active on the responded operandum, a
     reinforcer that the response would produce is held and
     :class:`Concurrent` returns an un-reinforced outcome carrying
@@ -118,8 +122,8 @@ class Concurrent:
     ``meta["operandum"] = <key>``. The first response on that operandum
     after the COD collects the held reinforcer. If a reinforcer that
     another component produced on a tick is delivered on that step, it
-    is returned instead, with ``meta["cod_suppressed"] = True`` and no
-    ``"operandum"`` key. How it is held depends on the component:
+    is returned instead, with ``meta["cod_suppressed"] = True`` and its
+    own operandum. How it is held depends on the component:
 
     - FR, VR, RR, FI, VI, RI: the response is first tried on a copy of
       the component. If the copy would reinforce, the real component

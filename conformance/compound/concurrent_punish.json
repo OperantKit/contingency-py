@@ -67,6 +67,9 @@
         "time": 3.0
       },
       "expect": {
+        "meta": {
+          "operandum": "left"
+        },
         "reinforced": true,
         "reinforcer": {
           "label": "SR+",
@@ -153,6 +156,9 @@
         "time": 9.0
       },
       "expect": {
+        "meta": {
+          "operandum": "right"
+        },
         "reinforced": true,
         "reinforcer": {
           "label": "SR+",

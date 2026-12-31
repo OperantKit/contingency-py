@@ -206,63 +206,63 @@
     {
       "kind": "deterministic",
       "path": "compound/concurrent_cod.json",
-      "sha256": "2b0c334ae1917f6f1b259478de117018093c3cead737bca983d956f76397072c",
+      "sha256": "cce2ffd275b00b6d0e5be4b6520cfefa7b84771a293e92b46c61acdb5eb15579",
       "steps": 10,
       "type": "Concurrent"
     },
     {
       "kind": "deterministic",
       "path": "compound/concurrent_cod_directional.json",
-      "sha256": "1ade6ad079b47e6af254d523eb646035f5d72740be1281fdc74ac39f896a951a",
+      "sha256": "91d6e290b941799e6d5b432a2a7981e8ddbe2054e3d1525be75447f672298019",
       "steps": 9,
       "type": "Concurrent"
     },
     {
       "kind": "deterministic",
       "path": "compound/concurrent_cod_tick.json",
-      "sha256": "f84825d7a2fb134e3e781e0653324c306cbc915e4143275f87daee23f75db9ba",
+      "sha256": "82aa273bcf6e0493e5a07b33da1b4ed54a00ef236b621727e1b4857e6876e23f",
       "steps": 4,
       "type": "Concurrent"
     },
     {
       "kind": "deterministic",
       "path": "compound/concurrent_punish.json",
-      "sha256": "179f0bb3a00a78582eabdc287e276f1462337b5574834deba6ca3e23b58560da",
+      "sha256": "d61eb4624591cfb5bbe1db4322cbabb0c65a20e63f946c378be8918dec202c19",
       "steps": 11,
       "type": "Concurrent"
     },
     {
       "kind": "deterministic",
       "path": "compound/concurrent_punish_changeover.json",
-      "sha256": "d347bc2d6bc92651a9568065bb8846824a7102212b5775610cf9adfca6d19545",
+      "sha256": "6538f01678e438d1215378b9d15d53e8558cd110febb4aea78acfe760408554a",
       "steps": 11,
       "type": "Concurrent"
     },
     {
       "kind": "deterministic",
       "path": "compound/concurrent_punish_directional.json",
-      "sha256": "6cfcd52b6c00b986e62d5b022b5fca7f8d08250152fda6a5a662c667afb4043a",
+      "sha256": "06e418dafdef46c77897b4974527dce23a945986595663c653fedf6717261908",
       "steps": 10,
       "type": "Concurrent"
     },
     {
       "kind": "deterministic",
       "path": "compound/concurrent_punish_same_step.json",
-      "sha256": "ee007e94bdd6ce32a74f44605871833b0e52119dc240a6f6796cd19042314527",
+      "sha256": "c197749400d5040088db6f292dd9aa7680a76da2d6e04de195a260f491b92c53",
       "steps": 5,
       "type": "Concurrent"
     },
     {
       "kind": "deterministic",
       "path": "compound/concurrent_same_step.json",
-      "sha256": "91cc0bdb5c913275768ae2e8b2673e948dc2ed2e670a2387a257339f982bd96c",
+      "sha256": "71cd5b7812211968031abc2f645be8af0b048df30d25a4db5fe6c9d5699c70bd",
       "steps": 9,
       "type": "Concurrent"
     },
     {
       "kind": "deterministic",
       "path": "compound/concurrent_tick_tie_insertion_order.json",
-      "sha256": "24b68a5b0de55397c9d27776e76ae484cfe66faae8f42c2850f7e7c9ecbf1a94",
+      "sha256": "cdb1efc441943a9e37daf90689b2436eb2749c94f1937a5b02654429a5c021db",
       "steps": 3,
       "type": "Concurrent"
     },

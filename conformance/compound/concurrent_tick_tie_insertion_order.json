@@ -26,7 +26,8 @@
       "event": null,
       "expect": {
         "meta": {
-          "aversive_event": "shock"
+          "aversive_event": "shock",
+          "operandum": "center"
         },
         "reinforced": true,
         "reinforcer": {
@@ -40,6 +41,9 @@
     {
       "event": null,
       "expect": {
+        "meta": {
+          "operandum": "right"
+        },
         "reinforced": true,
         "reinforcer": {
           "label": "SR+",
@@ -53,7 +57,8 @@
       "event": null,
       "expect": {
         "meta": {
-          "aversive_event": "shock"
+          "aversive_event": "shock",
+          "operandum": "center"
         },
         "reinforced": true,
         "reinforcer": {

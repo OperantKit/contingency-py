@@ -45,6 +45,9 @@
         "time": 2.0
       },
       "expect": {
+        "meta": {
+          "operandum": "left"
+        },
         "reinforced": true,
         "reinforcer": {
           "label": "SR+",
@@ -84,6 +87,9 @@
         "time": 4.5
       },
       "expect": {
+        "meta": {
+          "operandum": "right"
+        },
         "reinforced": true,
         "reinforcer": {
           "label": "SR+",
@@ -120,6 +126,9 @@
         "time": 6.5
       },
       "expect": {
+        "meta": {
+          "operandum": "left"
+        },
         "reinforced": true,
         "reinforcer": {
           "label": "SR+",
@@ -180,6 +189,9 @@
         "time": 9.5
       },
       "expect": {
+        "meta": {
+          "operandum": "left"
+        },
         "reinforced": true,
         "reinforcer": {
           "label": "SR+",

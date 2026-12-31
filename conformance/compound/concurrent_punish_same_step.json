@@ -77,6 +77,9 @@
     {
       "event": null,
       "expect": {
+        "meta": {
+          "operandum": "left"
+        },
         "reinforced": true,
         "reinforcer": {
           "label": "SR+",

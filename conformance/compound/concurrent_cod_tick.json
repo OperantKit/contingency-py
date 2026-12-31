@@ -54,7 +54,8 @@
       },
       "expect": {
         "meta": {
-          "cod_suppressed": true
+          "cod_suppressed": true,
+          "operandum": "a"
         },
         "reinforced": true,
         "reinforcer": {
@@ -71,6 +72,9 @@
         "time": 7.0
       },
       "expect": {
+        "meta": {
+          "operandum": "b"
+        },
         "reinforced": true,
         "reinforcer": {
           "label": "SR+",

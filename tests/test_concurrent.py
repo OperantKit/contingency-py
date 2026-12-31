@@ -451,8 +451,7 @@ class TestConcurrentTimeAdvancement:
         out = sch.step(5.0, ResponseEvent(5.0, operandum="b"))
         assert out.reinforcer is not None
         assert out.reinforcer.time == 5.0
-        assert out.meta.get("cod_suppressed") is True
-        assert "operandum" not in out.meta
+        assert out.meta == {"cod_suppressed": True, "operandum": "a"}
 
     def test_tick_reinforcement_survives_queued_hold(self) -> None:
         """Same as above when the event-side reinforcer is queued by
