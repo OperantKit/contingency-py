@@ -67,6 +67,35 @@ def test_a_multiple_inside_waits_for_the_reinforcer_that_was_delivered() -> None
     assert _run(outer, range(61)) == [10, 26, 38, 54]
 
 
+def test_a_reinforcer_from_outside_waits_for_the_component_in_force() -> None:
+    # 20: FR 1 delivers from outside; component 1 waits its own 6 s.
+    inner = Multiple([FI(5.0), FI(5.0)], reinforcer_duration=[2.0, 6.0])
+    schedule = Multiple([inner, FR(1)])
+    assert _run(schedule, [5, *range(20, 32)]) == [5, 20, 31]
+
+
+def test_a_held_reinforcer_is_presented_when_it_is_delivered() -> None:
+    # 4: held by the COD. 7: collected, and its 2 s are left out of the
+    # interval that began at 4.
+    components = {"L": FT(4.0, reinforcer_duration=2.0), "R": EXT()}
+    schedule = Concurrent(components, cod=3.0)
+    keys = {1: "R", 4: "L", 7: "L"}
+    times = [
+        t
+        for t in range(12)
+        if schedule.step(t, ResponseEvent(t, keys[t]) if t in keys else None).reinforced
+    ]
+    assert times == [7, 10]
+
+
+def test_what_ends_while_conjunctive_waits_is_dropped_across_components() -> None:
+    # The FI is met at 5 and the reinforcer delivered at 15 on the clock of
+    # the component (24), so the next end is 20.
+    schedule = Multiple([Conjunctive(FI(5.0, timing=CLOCK), FR(3)), EXT()], component_duration=9.0)
+    responses = [5, 23.5, 24, 24.2, 24.4, 24.6, 25]
+    assert _run(schedule, responses, [8, 9, 18]) == [24]
+
+
 @pytest.mark.parametrize("cls", [VI, VT])
 def test_too_many_intervals_for_one_step_is_an_error(cls: Any) -> None:
     schedule = cls(3.0, seed=1, timing=CLOCK)

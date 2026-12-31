@@ -8,7 +8,7 @@ from typing import Any
 import pytest
 
 from contingency.errors import ScheduleConfigError, ScheduleStateError
-from contingency.schedules import VI, VR, VT, DeltaP, Percentile
+from contingency.schedules import EXT, VI, VR, VT, DeltaP, Multiple, Percentile
 
 pytestmark = pytest.mark.unit
 
@@ -44,3 +44,11 @@ def test_one_step_of_delta_p_passes_a_million_cycles_at_most() -> None:
     with pytest.raises(ScheduleStateError):
         schedule.step(500_000.5)
     assert schedule.step(500_000.0).reinforced
+
+
+def test_one_step_passes_a_million_components_at_most() -> None:
+    schedule = Multiple([EXT(), EXT()], component_duration=1.0)
+    schedule.step(0.0)
+    with pytest.raises(ScheduleStateError):
+        schedule.step(1e10)
+    schedule.step(1.0)
