@@ -334,3 +334,30 @@ def test_a_spec_nests_past_the_recursion_limit() -> None:
     assert not schedule.step(1.0, ResponseEvent(1.0)).reinforced
     schedule.reset()
     assert not schedule.step(0.0).reinforced
+
+
+def test_what_is_left_of_a_reinforcer_goes_on_after_a_restart() -> None:
+    unit = {
+        "components": [
+            {"type": "RR", "params": {"probability": 0.4, "seed": 525}},
+            {"type": "EXT", "params": {}},
+        ],
+        "seed": 92,
+        "order": "random",
+        "reinforcer_duration": 0.4,
+    }
+    overall = {"type": "FI", "params": {"interval": 2.0, "timing": "by_the_clock"}}
+    second_order = {"overall": overall, "unit": {"type": "Mixed", "params": unit}}
+    schedule = engine.from_spec(
+        {
+            "type": "Alternative",
+            "params": {
+                "first": {"type": "SecondOrder", "params": second_order},
+                "second": {"type": "CRF", "params": {}},
+            },
+        }
+    )
+    times = [1.1, 2.18, 3.31, 3.92, 4.42, 5.62, 6.17, 6.27, 6.57, 6.87, 7.81, 8.31]
+    outcomes = {now: schedule.step(now, ResponseEvent(now)) for now in times}
+    first = [now for now, out in outcomes.items() if out.meta["alternative_winner"] == "first"]
+    assert first == [6.17, 8.31]
