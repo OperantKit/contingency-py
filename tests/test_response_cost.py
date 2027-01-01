@@ -12,6 +12,11 @@ Hackenberg, T. D. (2009). Token reinforcement: A review and analysis.
 *Journal of the Experimental Analysis of Behavior*, 91(2), 257-286.
 https://doi.org/10.1901/jeab.2009.91-257
 
+Pietras, C. J., Brandt, A. E., & Searcy, G. D. (2010). Human responding
+on random-interval schedules of response-cost punishment: The role of
+reduced reinforcement density. *Journal of the Experimental Analysis of
+Behavior*, 93(1), 5-26. https://doi.org/10.1901/jeab.2010.93-5
+
 Weiner, H. (1962). Some effects of response cost upon human operant
 behavior. *Journal of the Experimental Analysis of Behavior*, 5(2),
 201-208. https://doi.org/10.1901/jeab.1962.5-201
@@ -19,12 +24,15 @@ behavior. *Journal of the Experimental Analysis of Behavior*, 5(2),
 
 from __future__ import annotations
 
+import copy
+from typing import Any
+
 import pytest
 
 from contingency.conformance.spec import build_schedule_from_spec
 from contingency.entities import ResponseEvent
 from contingency.errors import ScheduleConfigError, ScheduleStateError
-from contingency.schedules import FR, Overlay, ResponseCost, response_cost
+from contingency.schedules import FR, Overlay, ResponseCost, Tandem, response_cost
 
 
 @pytest.mark.unit
@@ -255,3 +263,133 @@ def test_response_cost_punisher_credits_nothing() -> None:
         assert s.step(t, ResponseEvent(time=t)).reinforced is True
         seen.append(s.balance)
     assert seen == [9.0, 8.0, 107.0]
+
+
+def _run(s: ResponseCost, n: int) -> tuple[list[float | None], list[bool]]:
+    balances: list[float | None] = []
+    reinforced: list[bool] = []
+    for t in range(1, n + 1):
+        out = s.step(float(t), ResponseEvent(time=float(t)))
+        balances.append(s.balance)
+        reinforced.append(out.reinforced)
+    return balances, reinforced
+
+
+@pytest.mark.unit
+def test_response_cost_floor_stops_the_score_and_responses_count() -> None:
+    """Pietras et al. (2010): the total never goes negative and is reduced
+    only while above zero. Responses at zero still count on FR(3)."""
+    s = ResponseCost(FR(3), amount=1.0, initial_balance=2.0, floor_at_zero=True)
+    assert s.floor_at_zero is True
+    balances, reinforced = _run(s, 6)
+    assert balances == [1.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+    assert reinforced == [False, False, True, False, False, True]
+
+
+@pytest.mark.unit
+def test_response_cost_floor_takes_what_is_left() -> None:
+    s = ResponseCost(FR(10), amount=5.0, initial_balance=3.0, floor_at_zero=True)
+    assert _run(s, 1)[0] == [0.0]
+
+
+@pytest.mark.unit
+def test_response_cost_floor_payoff_raises_the_score_from_zero() -> None:
+    """The cost is taken before the payoff, so the reinforced response at
+    zero is credited the whole payoff."""
+    s = ResponseCost(
+        FR(2), amount=2.0, initial_balance=0.0, payoff=5.0, floor_at_zero=True
+    )
+    assert _run(s, 3)[0] == [0.0, 5.0, 3.0]
+
+
+@pytest.mark.unit
+def test_response_cost_floor_holds_after_reset() -> None:
+    s = ResponseCost(FR(10), amount=5.0, initial_balance=3.0, floor_at_zero=True)
+    assert _run(s, 1)[0] == [0.0]
+    s.reset()
+    assert s.balance == pytest.approx(3.0)
+    assert _run(s, 1)[0] == [0.0]
+
+
+@pytest.mark.unit
+def test_response_cost_floor_defaults_to_off() -> None:
+    s = ResponseCost(FR(10), amount=5.0, initial_balance=3.0)
+    assert s.floor_at_zero is False
+    assert _run(s, 1)[0] == [-2.0]
+
+
+@pytest.mark.unit
+def test_response_cost_floor_needs_initial_balance() -> None:
+    with pytest.raises(ScheduleConfigError, match="requires initial_balance"):
+        ResponseCost(FR(1), amount=1.0, floor_at_zero=True)
+    assert ResponseCost(FR(1), amount=1.0, floor_at_zero=False).balance is None
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize("bad", [1, "yes", None])
+def test_response_cost_floor_must_be_bool(bad: object) -> None:
+    with pytest.raises(ScheduleConfigError, match="floor_at_zero"):
+        ResponseCost(FR(1), amount=1.0, initial_balance=1.0, floor_at_zero=bad)  # type: ignore[arg-type]
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize(("floor", "expected"), [(True, 0.0), (False, -2.0), (None, -2.0)])
+def test_response_cost_spec_reads_floor_at_zero(floor: bool | None, expected: float) -> None:
+    params: dict[str, object] = {
+        "inner": {"type": "FR", "params": {"n": 1}},
+        "amount": 5.0,
+        "initial_balance": 3.0,
+    }
+    if floor is not None:
+        params["floor_at_zero"] = floor
+    s = build_schedule_from_spec({"type": "ResponseCost", "params": params})
+    assert isinstance(s, ResponseCost)
+    assert _run(s, 1)[0] == [expected]
+
+
+class _OldCore:
+    """A core that ignores ``floor_at_zero``.
+
+    ``drops`` is the older of the two: a response the score cannot cover
+    is dropped and costs nothing. The other one lets the score go
+    negative.
+    """
+
+    def __init__(self, spec: dict[str, Any], drops: bool) -> None:
+        self._amount = spec["params"]["amount"]
+        self._balance = spec["params"]["initial_balance"]
+        self._drops = drops
+
+    def step(self, now: float, event: ResponseEvent | None = None) -> None:
+        if event is not None and not (self._drops and self._balance < self._amount):
+            self._balance -= self._amount
+
+    def state(self) -> dict[str, float]:
+        return {"balance": self._balance}
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize("drops", [True, False])
+def test_response_cost_floor_rejects_a_core_that_ignores_it(
+    drops: bool, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(response_cost, "rust_schedule", lambda spec: _OldCore(spec, drops))
+    with pytest.raises(ScheduleConfigError, match="too old .*floor_at_zero"):
+        ResponseCost(FR(1), amount=1.0, initial_balance=1.0, floor_at_zero=True)
+
+
+@pytest.mark.unit
+def test_response_cost_floor_survives_deepcopy() -> None:
+    s = ResponseCost(FR(10), amount=5.0, initial_balance=8.0, floor_at_zero=True)
+    assert _run(s, 1)[0] == [3.0]
+    twin = copy.deepcopy(s)
+    for each in (s, twin):
+        each.step(2.0, ResponseEvent(time=2.0))
+        assert each.balance == 0.0
+
+
+@pytest.mark.unit
+def test_response_cost_floor_reaches_an_enclosing_compound() -> None:
+    inner = ResponseCost(FR(1), amount=5.0, initial_balance=3.0, floor_at_zero=True)
+    component, _ = Tandem([inner, FR(1)])._rust_spec()["params"]["components"]
+    assert component["params"]["floor_at_zero"] is True
