@@ -238,3 +238,109 @@ def test_a_correct_choice_left_unreinforced_starts_the_iti_at_once() -> None:
     assert m.phase == "consequence"
     m.step(56.0)
     assert m.phase == "sample"
+
+
+# One order of the trial types, repeated through the session
+# (``reshuffle_blocks=False``).
+
+
+def _run_trials(m: MatchingToSample, n: int, t: float = 0.0) -> list[tuple[int, tuple[str, ...]]]:
+    """Trial type index and comparison positions of ``n`` correct trials."""
+    seen = []
+    for _ in range(n):
+        _press(m, "sample", t)
+        index = m._rust.state()["current_type_index"]
+        seen.append((index, m.current_comparisons))
+        _press(m, m.correct_operandum, t + 1.0)
+        t += 1.0 + 3.0 + 25.0
+        m.step(t)
+    return seen
+
+
+def _order(seen: list[tuple[int, tuple[str, ...]]]) -> list[int]:
+    return [index for index, _ in seen]
+
+
+def test_the_order_of_the_first_block_is_repeated_through_the_session() -> None:
+    seen = _order(_run_trials(_original(reshuffle_blocks=False), 140))
+    assert sorted(seen[:12]) == list(range(12))
+    assert seen == [seen[trial % 12] for trial in range(140)]
+
+
+def test_by_default_each_block_is_shuffled_anew() -> None:
+    seen = _run_trials(_original(), 36)
+    order = _order(seen)
+    assert order[:12] != order[12:24]
+    assert order[12:24] != order[24:]
+    assert _run_trials(_original(reshuffle_blocks=True), 36) == seen
+    assert _run_trials(_original(reshuffle_blocks=False), 12) == seen[:12]
+
+
+def test_reset_starts_the_repeated_order_from_its_beginning() -> None:
+    m = _original(reshuffle_blocks=False)
+    first = _run_trials(m, 24)
+    m.reset()
+    _run_trials(m, 5)
+    m.reset()
+    assert _run_trials(m, 24) == first
+
+
+def test_reset_without_a_seed_draws_a_new_order_to_repeat() -> None:
+    m = _original(reshuffle_blocks=False, seed=None)
+    days = []
+    for _ in range(5):
+        seen = _order(_run_trials(m, 24))
+        assert seen[:12] == seen[12:]
+        days.append(tuple(seen[:12]))
+        m.reset()
+    assert len(set(days)) > 1
+
+
+@pytest.mark.parametrize(("conditions", "length"), [(4, 20), (12, 84)])
+def test_a_longer_table_lists_each_trial_type_several_times(conditions: int, length: int) -> None:
+    """A program of 20 trials (Blough, 1959) and one order of 84 trials."""
+    table = [_TYPES[i % conditions] for i in range(length)]
+    seen = _order(_run_trials(_original(trial_types=table, reshuffle_blocks=False), 3 * length))
+    assert sorted(seen[:length]) == list(range(length))
+    assert seen == seen[:length] * 3
+
+
+def test_the_positions_are_still_shuffled_on_each_trial() -> None:
+    seen = _run_trials(_original(shuffle_positions=True, reshuffle_blocks=False), 60)
+    order = _order(seen)
+    assert order == order[:12] * 5
+    assert seen != seen[:12] * 5
+
+
+def test_a_repeated_order_without_trial_types_is_rejected() -> None:
+    with pytest.raises(ScheduleConfigError, match="reshuffle_blocks=False requires trial_types"):
+        MatchingToSample(n_comparisons=2, reshuffle_blocks=False)
+    with pytest.raises(ScheduleConfigError, match="reshuffle_blocks"):
+        _original(reshuffle_blocks=0)
+
+
+def test_the_conformance_spec_builder_reads_reshuffle_blocks() -> None:
+    from contingency.conformance.spec import build_schedule_from_spec
+
+    spec = _original(reshuffle_blocks=False)._rust_spec()
+    assert spec["params"]["reshuffle_blocks"] is False
+    assert "reshuffle_blocks" not in _original()._rust_spec()["params"]
+    m = build_schedule_from_spec(spec)
+    assert isinstance(m, MatchingToSample)
+    seen = _order(_run_trials(m, 24))
+    assert seen[:12] == seen[12:]
+
+
+def test_an_engine_that_shuffles_every_block_is_reported(monkeypatch: pytest.MonkeyPatch) -> None:
+    """An engine without the setting reads past its key."""
+    from contingency.schedules import trial_based
+
+    def without_the_key(spec: dict) -> dict:
+        params = {k: v for k, v in spec["params"].items() if k != "reshuffle_blocks"}
+        return {**spec, "params": params}
+
+    build = trial_based.rust_schedule
+    monkeypatch.setattr(trial_based, "rust_schedule", lambda spec: build(without_the_key(spec)))
+    _original()
+    with pytest.raises(ScheduleConfigError, match="too old"):
+        _original(reshuffle_blocks=False)

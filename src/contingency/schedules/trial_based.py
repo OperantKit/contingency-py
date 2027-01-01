@@ -258,6 +258,35 @@ def _trial_schedule(spec: dict[str, Any]) -> Any:
     return rust
 
 
+def _repeats_the_first_block() -> bool:
+    """Whether the engine knows ``reshuffle_blocks`` of ``MatchingToSample``.
+
+    Runs two blocks of eight trial types with a seed that gives them
+    different orders when each is shuffled.
+    """
+    types = [TrialType(str(i), "a", ("a", "b")) for i in range(8)]
+    marker = rust_schedule(
+        {
+            "type": "MatchingToSample",
+            "params": {
+                "n_comparisons": 2,
+                "iti": 0.0,
+                "seed": 0,
+                "trial_types": _trial_types_spec(types),
+                "reshuffle_blocks": False,
+            },
+        }
+    )
+    order = []
+    for trial in range(2 * len(types)):
+        now = float(trial)
+        marker.step(now, None)
+        state = marker.state()
+        order.append(state["current_type_index"])
+        marker.step(now, ResponseEvent(time=now, operandum=str(state["correct_operandum"])))
+    return order[: len(types)] == order[len(types) :]
+
+
 class MatchingToSample:
     """Matching-to-sample (MTS) discrete-trial schedule.
 
@@ -357,6 +386,23 @@ class MatchingToSample:
         in the order listed (``comparisons[0]`` on ``choice_0``), so
         listing each arrangement as its own trial type balances the
         positions within a block. ``False`` requires ``trial_types``.
+    reshuffle_blocks:
+        ``True`` (default): each block of trial types is shuffled anew.
+        ``False``: the order of the first block is repeated until
+        :meth:`reset`, as Blough (1959, p. 152) did with a program of 20
+        trials. Requires ``trial_types``. The block is the whole list of
+        ``trial_types + probe_trial_types``, so a program longer than the
+        number of different trial types is a list with each of them
+        several times, shuffled as a whole. Berryman et al. (1963, p. 102)
+        gave 84 trials, each of 12 conditions seven times, in an order
+        from a set of random permutations: if that is one order of the 12,
+        list them once; if it is one order of the 84, list them seven
+        times. Seven different orders of the 12, repeated together, cannot
+        be set, nor can an order of your own: the order is always drawn
+        from the RNG. The comparison positions are still shuffled on each
+        trial unless ``shuffle_positions=False``.
+        :meth:`reset` gives the same order again with a ``seed`` and a new
+        one without.
     retention_interval:
         Time from the end of the sample to the onset of the comparisons
         (Berryman et al., 1963; White, 1985). ``phase`` reports
@@ -376,16 +422,21 @@ class MatchingToSample:
     The procedure of Cumming & Berryman (1961, pp. 281-282) is
     ``observing_response=True``, ``ignore_noncomparison_responses=True``,
     ``consequence_duration=3``, ``incorrect_duration=3``, ``iti=25``,
-    ``choice_timeout=None`` and ``shuffle_positions=False`` with the 12
-    conditions of their Table 1 (sample hue, nonmatching hue, side of the
-    matching key) as trial types: a response to the sample presents the
-    comparisons, a further response to the sample key has no effect, the
-    comparisons stay on until a choice, 3 s of grain or of blackout
-    follow, and the 25 s ITI starts at its end. The defaults differ on
-    each of these points. Each block is shuffled anew; the original's
-    "randomized each day, and the randomized block repeated" may instead
-    mean one order repeated through the session, which this class does
-    not offer.
+    ``choice_timeout=None``, ``shuffle_positions=False`` and
+    ``reshuffle_blocks=False`` with the 12 conditions of their Table 1
+    (sample hue, nonmatching hue, side of the matching key) as trial
+    types: a response to the sample presents the comparisons, a further
+    response to the sample key has no effect, the comparisons stay on
+    until a choice, 3 s of grain or of blackout follow, and the 25 s ITI
+    starts at its end. The defaults differ on each of these points.
+
+    ``reshuffle_blocks=False`` is a reading: the sentence on the order
+    (p. 282) does not say whether the block is shuffled again before it is
+    repeated. One order is the likelier meaning. Blough (1959, p. 152)
+    repeated a randomized program after every 20 presentations, and
+    Berryman et al. (1963, p. 102) changed the order of their trials only
+    several times during the experiment, and took the unchanged accuracy
+    after a change as evidence that the birds did not go by the sequence.
 
     References
     ----------
@@ -433,6 +484,7 @@ class MatchingToSample:
         "_consequence_duration",
         "_incorrect_duration",
         "_shuffle_positions",
+        "_reshuffle_blocks",
         "_retention_interval",
     )
 
@@ -455,6 +507,7 @@ class MatchingToSample:
         incorrect_duration: float = 0.0,
         shuffle_positions: bool = True,
         retention_interval: float = 0.0,
+        reshuffle_blocks: bool = True,
     ) -> None:
         if isinstance(n_comparisons, bool) or not isinstance(n_comparisons, int):
             raise ScheduleConfigError(
@@ -488,6 +541,7 @@ class MatchingToSample:
             "incorrect_duration", incorrect_duration
         )
         self._shuffle_positions: bool = _require_bool("shuffle_positions", shuffle_positions)
+        self._reshuffle_blocks: bool = _require_bool("reshuffle_blocks", reshuffle_blocks)
         self._retention_interval: float = _require_finite_nonnegative(
             "retention_interval", retention_interval
         )
@@ -510,6 +564,8 @@ class MatchingToSample:
             self._n_baseline_types = len(baseline)
         if not self._shuffle_positions and self._trial_types is None:
             raise ScheduleConfigError("shuffle_positions=False requires trial_types")
+        if not self._reshuffle_blocks and self._trial_types is None:
+            raise ScheduleConfigError("reshuffle_blocks=False requires trial_types")
         self._seed: int | None = seed
         self._correction: bool | int = _check_correction(correction)
         self._rust: Any = self._build_rust()
@@ -527,7 +583,8 @@ class MatchingToSample:
         reads past their keys too; when any of them is set, an engine
         built with ``observing_response`` must wait in the sample phase.
         Likewise an engine built with ``retention_interval`` must start in
-        the retention phase.
+        the retention phase, and one built with ``reshuffle_blocks`` false
+        must repeat the order of its first block.
         """
         spec = self._rust_spec()
         rust = _trial_schedule(spec)
@@ -551,6 +608,8 @@ class MatchingToSample:
             )
             if marker.step(0.0, None).meta.get("phase") != "retention":
                 raise core_too_old("MatchingToSample runs without the retention interval")
+        if not self._reshuffle_blocks and not _repeats_the_first_block():
+            raise core_too_old("MatchingToSample shuffles every block of trial types")
         if self._incorrect_duration and self._consequence is not None:
             marker = rust_schedule(
                 {
@@ -614,6 +673,8 @@ class MatchingToSample:
             params["incorrect_duration"] = self._incorrect_duration
         if not self._shuffle_positions:
             params["shuffle_positions"] = False
+        if not self._reshuffle_blocks:
+            params["reshuffle_blocks"] = False
         if self._retention_interval:
             params["retention_interval"] = self._retention_interval
         _optional_specs(

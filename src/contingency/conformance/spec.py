@@ -433,6 +433,7 @@ def build_schedule_from_spec(spec: dict[str, Any]) -> Schedule:
             consequence_duration=params.get("consequence_duration", 0.0),
             incorrect_duration=params.get("incorrect_duration", 0.0),
             shuffle_positions=params.get("shuffle_positions", True),
+            reshuffle_blocks=params.get("reshuffle_blocks", True),
         )
     if stype == "GoNoGo":
         return GoNoGo(
