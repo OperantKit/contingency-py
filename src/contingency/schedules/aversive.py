@@ -102,6 +102,10 @@ class Sidman:
     R-S override applies. A response within the same tick as a shock
     still restarts the R-S clock (a single fresh R-S interval starting
     at ``now``).
+
+    As a component of ``Alternative`` or ``Conjunctive``, the next shock
+    is timed from a reinforcer of the compound: by the S-S interval, or
+    by the R-S interval if there was a response on that step.
     """
 
     __slots__ = (
@@ -187,6 +191,10 @@ class DiscriminatedAvoidance:
     immediately to ``iti`` with ``aversive_event="avoidance"``. Absence
     of response by ``warning_start + warning_duration`` emits a shock
     and transitions to ``iti``.
+
+    As a component of ``Alternative`` or ``Conjunctive``, a reinforcer of
+    the compound ends the trial, and the inter-trial interval runs from
+    it.
     """
 
     __slots__ = (
@@ -273,6 +281,10 @@ class Escape:
     arrives within ``trial_duration`` of shock onset, the trial ends
     naturally with ``meta["aversive_event"]="trial_end"`` and enters
     ITI.
+
+    As a component of ``Alternative`` or ``Conjunctive``, the trial goes
+    on after the shock of a tick. A reinforcer of the other component
+    ends the trial, and the inter-trial interval runs from it.
     """
 
     __slots__ = (

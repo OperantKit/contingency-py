@@ -36,12 +36,15 @@ from contingency.schedules import (
     Chained,
     Concurrent,
     Conjunctive,
+    DiscriminatedAvoidance,
+    Escape,
     Interpolate,
     Mixed,
     Multiple,
     Overlay,
     ResponseCost,
     SecondOrder,
+    Sidman,
     Tandem,
     Timeout,
 )
@@ -361,3 +364,42 @@ def test_what_is_left_of_a_reinforcer_goes_on_after_a_restart() -> None:
     outcomes = {now: schedule.step(now, ResponseEvent(now)) for now in times}
     first = [now for now, out in outcomes.items() if out.meta["alternative_winner"] == "first"]
     assert first == [6.17, 8.31]
+
+
+def _shocks(schedule: Any, responses: set[float], end: float) -> list[float]:
+    """Times of the shocks, with a step every 0.5."""
+    shocks = []
+    for i in range(int(end * 2) + 1):
+        now = i * 0.5
+        out = schedule.step(now, ResponseEvent(now) if now in responses else None)
+        if out.reinforcer is not None and out.reinforcer.label == "SR-":
+            shocks.append(now)
+    return shocks
+
+
+@pytest.mark.parametrize(
+    "aversive",
+    [
+        lambda: Sidman(5.0, 2.0),
+        lambda: DiscriminatedAvoidance(2.0, 3.0),
+        lambda: Escape(2.0, 3.0),
+    ],
+    ids=["Sidman", "DiscriminatedAvoidance", "Escape"],
+)
+@pytest.mark.parametrize("responses", [set(), {3.5, 11.0, 11.5, 27.0}])
+def test_ext_changes_no_shock_of_an_alternative(aversive: Factory, responses: set[float]) -> None:
+    alone = _shocks(aversive(), responses, 60.0)
+    assert len(alone) > 5
+    assert _shocks(Alternative(aversive(), EXT()), responses, 60.0) == alone
+    assert _shocks(Alternative(EXT(), aversive()), responses, 60.0) == alone
+
+
+def test_the_next_shock_is_timed_from_the_reinforcer_of_the_other_component() -> None:
+    # Food at 7.0; the response at 3.0 or 4.0 postpones the first shock past it.
+    assert _shocks(Alternative(Sidman(5.0, 8.0), FT(7.0)), {3.0}, 13.0) == [12.0]
+    avoidance = Alternative(DiscriminatedAvoidance(2.0, 3.0), FT(7.0))
+    assert _shocks(avoidance, {4.0}, 12.5) == [12.0]
+    # A reinforced response postpones the shock, and ends that of Escape.
+    assert _shocks(Alternative(FR(1), Sidman(5.0, 8.0)), {2.0}, 16.0) == [10.0, 15.0]
+    escape = Alternative(Escape(1.5, 3.0), FR(1))
+    assert _shocks(escape, {1.0}, 7.0) == [0.0, 0.5, 4.0, 4.5, 5.0]
