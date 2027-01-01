@@ -248,7 +248,7 @@
     {
       "kind": "deterministic",
       "path": "compound/concurrent_punish_directional.json",
-      "sha256": "06e418dafdef46c77897b4974527dce23a945986595663c653fedf6717261908",
+      "sha256": "cfab96c6161b48d3271eb02047304d346931308cd57b6426e5b4285e7d866f75",
       "steps": 10,
       "type": "Concurrent"
     },

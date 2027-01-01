@@ -1109,10 +1109,12 @@ def define_fixtures() -> list[tuple[Path, FixtureSpec]]:
             "Concurrent FR(3)/FR(3) with FRCO 2 and an FR(1) punisher on the "
             "left -> right direction only: the second consecutive right "
             "response confirms the changeover and is punished "
-            "(changeover_punished); here it also completes the right FR(3), "
-            "so the net magnitude 0 (SR0) is returned. A single right "
-            "response between left responses is not a changeover, and "
-            "right -> left changeovers are not punished."
+            "(changeover_punished). The first right response does not reach "
+            "the right FR(3), so at 5 s the FR is not complete and the "
+            "magnitude is that of the punisher alone; at 10 s the confirming "
+            "response completes it, and the net magnitude is 0 (SR0). A "
+            "single right response between left responses is not a "
+            "changeover, and right -> left changeovers are not punished."
         ),
         schedule={
             "type": "Concurrent",

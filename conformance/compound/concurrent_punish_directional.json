@@ -1,5 +1,5 @@
 {
-  "description": "Concurrent FR(3)/FR(3) with FRCO 2 and an FR(1) punisher on the left -> right direction only: the second consecutive right response confirms the changeover and is punished (changeover_punished); here it also completes the right FR(3), so the net magnitude 0 (SR0) is returned. A single right response between left responses is not a changeover, and right -> left changeovers are not punished.",
+  "description": "Concurrent FR(3)/FR(3) with FRCO 2 and an FR(1) punisher on the left -> right direction only: the second consecutive right response confirms the changeover and is punished (changeover_punished). The first right response does not reach the right FR(3), so at 5 s the FR is not complete and the magnitude is that of the punisher alone; at 10 s the confirming response completes it, and the net magnitude is 0 (SR0). A single right response between left responses is not a changeover, and right -> left changeovers are not punished.",
   "name": "concurrent-fr3-fr3-frco2-punish-left-to-right-fr1",
   "schedule": {
     "params": {
@@ -82,16 +82,15 @@
       },
       "expect": {
         "meta": {
-          "base_fired": true,
+          "base_fired": false,
           "changeover_punished": true,
-          "net_magnitude": 0.0,
           "operandum": "right",
           "punisher_fired": true
         },
         "reinforced": true,
         "reinforcer": {
-          "label": "SR0",
-          "magnitude": 0.0,
+          "label": "SR-",
+          "magnitude": -1.0,
           "time": 5.0
         }
       },
@@ -113,15 +112,7 @@
         "time": 7.0
       },
       "expect": {
-        "meta": {
-          "operandum": "left"
-        },
-        "reinforced": true,
-        "reinforcer": {
-          "label": "SR+",
-          "magnitude": 1.0,
-          "time": 7.0
-        }
+        "reinforced": false
       },
       "now": 7.0
     },
@@ -131,7 +122,15 @@
         "time": 8.0
       },
       "expect": {
-        "reinforced": false
+        "meta": {
+          "operandum": "left"
+        },
+        "reinforced": true,
+        "reinforcer": {
+          "label": "SR+",
+          "magnitude": 1.0,
+          "time": 8.0
+        }
       },
       "now": 8.0
     },

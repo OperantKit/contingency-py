@@ -33,10 +33,23 @@ Fixed-Ratio Changeover (FRCO)
 With ``frco > 0``, a switch is not counted as a changeover until the
 subject has emitted ``frco`` *consecutive* responses on the new
 operandum. The COD timer arms only on the ``frco``-th such response
-(and at that response's timestamp). Responses 1..frco-1 on the new
-operandum are not yet "a changeover" and are therefore not gated;
-reinforcement on those early responses is allowed. This mirrors the
-``frco`` semantics of ``contingency-dsl``.
+(and at that response's timestamp). Responses 1..frco-1 are not
+reinforced and do not reach the component: they do not count toward its
+ratio, and a reinforcer it has set up waits. The ``frco``-th response
+reaches the component and can be reinforced, so ``frco=1`` is the same
+as no requirement, as an FR 1 changeover is the same as a COD of zero
+(Pliskoff & Fetterman, 1981, p. 25). A response on any other operandum
+breaks the run. A punisher of the operandum receives every response
+on it.
+
+The published procedure has one main key and a separate changeover key.
+The ratio is responded on the changeover key, the schedules stop during
+it, and the first response on the main key after it can be reinforced
+(Dreyfus et al., 1993; Pliskoff & Fetterman, 1981). It does not say how
+to count with one operandum per schedule. Two things are choices of this
+implementation: the ratio is counted on the new operandum and includes
+the response that can be reinforced, and the clocks of the components go
+on during the ratio.
 
 Reinforcers that fall on the same step
 --------------------------------------
@@ -67,6 +80,10 @@ interaction and response independence. *Journal of the Experimental
 Analysis of Behavior*, 6(2), 253-263.
 https://doi.org/10.1901/jeab.1963.6-253
 
+Dreyfus, L. R., DePorto-Callan, D., & Pesillo, S. A. (1993). Changeover
+contingencies and choice on concurrent schedules. *Animal Learning &
+Behavior*, 21(3), 203-213. https://doi.org/10.3758/BF03197983
+
 Herrnstein, R. J. (1961). Relative and absolute strength of response
 as a function of frequency of reinforcement. *Journal of the
 Experimental Analysis of Behavior*, 4(3), 267-272.
@@ -76,6 +93,11 @@ Newby, W., Memmott, J., & Kendall, S. B. (1978). Effects of a limited
 hold on changeovers maintained by concurrent interval schedules of
 reinforcement. *The Psychological Record*, 28(3), 445-453.
 https://doi.org/10.1007/BF03394556
+
+Pliskoff, S. S., & Fetterman, J. G. (1981). Undermatching and
+overmatching: The fixed-ratio changeover requirement. *Journal of the
+Experimental Analysis of Behavior*, 36(1), 21-27.
+https://doi.org/10.1901/jeab.1981.36-21
 """
 
 from __future__ import annotations
@@ -107,7 +129,9 @@ class Concurrent:
     frco:
         fixed-ratio changeover: number of consecutive responses on a new
         operandum required for the switch to count as a changeover.
-        Default ``0`` treats every switch as immediate. Must be ``>= 0``.
+        Those before the last of them are not reinforced and do not
+        reach the component. ``0`` (the default) and ``1`` treat every
+        switch as immediate. Must be ``>= 0``.
 
     Notes
     -----

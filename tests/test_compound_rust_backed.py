@@ -7,8 +7,10 @@ recorded, the Python implementation and the Rust engine gave the same
 traces), except ``Alternative`` and ``Conjunctive``, whose traces are
 computed from the definitions: a response is reinforced when it is the
 5th since the preceding reinforcer or comes at least 2.0 after it, and
-when it is the 3rd or a later one and comes at least 2.0 after it. A
-component that cannot run on the Rust engine, one already stepped, and
+when it is the 3rd or a later one and comes at least 2.0 after it. The
+trace of ``Concurrent`` with FRCO is computed from the definition too:
+the first of the two responses of a changeover does not reach the
+component. A component that cannot run on the Rust engine, one already stepped, and
 one object used twice are rejected at construction.
 """
 

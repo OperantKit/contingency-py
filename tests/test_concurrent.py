@@ -257,6 +257,15 @@ class TestConcurrentCOD:
 # ---------------------------------------------------------------------------
 
 
+def _reinforced(sch: Concurrent, run: str) -> list[bool]:
+    """Which responses are reinforced, one per second (L: left, R: right)."""
+    names = {"L": "left", "R": "right"}
+    return [
+        sch.step(float(t), ResponseEvent(float(t), operandum=names[op])).reinforced
+        for t, op in enumerate(run)
+    ]
+
+
 class TestConcurrentCOR:
     def test_cor_two_first_response_does_not_arm_cod(self) -> None:
         """With frco=2, the first response on new operandum does not arm COD."""
@@ -270,9 +279,9 @@ class TestConcurrentCOR:
         assert out.reinforced
 
         # First response on right (frco=2): does not yet count as a
-        # changeover, so COD is not armed. Reinforcement flows through.
+        # changeover, so COD is not armed, and it is not reinforced.
         out = sch.step(0.5, ResponseEvent(0.5, operandum="right"))
-        assert out.reinforced
+        assert not out.reinforced
         assert "cod_suppressed" not in out.meta
 
     def test_cor_two_nth_response_arms_cod(self) -> None:
@@ -299,8 +308,8 @@ class TestConcurrentCOR:
         )
         sch.step(0.0, ResponseEvent(0.0, operandum="left"))
         # 1st and 2nd right — no changeover yet.
-        assert sch.step(0.1, ResponseEvent(0.1, operandum="right")).reinforced
-        assert sch.step(0.2, ResponseEvent(0.2, operandum="right")).reinforced
+        assert not sch.step(0.1, ResponseEvent(0.1, operandum="right")).reinforced
+        assert not sch.step(0.2, ResponseEvent(0.2, operandum="right")).reinforced
         # 3rd right: completes the changeover, arms COD at 0.3, and is
         # therefore suppressed.
         out = sch.step(0.3, ResponseEvent(0.3, operandum="right"))
@@ -351,10 +360,36 @@ class TestConcurrentCOR:
         assert not out.reinforced
         # Begin a new streak B → C. The 1st C response does not yet
         # complete the changeover, so _last_operandum is still B. A
-        # response on C therefore is not gated by the B-anchored COD.
+        # response on C therefore is not gated by the B-anchored COD; it
+        # is not reinforced because the run of 3 is not complete.
         out = sch.step(0.4, ResponseEvent(0.4, operandum="C"))
-        assert out.reinforced
+        assert not out.reinforced
         assert "cod_suppressed" not in out.meta
+
+    @pytest.mark.parametrize(
+        ("frco", "expected"),
+        [
+            (0, [True] * 8),
+            # A ratio of one is no requirement (Pliskoff & Fetterman, 1981).
+            (1, [True] * 8),
+            (3, [True, False, False, True, True, False, False, True]),
+        ],
+    )
+    def test_frco_reinforces_from_the_nth_response_after_a_switch(
+        self, frco: int, expected: list[bool]
+    ) -> None:
+        sch = Concurrent({"left": FR(1), "right": FR(1)}, frco=frco)
+        assert _reinforced(sch, "LRRRRLLL") == expected
+
+    def test_frco_responses_do_not_count_toward_the_ratio(self) -> None:
+        """The second response on right is the first of its FR 3."""
+        sch = Concurrent({"left": FR(1), "right": FR(3)}, frco=2)
+        assert _reinforced(sch, "LRRRR") == [True, False, False, False, True]
+
+    def test_frco_does_not_stop_the_clock(self) -> None:
+        """The interval of right ends at 2, during the ratio, and waits."""
+        sch = Concurrent({"left": FR(1), "right": FI(2.0)}, frco=3)
+        assert _reinforced(sch, "LRRRRR") == [True, False, False, True, False, True]
 
     def test_cor_zero_immediate_switch(self) -> None:
         """frco=0 means every switch is an immediate changeover."""
