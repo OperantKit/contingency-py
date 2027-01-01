@@ -9,9 +9,19 @@ References
   variable-interval schedules of reinforcement. *Journal of Applied
   Behavior Analysis*, 24(4), 799-801.
   https://doi.org/10.1901/jaba.1991.24-799
+- Nevin, J. A., Grace, R. C., Holland, S., & McLean, A. P. (2001).
+  Variable-ratio versus variable-interval schedules: Response rate,
+  resistance to change, and preference. *Journal of the Experimental
+  Analysis of Behavior*, 76(1), 43-74.
+  https://doi.org/10.1901/jeab.2001.76-43
 
 Design notes
 ------------
+* Fleshler and Hoffman made their progression for variable intervals, and
+  no source prescribes one series for VR or VT. VT takes the same series
+  as VI. VR takes it in whole numbers and keeps the mean: Nevin et al.
+  (2001) rounded the values and adjusted the largest. In a small ratio
+  some of the rounded values are equal.
 * The original 1962 algorithm rounds each FH value to an integer and
   applies a remnant correction so that ``sum == v * n`` exactly. This
   port preserves that mean-preservation property for both the float and

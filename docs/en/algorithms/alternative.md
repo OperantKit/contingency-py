@@ -59,8 +59,8 @@ reinforcer:
   itself reinforced, its own step has already done this.
 - VR takes the next ratio of its series and counts it from the reinforcer
   ("a random series of ratios", chapter 2). RR goes on with its draws.
-- VT and RT take the next interval of their series and time it from the
-  next step.
+- FT, VT and RT time the next interval from the reinforcer too, VT and RT
+  the next one of their series.
 - DeltaP goes on with its draws and times its next cycle from `now`. A
   response on the step of the reinforcer counts in that cycle only when
   DeltaP itself reinforced; otherwise it earned the reinforcer.

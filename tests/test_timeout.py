@@ -16,11 +16,13 @@ Bulletin*, 64(6), 428-441. https://doi.org/10.1037/h0022657
 
 from __future__ import annotations
 
+from typing import Any
+
 import pytest
 
 from contingency.entities import ResponseEvent
 from contingency.errors import ScheduleConfigError, ScheduleStateError
-from contingency.schedules import FR, Timeout
+from contingency.schedules import DRL, FI, FR, FT, VI, VT, Alternative, Timeout
 
 
 @pytest.mark.unit
@@ -178,3 +180,64 @@ def test_timeout_with_fr_ratio_suspends_partial_run() -> None:
     assert s.step(6.5, ResponseEvent(time=6.5)).reinforced is False
     assert s.step(7.0, ResponseEvent(time=7.0)).reinforced is False
     assert s.step(7.5, ResponseEvent(time=7.5)).reinforced is True
+
+
+# --- The clock of the inner schedule -----------------------------------------
+
+
+def _reinforcers(schedule: Any, every: float, end: float) -> list[float]:
+    times = []
+    for i in range(int(end / every) + 1):
+        now = i * every
+        out = schedule.step(now, ResponseEvent(time=now))
+        if out.reinforced:
+            assert out.reinforcer is not None and out.reinforcer.time == now
+            times.append(now)
+    return times
+
+
+def test_a_fixed_interval_follows_the_timeout() -> None:
+    """FI 1 TO 5 (Ferster & Skinner, 1957, chapter 5)."""
+    schedule = Timeout(FI(60.0), 300.0)
+    assert _reinforcers(schedule, 1.0, 1200.0) == [60.0, 420.0, 780.0, 1140.0]
+
+
+def test_a_variable_interval_is_lengthened_by_the_timeout() -> None:
+    alone = _reinforcers(VI(20.0, seed=7), 1.0, 200.0)
+    times = _reinforcers(Timeout(VI(20.0, seed=7), 30.0), 1.0, 400.0)
+    assert len(times) > 3
+    for i, (with_timeout, without) in enumerate(zip(times, alone, strict=False)):
+        assert with_timeout == without + 30.0 * i
+
+
+def test_the_interresponse_time_of_drl_leaves_the_timeout_out() -> None:
+    schedule = Timeout(DRL(10.0), 5.0)
+    times = (0.0, 14.0, 24.0, 39.0)
+    assert [schedule.step(t, ResponseEvent(time=t)).reinforced for t in times] == [
+        True,
+        False,
+        True,
+        True,
+    ]
+
+
+def test_a_reset_by_a_response_stops_the_clock_longer() -> None:
+    schedule = Timeout(FI(10.0), 5.0, reset_on_response=True)
+    schedule.step(0.0)
+    times = (10.0, 13.0, 27.0, 28.0)  # the response at 13 moves the end to 18
+    assert [schedule.step(t, ResponseEvent(time=t)).reinforced for t in times] == [
+        True,
+        False,
+        False,
+        True,
+    ]
+
+
+@pytest.mark.parametrize("schedule", [FT(5.0), VT(5.0, n_intervals=1), FI(5.0)])
+def test_alternative_times_its_next_interval_from_the_reinforcer(schedule: Any) -> None:
+    alternative = Alternative(FR(3), schedule)
+    for now in (1.0, 2.0, 3.0):
+        out = alternative.step(now, ResponseEvent(time=now))
+    assert out.reinforced
+    assert not alternative.step(7.5, ResponseEvent(time=7.5)).reinforced
+    assert alternative.step(8.0, ResponseEvent(time=8.0)).reinforced

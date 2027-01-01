@@ -1,5 +1,5 @@
 {
-  "description": "Alternative(FR(5), FT(10)): whichever fires first wins; both are reset on every win. FR(5) wins if 5 responses arrive before 10s; FT(10) wins on ticks after 10s anchor.",
+  "description": "Alternative(FR(5), FT(10)): whichever fires first wins, and both start again at the reinforcer. FR(5) wins at t=5, so FT(10) wins at t=15, whenever the steps between fall.",
   "name": "alternative-fr5-ft10",
   "schedule": {
     "params": {
@@ -89,7 +89,44 @@
       "expect": {
         "reinforced": false
       },
+      "now": 14.5
+    },
+    {
+      "event": null,
+      "expect": {
+        "meta": {
+          "alternative_winner": "second"
+        },
+        "reinforced": true,
+        "reinforcer": {
+          "label": "SR+",
+          "magnitude": 1.0,
+          "time": 15.0
+        }
+      },
       "now": 15.0
+    },
+    {
+      "event": null,
+      "expect": {
+        "reinforced": false
+      },
+      "now": 24.5
+    },
+    {
+      "event": null,
+      "expect": {
+        "meta": {
+          "alternative_winner": "second"
+        },
+        "reinforced": true,
+        "reinforcer": {
+          "label": "SR+",
+          "magnitude": 1.0,
+          "time": 25.0
+        }
+      },
+      "now": 25.0
     }
   ]
 }

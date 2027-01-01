@@ -65,8 +65,8 @@ def test_a_vr_that_loses_takes_the_next_ratio() -> None:
 def test_the_intervals_of_vt_and_rt_vary(make: Callable[[], Schedule]) -> None:
     alone = cycles(reinforced_at(make(), 3000))[1:]
     got = cycles(reinforced_at(Alternative(FR(OUT_OF_REACH), make()), 3000))[1:]
-    # The interval starts on the step after the reinforcer.
-    assert got == [length + 1 for length in alone[: len(got)]]
+    # Each interval starts at the reinforcer, as it does alone.
+    assert got == alone
 
 
 def test_a_progressive_ratio_rises_with_its_own_reinforcers_only() -> None:

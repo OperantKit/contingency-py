@@ -1,0 +1,136 @@
+{
+  "description": "Timeout(FI(10), duration=5, reset_on_response=false): the clock of the FI stands still during the timeout. The reinforcer at t=10 starts a timeout ending at t=15, and the next interval is over at t=25, not at t=20.",
+  "name": "timeout-fi10-to5",
+  "schedule": {
+    "params": {
+      "duration": 5.0,
+      "inner": {
+        "params": {
+          "interval": 10.0
+        },
+        "type": "FI"
+      },
+      "reset_on_response": false
+    },
+    "type": "Timeout"
+  },
+  "steps": [
+    {
+      "event": {
+        "operandum": "main",
+        "time": 0.0
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 0.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 10.0
+      },
+      "expect": {
+        "meta": {
+          "timeout_started": true
+        },
+        "reinforced": true,
+        "reinforcer": {
+          "label": "SR+",
+          "magnitude": 1.0,
+          "time": 10.0
+        }
+      },
+      "now": 10.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 12.0
+      },
+      "expect": {
+        "meta": {
+          "timeout_active": true
+        },
+        "reinforced": false
+      },
+      "now": 12.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 15.0
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 15.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 20.0
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 20.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 24.5
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 24.5
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 25.0
+      },
+      "expect": {
+        "meta": {
+          "timeout_started": true
+        },
+        "reinforced": true,
+        "reinforcer": {
+          "label": "SR+",
+          "magnitude": 1.0,
+          "time": 25.0
+        }
+      },
+      "now": 25.0
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 39.5
+      },
+      "expect": {
+        "reinforced": false
+      },
+      "now": 39.5
+    },
+    {
+      "event": {
+        "operandum": "main",
+        "time": 40.0
+      },
+      "expect": {
+        "meta": {
+          "timeout_started": true
+        },
+        "reinforced": true,
+        "reinforcer": {
+          "label": "SR+",
+          "magnitude": 1.0,
+          "time": 40.0
+        }
+      },
+      "now": 40.0
+    }
+  ]
+}

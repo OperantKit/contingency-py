@@ -17,8 +17,17 @@ window extends the window (``timeout_ends`` is pushed to ``now +
 duration``); this models a punishment contingency for responding in
 timeout.
 
+The clock of the inner schedule stands still during the timeout, as that
+of a component of ``Multiple`` does while another is in force. In
+FI 1 TO 5, a fixed interval of one minute follows each timeout of five
+(Ferster & Skinner, 1957, chapter 5): a clock that went on would have run
+out before the timeout ended. Counts of responses are not affected.
+
 References
 ----------
+Ferster, C. B., & Skinner, B. F. (1957). *Schedules of reinforcement*.
+Appleton-Century-Crofts.
+
 Leitenberg, H. (1965). Is time-out from positive reinforcement an
 aversive event? A review of the experimental evidence. *Psychological
 Bulletin*, 64(6), 428-441. https://doi.org/10.1037/h0022657
@@ -42,7 +51,7 @@ class Timeout:
     After a reinforcement, the wrapped schedule is placed on timeout
     for ``duration`` time units. During the timeout, responses are
     ignored (do not advance the inner schedule) and no reinforcement
-    is possible.
+    is possible. The clock of the inner schedule stands still.
 
     If ``reset_on_response`` is True, a response during the timeout
     restarts the timeout clock (punishment for responding in timeout).

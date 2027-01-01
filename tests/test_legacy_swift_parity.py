@@ -32,7 +32,7 @@ atomic/fi_basic            PASS
 atomic/ft_basic            PASS
 atomic/crf_basic           PASS
 atomic/ext_basic           PASS
-compound/alternative_fr_ft known difference, step 6 (see below)
+compound/alternative_fr_ft PASS
 atomic/vi_seeded_7         known difference, step 32 (see below)
 atomic/vr_seeded_42        known difference, step 4 (see below)
 atomic/vt_seeded_3         known difference, step 17 (see below)
@@ -65,10 +65,6 @@ Known differences
   ``tools/legacy-swift/nextorder-control.patch`` (that one function made
   ``mutating``) and then all three fixtures pass under
   ``--stochastic strict``.
-* Alternative(FR 5, FT 10 s): after the FR component reinforces at
-  t = 5 s, Swift restarts the FT clock at the reinforcement (5 s) and
-  reinforces again at t = 15 s; ``contingency-py`` resets FT to anchor at
-  the next step (6 s), so t = 15 s is not yet due.
 
 Fleshler-Hoffman generators
 ---------------------------
@@ -117,6 +113,7 @@ DETERMINISTIC = [
     "atomic/ft_basic.json",
     "atomic/crf_basic.json",
     "atomic/ext_basic.json",
+    "compound/alternative_fr_ft.json",
 ]
 VARIABLE = [
     "atomic/vi_seeded_7.json",
@@ -125,7 +122,6 @@ VARIABLE = [
 ]
 #: fixture -> (step, field) of the first mismatch against the Swift original.
 KNOWN_DIFFERENCES = {
-    "compound/alternative_fr_ft.json": (6, "reinforced"),
     "atomic/vi_seeded_7.json": (32, "reinforced"),
     "atomic/vr_seeded_42.json": (4, "reinforced"),
     "atomic/vt_seeded_3.json": (17, "reinforced"),
@@ -266,8 +262,7 @@ def test_deterministic_fixtures_match_swift(swift_driver: Path) -> None:
 
 
 def test_known_differences_from_swift(swift_driver: Path, injected_corpus: Path) -> None:
-    results = _conformance_run(swift_driver, ["compound/alternative_fr_ft.json"])
-    results |= _conformance_run(swift_driver, VARIABLE, injected_corpus)
+    results = _conformance_run(swift_driver, VARIABLE, injected_corpus)
     observed = {
         rel: (r["status"], r["first_mismatch"]["step"], r["first_mismatch"]["field"])
         for rel, r in results.items()

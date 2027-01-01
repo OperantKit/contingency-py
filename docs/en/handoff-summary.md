@@ -132,8 +132,8 @@ pointers. Key semantic differences that a Rust port must honour
 5. **`Alternative` forwards `(now, event)` to both components on
    every step**. Both components maintain their own state; the
    wrapper only gates surfaced outcomes and, on a win, starts the next
-   cycle of both (FI / VI / RI time it from the reinforcer, other
-   components are reset).
+   cycle of both (FI / VI / RI / FT / VT / RT time it from the
+   reinforcer).
 6. **`DRO` momentary** evaluates the boundary **before** recording
    the incoming event (half-open window `[anchor, now)`). The
    resetting variant is the opposite: the event resets the timer and

@@ -609,6 +609,7 @@ _FIXTURE_DSL: dict[str, tuple[str, tuple[str, ...]]] = {
     "progressive/interlocking_r10_t10_exact.json": ("Interlock(R0=10, T=10s)", ()),
     "progressive/interlocking_r4_t8.json": ("Interlock(R0=4, T=8s)", ()),
     "progressive/pr_arithmetic.json": ("PR(linear, start=1, increment=1)", ()),
+    "wrapper/timeout_fi10_to5.json": ("FI10s TO(duration=5s, reset_on_response=false)", ()),
     "wrapper/timeout_fr2_to3.json": ("FR2 TO(duration=3s, reset_on_response=false)", ()),
 }
 

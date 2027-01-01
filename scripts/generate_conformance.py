@@ -746,6 +746,29 @@ def define_fixtures() -> list[tuple[Path, FixtureSpec]]:
         (CONFORMANCE_DIR / "wrapper" / "timeout_fr2_to3.json", timeout)
     )
 
+    timeout_fi = FixtureSpec(
+        name="timeout-fi10-to5",
+        description=(
+            "Timeout(FI(10), duration=5, reset_on_response=false): the clock "
+            "of the FI stands still during the timeout. The reinforcer at "
+            "t=10 starts a timeout ending at t=15, and the next interval is "
+            "over at t=25, not at t=20."
+        ),
+        schedule={
+            "type": "Timeout",
+            "params": {
+                "inner": {"type": "FI", "params": {"interval": 10.0}},
+                "duration": 5.0,
+                "reset_on_response": False,
+            },
+        },
+    )
+    for t in [0.0, 10.0, 12.0, 15.0, 20.0, 24.5, 25.0, 39.5, 40.0]:
+        timeout_fi.add(now=t, event={"time": t, "operandum": "main"})
+    fixtures.append(
+        (CONFORMANCE_DIR / "wrapper" / "timeout_fi10_to5.json", timeout_fi)
+    )
+
     rcost = FixtureSpec(
         name="response-cost-fr2-balance3",
         description=(
@@ -1645,9 +1668,9 @@ def define_fixtures() -> list[tuple[Path, FixtureSpec]]:
     alt = FixtureSpec(
         name="alternative-fr5-ft10",
         description=(
-            "Alternative(FR(5), FT(10)): whichever fires first wins; "
-            "both are reset on every win. FR(5) wins if 5 responses "
-            "arrive before 10s; FT(10) wins on ticks after 10s anchor."
+            "Alternative(FR(5), FT(10)): whichever fires first wins, and "
+            "both start again at the reinforcer. FR(5) wins at t=5, so "
+            "FT(10) wins at t=15, whenever the steps between fall."
         ),
         schedule={
             "type": "Alternative",
@@ -1660,10 +1683,9 @@ def define_fixtures() -> list[tuple[Path, FixtureSpec]]:
     # 5 responses before 10s anchor -> first wins at t=5.
     for t in [1.0, 2.0, 3.0, 4.0, 5.0]:
         alt.add(now=t, event={"time": t, "operandum": "main"})
-    # After reset, FT anchors at next step. Only tick -> FT wins after
-    # 10s have elapsed from first post-reset step.
-    alt.add(now=6.0, event=None)    # anchors FT at 6
-    alt.add(now=15.0, event=None)   # FT fires (response-independent)
+    # FT is timed from the reinforcer at 5, not from the step at 6.
+    for t in [6.0, 14.5, 15.0, 24.5, 25.0]:
+        alt.add(now=t, event=None)
     fixtures.append(
         (CONFORMANCE_DIR / "compound" / "alternative_fr_ft.json", alt)
     )
