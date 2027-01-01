@@ -1,5 +1,5 @@
 {
-  "description": "ResponseCost(FR(2), amount=1, initial_balance=3): the first three responses are paid for (the 2nd completes FR(2)); the 4th and later responses cannot be afforded, are not passed to FR(2), and carry cost_insufficient. A tick passes through.",
+  "description": "ResponseCost(FR(2), amount=1, initial_balance=3): every response reaches FR(2) whatever the score (Weiner, 1962). The score goes 2, 1, 0, -1, -2; the 4th response, made with a score of 0, is reinforced, and the 5th starts the next ratio. A tick passes through.",
   "name": "response-cost-fr2-balance3",
   "schedule": {
     "params": {
@@ -57,11 +57,12 @@
         "time": 4.0
       },
       "expect": {
-        "meta": {
-          "cost_insufficient": true,
-          "unit": "token"
-        },
-        "reinforced": false
+        "reinforced": true,
+        "reinforcer": {
+          "label": "SR+",
+          "magnitude": 1.0,
+          "time": 4.0
+        }
       },
       "now": 4.0
     },
@@ -78,10 +79,6 @@
         "time": 6.0
       },
       "expect": {
-        "meta": {
-          "cost_insufficient": true,
-          "unit": "token"
-        },
         "reinforced": false
       },
       "now": 6.0

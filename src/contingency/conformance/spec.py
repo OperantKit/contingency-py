@@ -248,6 +248,7 @@ def build_schedule_from_spec(spec: dict[str, Any]) -> Schedule:
             initial_balance=(
                 float(initial_balance) if initial_balance is not None else None
             ),
+            payoff=float(params.get("payoff") or 0.0),
         )
     if stype == "DRO":
         return DRO(

@@ -542,7 +542,7 @@
     {
       "kind": "deterministic",
       "path": "wrapper/response_cost_fr2.json",
-      "sha256": "89fc6164cc09fbcd637fb6a38e2b82074ad15bf635b19a0e9a7e180bb81b9499",
+      "sha256": "f7f894e301bb98db4e5ebdb3c5d7534865e6d9ca0d22bfac9c5772de0e7cb631",
       "steps": 6,
       "type": "ResponseCost"
     },

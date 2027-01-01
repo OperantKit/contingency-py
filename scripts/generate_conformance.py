@@ -749,10 +749,11 @@ def define_fixtures() -> list[tuple[Path, FixtureSpec]]:
     rcost = FixtureSpec(
         name="response-cost-fr2-balance3",
         description=(
-            "ResponseCost(FR(2), amount=1, initial_balance=3): the first "
-            "three responses are paid for (the 2nd completes FR(2)); the "
-            "4th and later responses cannot be afforded, are not passed to "
-            "FR(2), and carry cost_insufficient. A tick passes through."
+            "ResponseCost(FR(2), amount=1, initial_balance=3): every "
+            "response reaches FR(2) whatever the score (Weiner, 1962). The "
+            "score goes 2, 1, 0, -1, -2; the 4th response, made with a "
+            "score of 0, is reinforced, and the 5th starts the next ratio. "
+            "A tick passes through."
         ),
         schedule={
             "type": "ResponseCost",

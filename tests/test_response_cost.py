@@ -1,9 +1,10 @@
 """Tests for :class:`contingency.schedules.ResponseCost`.
 
-Each response deducts ``amount`` from the subject's token balance. A
-response that cannot be afforded is silently dropped — it does not
-advance the inner schedule. Unlimited balance (``initial_balance=None``)
-leaves deductions purely nominal.
+Each response deducts ``amount`` from the subject's score and each
+reinforcer credits ``payoff`` to it (Weiner, 1962, p. 202: one counter,
+-1 per observer response, +100 per detected signal). Every response
+reaches the inner schedule whatever the score. Unlimited balance
+(``initial_balance=None``) leaves deductions purely nominal.
 
 References
 ----------
@@ -20,45 +21,65 @@ from __future__ import annotations
 
 import pytest
 
+from contingency.conformance.spec import build_schedule_from_spec
 from contingency.entities import ResponseEvent
 from contingency.errors import ScheduleConfigError, ScheduleStateError
-from contingency.schedules import FR, ResponseCost
+from contingency.schedules import FR, Overlay, ResponseCost, response_cost
 
 
 @pytest.mark.unit
-def test_response_cost_balance_depleted_after_n_responses() -> None:
-    """With cost=1 and balance=5, five responses exhaust the balance."""
+def test_response_cost_responses_count_after_score_runs_out() -> None:
+    """Weiner (1962): an observer response produced a scheduled signal
+    whatever the score. With balance 5 and cost 1, the 6th and later
+    responses are still reinforced on FR(1)."""
     s = ResponseCost(FR(1), amount=1.0, initial_balance=5.0)
-    assert s.balance == pytest.approx(5.0)
-    for t in (1.0, 2.0, 3.0, 4.0, 5.0):
-        out = s.step(t, ResponseEvent(time=t))
-        # Each afforded response reinforces on FR(1).
-        assert out.reinforced is True
-    assert s.balance == pytest.approx(0.0)
-
-    # Further responses cannot be afforded.
-    out = s.step(6.0, ResponseEvent(time=6.0))
-    assert out.reinforced is False
-    assert out.meta.get("cost_insufficient") is True
+    for t in range(1, 11):
+        out = s.step(float(t), ResponseEvent(time=float(t)))
+        assert out.reinforced is True, t
+        assert "cost_insufficient" not in out.meta
+    assert s.balance == pytest.approx(-5.0)
 
 
 @pytest.mark.unit
-def test_response_cost_insufficient_balance_does_not_step_inner() -> None:
-    """A skipped response must not advance the inner schedule's counter."""
+def test_response_cost_low_score_still_steps_inner() -> None:
+    """A response the score cannot cover still advances the inner FR."""
     s = ResponseCost(FR(2), amount=2.0, initial_balance=3.0)
-    # First response costs 2, balance -> 1. FR(2) not yet met.
-    out = s.step(1.0, ResponseEvent(time=1.0))
-    assert out.reinforced is False
-    # Second response: balance 1 < 2, response is skipped entirely,
-    # so the inner FR(2) count stays at 1.
-    out = s.step(2.0, ResponseEvent(time=2.0))
-    assert out.reinforced is False
-    assert out.meta.get("cost_insufficient") is True
+    assert s.step(1.0, ResponseEvent(time=1.0)).reinforced is False
     assert s.balance == pytest.approx(1.0)
-    # If we top up conceptually by resetting, the counter resets too —
-    # so instead confirm that a pure tick advances time without cost.
-    out = s.step(3.0, None)
-    assert out.reinforced is False
+    assert s.step(2.0, ResponseEvent(time=2.0)).reinforced is True
+    assert s.balance == pytest.approx(-1.0)
+
+
+@pytest.mark.unit
+def test_response_cost_reinforcer_credits_payoff() -> None:
+    """Weiner (1962): cost/payoff = 1/100 on one counter."""
+    s = ResponseCost(FR(2), amount=1.0, initial_balance=0.0, payoff=100.0)
+    assert s.payoff == pytest.approx(100.0)
+    s.step(1.0, ResponseEvent(time=1.0))
+    assert s.balance == pytest.approx(-1.0)
+    assert s.step(2.0, ResponseEvent(time=2.0)).reinforced is True
+    assert s.balance == pytest.approx(98.0)
+
+
+@pytest.mark.unit
+def test_response_cost_payoff_defaults_to_zero() -> None:
+    s = ResponseCost(FR(1), amount=1.0, initial_balance=2.0)
+    assert s.payoff == pytest.approx(0.0)
+    s.step(1.0, ResponseEvent(time=1.0))
+    assert s.balance == pytest.approx(1.0)
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize("bad", [-1.0, float("nan"), float("inf")])
+def test_response_cost_config_error_payoff_invalid(bad: float) -> None:
+    with pytest.raises(ScheduleConfigError, match="payoff >= 0"):
+        ResponseCost(FR(1), amount=1.0, payoff=bad)
+
+
+@pytest.mark.unit
+def test_response_cost_config_error_payoff_bool_rejected() -> None:
+    with pytest.raises(ScheduleConfigError, match="numeric payoff"):
+        ResponseCost(FR(1), amount=1.0, payoff=True)  # type: ignore[arg-type]
 
 
 @pytest.mark.unit
@@ -179,8 +200,58 @@ def test_response_cost_properties() -> None:
 
 
 @pytest.mark.unit
-def test_response_cost_initial_balance_zero_blocks_all_responses() -> None:
+def test_response_cost_initial_balance_zero_still_reinforces() -> None:
     s = ResponseCost(FR(1), amount=1.0, initial_balance=0.0)
     out = s.step(1.0, ResponseEvent(time=1.0))
-    assert out.reinforced is False
-    assert out.meta.get("cost_insufficient") is True
+    assert out.reinforced is True
+    assert s.balance == pytest.approx(-1.0)
+
+
+@pytest.mark.unit
+def test_response_cost_refuses_a_core_that_drops_responses(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A core from before ``payoff`` answers the response that the score does
+    not cover without stepping the inner schedule, and leaves the score."""
+
+    class OldCore:
+        def step(self, now: float, event: ResponseEvent | None = None) -> None:
+            return None
+
+        def state(self) -> dict[str, float]:
+            return {"balance": 0.0}
+
+    monkeypatch.setattr(response_cost, "rust_schedule", lambda spec: OldCore())
+    with pytest.raises(ScheduleConfigError, match="too old.*ResponseCost"):
+        ResponseCost(FR(1), amount=1.0, initial_balance=5.0)
+    # No score is kept, so there is nothing that could go wrong.
+    assert ResponseCost(FR(1), amount=1.0).balance is None
+
+
+@pytest.mark.unit
+def test_response_cost_spec_passes_payoff_on() -> None:
+    s = build_schedule_from_spec(
+        {
+            "type": "ResponseCost",
+            "params": {
+                "inner": {"type": "FR", "params": {"n": 1}},
+                "amount": 1.0,
+                "initial_balance": 0.0,
+                "payoff": 100.0,
+            },
+        }
+    )
+    assert isinstance(s, ResponseCost)
+    s.step(1.0, ResponseEvent(time=1.0))
+    assert s.balance == pytest.approx(99.0)
+
+
+@pytest.mark.unit
+def test_response_cost_punisher_credits_nothing() -> None:
+    """Every response is punished; the third is reinforced too."""
+    s = ResponseCost(Overlay(FR(3), FR(1)), 1.0, initial_balance=10.0, payoff=100.0)
+    seen = []
+    for t in (1.0, 2.0, 3.0):
+        assert s.step(t, ResponseEvent(time=t)).reinforced is True
+        seen.append(s.balance)
+    assert seen == [9.0, 8.0, 107.0]
