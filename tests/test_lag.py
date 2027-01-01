@@ -152,3 +152,107 @@ def test_bridge_rejects_bad_length() -> None:
         bad = dataclasses.replace(node, length=length)
         with pytest.raises(ScheduleConfigError):
             from_dsl(bad)
+
+
+# ---------------------------------------------------------------------
+# Comparison continuous over sessions (Page & Neuringer, 1985, pp. 432,
+# 442): ``new_session`` closes a session but keeps the completed units.
+# ---------------------------------------------------------------------
+
+
+def _seq8(k: int) -> list[str]:
+    return ["R" if (k >> b) & 1 else "L" for b in range(7, -1, -1)]
+
+
+def _units(schedule: Any, start: float, ks: list[int]) -> tuple[list[bool], float]:
+    now = start
+    out = []
+    for k in ks:
+        last = False
+        for op in _seq8(k):
+            last = schedule.step(now, ResponseEvent(now, op)).reinforced
+            now += 1.0
+        out.append(last)
+    return out, now
+
+
+@requires_rust
+@pytest.mark.unit
+@pytest.mark.parametrize(
+    "make",
+    [
+        lambda: Lag(50, length=8),
+        lambda: from_spec({"type": "Lag", "params": {"n": 50, "length": 8}}),
+    ],
+)
+def test_lag50_new_session_compares_with_the_previous_session(make: Any) -> None:
+    # Session 1 emits sequences 0..99 (100 trials). In session 2, trial 10
+    # must differ from its 9 previous trials and the last 41 completed
+    # trials of session 1 (59..99); 58 is the 42nd from the end.
+    def tenth(k: int) -> bool:
+        s = make()
+        got, _ = _units(s, 0.0, list(range(100)))
+        assert all(got)
+        s.new_session()
+        got, now = _units(s, 0.0, list(range(200, 209)))
+        assert all(got)
+        return _units(s, now, [k])[0][0]
+
+    assert tenth(59) is False
+    assert tenth(58) is True
+
+
+@requires_rust
+@pytest.mark.unit
+def test_lag50_first_trial_of_a_new_session() -> None:
+    s = Lag(50, length=8)
+    _units(s, 0.0, list(range(50)))
+    s.new_session()
+    assert _units(s, 0.0, [10])[0] == [False]
+    t = Lag(50, length=8)
+    _units(t, 0.0, list(range(50)))
+    t.reset()
+    assert _units(t, 0.0, [10])[0] == [True]
+
+
+@requires_rust
+@pytest.mark.unit
+def test_new_session_drops_an_unfinished_unit_and_survives_deepcopy() -> None:
+    import copy
+
+    s = Lag(50, length=8)
+    _units(s, 0.0, [0])
+    for i, op in enumerate(["R", "R", "R"]):
+        s.step(100.0 + i, ResponseEvent(100.0 + i, op))
+    s.new_session()
+    c = copy.deepcopy(s)
+    for sched in (s, c):
+        got = [
+            sched.step(float(i), ResponseEvent(float(i), op)).reinforced
+            for i, op in enumerate(_seq8(0))
+        ]
+        assert got == [False] * 8
+
+
+@requires_rust
+@pytest.mark.unit
+def test_saved_state_refuses_a_session_boundary() -> None:
+    from contingency.schedules import FR
+    from contingency.schedules._state import saved_state
+
+    f = FR(3)
+    f.step(0.0, ResponseEvent(0.0, "a"))
+    f._rust.new_session()
+    with pytest.raises(ScheduleStateError):
+        saved_state(f._rust)
+
+
+@pytest.mark.unit
+def test_new_session_on_an_old_core_raises_config_error() -> None:
+    class _OldInner:
+        def reset(self) -> None:
+            pass
+
+    s = RustSchedule(_OldInner(), None, {"type": "Lag", "params": {"n": 1, "length": 1}})
+    with pytest.raises(ScheduleConfigError):
+        s.new_session()

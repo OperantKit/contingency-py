@@ -11,8 +11,14 @@ completed unit enters the comparison list, reinforced or not.
 reinforced; ticks without a response do nothing.
 
 On a single operandum every unit is the same, so ``Lag n`` with
-``n >= 1`` reinforces only the first unit. ``step`` and ``reset`` run
-on the Rust engine (``contingency_core``).
+``n >= 1`` reinforces only the first unit.
+
+Sessions: :meth:`Lag.reset` forgets every unit, so each session is
+compared only within itself (the first phases of Page & Neuringer,
+1985). :meth:`Lag.new_session` keeps the last ``n`` completed units, so
+the comparison set is continuous over sessions, as in the later phases
+of their Experiment 1 and in Experiments 3 and 5. ``step``, ``reset``
+and ``new_session`` run on the Rust engine (``contingency_core``).
 
 References
 ----------
@@ -89,3 +95,15 @@ class Lag:
     def reset(self) -> None:
         """Clear the current unit, the comparison list and the clock."""
         self._rust.reset()
+
+    def new_session(self) -> None:
+        """Close the session and start the next one, keeping the comparison list.
+
+        The last ``n`` completed units stay, the responses of a unit left
+        open are dropped, and the clock starts again at 0. Under Lag 50
+        the 10th trial of the new session must then differ from its 9
+        previous trials and the last 41 completed trials of the previous
+        session (Page & Neuringer, 1985, pp. 432, 442). :meth:`reset`
+        instead compares each session only within itself.
+        """
+        self._rust.new_session()

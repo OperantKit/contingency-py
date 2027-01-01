@@ -152,7 +152,7 @@ from contingency.bridge import from_dsl
 - **エンジンが読まない引数。** `Chain` に書いた `BO` などは、捨てずに `ScheduleConfigError` にします。`IRT` 以外を対象にした `Pctl` も同じです。
 - **`MTS(..., correction=true)`** は、誤答した試行を ITI の後に正答するまで繰り返します。`correction=N` なら最大 `N` 回です。見本・比較刺激の並び・正解は変わりません。
 - **`MTS(...) LH 10-s`** は、選択の制限時間を決めます。`MTS(..., LH=10-s)` と同じです。
-- **`Lag n` と `Lag(n, length=k)`** は、`k` 個の反応の単位を、反応したオペランダムの並びで比べます。そのため、オペランダムが 1 つだけなら `n >= 1` の `Lag n` は 2 つ目の単位から強化しません。
+- **`Lag n` と `Lag(n, length=k)`** は、`k` 個の反応の単位を、反応したオペランダムの並びで比べます。そのため、オペランダムが 1 つだけなら `n >= 1` の `Lag n` は 2 つ目の単位から強化しません。`reset()` は比べる相手の無い状態からセッションを始めるので、最初の単位は必ず強化されます。`new_session()` は直前の `n` 単位を残すので、セッションの最初の単位は前のセッションの最後の単位と比べられます (Page & Neuringer, 1985)。複合と包むスケジュールのクラスに `new_session()` はありません。それらの `RustSchedule` (`contingency.engine.from_spec`) で呼ぶと、中の Lag は reset されます。
 
 ## 並立連鎖
 

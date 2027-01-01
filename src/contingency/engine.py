@@ -88,12 +88,16 @@ class RustSchedule:
         self._inner = inner
         self._core = core
         self._spec = spec
-        self._history: list[tuple[float, ResponseEvent | None]] = []
+        # Steps to replay in a deep copy; ``None`` marks a new session.
+        self._history: list[tuple[float, ResponseEvent | None] | None] = []
 
     def __deepcopy__(self, memo: dict[int, Any]) -> RustSchedule:
         copy = from_spec(self._spec)
-        for now, event in self._history:
-            copy.step(now, event)
+        for entry in self._history:
+            if entry is None:
+                copy.new_session()
+            else:
+                copy.step(*entry)
         memo[id(self)] = copy
         return copy
 
@@ -154,6 +158,23 @@ class RustSchedule:
         except (ValueError, RuntimeError) as exc:
             raise _translate(exc) from exc
         self._history.clear()
+
+    def new_session(self) -> None:
+        """Close the current session and start the next one at time 0.
+
+        Same as :meth:`reset` except for a bare Lag, which keeps its
+        completed units so that the comparison set is continuous over
+        sessions. A Lag inside a compound or a wrapper (Timeout,
+        ResponseCost, Tandem and the others) is reset: they do not pass
+        the call on.
+        """
+        new_session = getattr(self._inner, "new_session", None)
+        if new_session is None:
+            from contingency.schedules._rust import core_too_old
+
+            raise core_too_old("its schedules have no new_session()")
+        new_session()
+        self._history.append(None)
 
     def __repr__(self) -> str:
         return f"RustSchedule({self._inner!r})"

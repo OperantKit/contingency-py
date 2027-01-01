@@ -20,7 +20,18 @@ __all__ = ["check_keys", "check_seed", "replay", "saved_state", "same_params"]
 
 
 def saved_state(rust: Any) -> dict[str, Any]:
-    """The spec of ``rust`` and its steps since the last reset, as JSON values."""
+    """The spec of ``rust`` and its steps since the last reset, as JSON values.
+
+    Raises
+    ------
+    ScheduleStateError
+        When ``rust`` has started a new session since the last reset: the
+        saved form has no place for a session boundary.
+    """
+    if any(entry is None for entry in rust._history):
+        raise ScheduleStateError(
+            "cannot save the state of a schedule after new_session(); reset it first"
+        )
     return {
         "spec": copy.deepcopy(rust._spec),
         "steps": [

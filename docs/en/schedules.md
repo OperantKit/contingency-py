@@ -152,7 +152,7 @@ What `from_dsl` does with some expressions:
 - **Parameters the engine does not read.** `BO` on a `Chain`, for example, raises `ScheduleConfigError` instead of being dropped. So does `Pctl` with a target other than `IRT`.
 - **`MTS(..., correction=true)`** repeats an incorrect trial after the ITI until it is answered correctly, and `correction=N` at most `N` times. The sample, the comparison positions, and the correct operandum stay the same.
 - **`MTS(...) LH 10-s`** limits the time to choose. It is the same as `MTS(..., LH=10-s)`.
-- **`Lag n` and `Lag(n, length=k)`** compare units of `k` responses by the operanda they were emitted on. On a single operandum, a `Lag n` with `n >= 1` therefore stops reinforcing from the second unit on.
+- **`Lag n` and `Lag(n, length=k)`** compare units of `k` responses by the operanda they were emitted on. On a single operandum, a `Lag n` with `n >= 1` therefore stops reinforcing from the second unit on. `reset()` starts a session with nothing to compare with, so its first unit is always reinforced; `new_session()` keeps the last `n` units, so the first units of a session are compared with the last ones of the previous session (Page & Neuringer, 1985). The compound and wrapper classes do not have `new_session()`; on a `RustSchedule` of one (`contingency.engine.from_spec`) it resets a Lag inside.
 
 ## Concurrent chains
 
