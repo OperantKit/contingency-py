@@ -5,7 +5,7 @@
 | 分野 | 内容 |
 |---|---|
 | 単一スケジュール | FR、VR、RR、FI、VI、RI、FT、VT、RT、CRF、EXT、リミテッドホールド |
-| 複合スケジュール | 並立 (COD、固定比率の切替要件、方向別の COD つき)、多元、混合、連鎖、連接、選択、連言、挿入、重畳、二次スケジュール |
+| 複合スケジュール | 並立 (COD、固定比率の切替要件、方向別の COD つき)、並立連鎖、多元、混合、連鎖、連接、選択、連言、挿入、重畳、二次スケジュール |
 | 分化強化と累進 | DRO (リセット型・瞬時型)、DRL、DRH、パーセンタイル、Lag (変動性の分化強化)、累進比率 (等差・等比・Richardson–Roberts)、調整、連動 |
 | その他の手続き | タイムアウト、反応コスト、Sidman 型回避、弁別回避、逃避、見本合わせ (修正試行つき)、Go/No-Go |
 | 値の生成 | Fleshler–Hoffman (Fleshler & Hoffman, 1962) と Hantula (1991) の変法 |
@@ -153,6 +153,44 @@ from contingency.bridge import from_dsl
 - **`MTS(..., correction=true)`** は、誤答した試行を ITI の後に正答するまで繰り返します。`correction=N` なら最大 `N` 回です。見本・比較刺激の並び・正解は変わりません。
 - **`MTS(...) LH 10-s`** は、選択の制限時間を決めます。`MTS(..., LH=10-s)` と同じです。
 - **`Lag n` と `Lag(n, length=k)`** は、`k` 個の反応の単位を、反応したオペランダムの並びで比べます。そのため、オペランダムが 1 つだけなら `n >= 1` の `Lag n` は 2 つ目の単位から強化しません。
+
+## 並立連鎖
+
+*初環*では、キーごとのスケジュールが、そのキーの*終環*への進入を用意します。片方の終環に入ると、もう片方のキーは消灯して働かなくなり、その計時も止まります。終環で餌が出ると、両方の初環に戻ります。選択は、初環での反応の割合で測ります。`ConcurrentChains` はこの手続きを動かします。次は Fantino (1969) の条件の 1 つで、初環は両方とも VI 120 秒、終環は VI 90 秒と VI 30 秒です。
+
+```python
+from contingency import ResponseEvent
+from contingency.schedules import VI, Concurrent
+from contingency.schedules.concurrent_chains import ConcurrentChains
+
+schedule = ConcurrentChains(
+    Concurrent({"left": VI(120, seed=1), "right": VI(120, seed=2)}),  # 初環
+    {"left": VI(90, seed=3), "right": VI(30, seed=4)},  # 終環
+    reinforcer_duration=4,
+)
+
+# 仮想被験体: 1 秒に 1 反応、点灯しているキーに交互に反応する。
+initial = {"left": 0, "right": 0}
+food = now = 0
+while food < 40:
+    now += 1
+    key = schedule.operandum or ("left" if now % 2 else "right")
+    outcome = schedule.step(now, ResponseEvent(now, key))
+    initial[key] += outcome.meta["link"] == "initial"
+    food += outcome.reinforced
+print(initial)  # {'left': 1298, 'right': 1296}
+```
+
+この被験体は終環が何であっても交互に反応するので、選択の割合は .50 です。
+
+- `meta["link"]` は、その step がどの環の中だったかです。`"initial"` (初環)、`"terminal"` (終環)、餌の間の `"reinforcer"` のどれかです。終環への進入を生んだ反応には `meta["entry"]` が付き、強化にはなりません。
+- `schedule.link` と `schedule.operandum` は、step の後に働いている環とキーです。提示する刺激はこれで決めます。
+- `Chained` を 2 本入れた `Concurrent` は別の手続きです。両方の連鎖が同時に終環に入れます。
+- `Concurrent` の `cod` と `frco` は、終環への進入に効きます。罰子を出すスケジュールを環に入れると `ScheduleConfigError` になります。
+- Fantino の装置は、決まった間隔の列をテープで使いました。`VI` は平均を受け取って自分で列を作るので、平均は原典と同じですが、間隔の列は違います。
+- DSL の書き方・スケジュールの spec・適合 fixture はありません。
+
+Fantino, E. (1969). Choice and rate of reinforcement. *Journal of the Experimental Analysis of Behavior*, 12(5), 723-730. https://doi.org/10.1901/jeab.1969.12-723
 
 ## 逆転学習
 

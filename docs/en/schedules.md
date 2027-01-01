@@ -5,7 +5,7 @@
 | Area | Contents |
 |---|---|
 | Simple schedules | FR, VR, RR, FI, VI, RI, FT, VT, RT, CRF, EXT, limited hold |
-| Compound schedules | Concurrent (with COD, fixed-ratio changeover, direction-specific COD), Multiple, Mixed, Chained, Tandem, Alternative, Conjunctive, Interpolate, Overlay, second-order |
+| Compound schedules | Concurrent (with COD, fixed-ratio changeover, direction-specific COD), concurrent chains, Multiple, Mixed, Chained, Tandem, Alternative, Conjunctive, Interpolate, Overlay, second-order |
 | Differential and progressive | DRO (resetting, momentary), DRL, DRH, percentile, Lag (variability), progressive ratio (arithmetic, geometric, Richardson–Roberts), adjusting, interlocking |
 | Other procedures | Timeout, response cost, Sidman avoidance, discriminated avoidance, escape, matching-to-sample (with correction trials), go/no-go |
 | Value generators | Fleshler–Hoffman (Fleshler & Hoffman, 1962) and the Hantula (1991) variant |
@@ -153,6 +153,44 @@ What `from_dsl` does with some expressions:
 - **`MTS(..., correction=true)`** repeats an incorrect trial after the ITI until it is answered correctly, and `correction=N` at most `N` times. The sample, the comparison positions, and the correct operandum stay the same.
 - **`MTS(...) LH 10-s`** limits the time to choose. It is the same as `MTS(..., LH=10-s)`.
 - **`Lag n` and `Lag(n, length=k)`** compare units of `k` responses by the operanda they were emitted on. On a single operandum, a `Lag n` with `n >= 1` therefore stops reinforcing from the second unit on.
+
+## Concurrent chains
+
+In the *initial links*, a schedule on each key arranges entries to that key's *terminal link*. An entry darkens the other key: it becomes inoperative and its timer stops. After the food of the terminal link, the initial links return. Choice is the proportion of the responses in the initial links. `ConcurrentChains` runs this procedure; this is one condition of Fantino (1969), with VI 120 s in both initial links and VI 90 s and VI 30 s in the terminal links:
+
+```python
+from contingency import ResponseEvent
+from contingency.schedules import VI, Concurrent
+from contingency.schedules.concurrent_chains import ConcurrentChains
+
+schedule = ConcurrentChains(
+    Concurrent({"left": VI(120, seed=1), "right": VI(120, seed=2)}),  # initial links
+    {"left": VI(90, seed=3), "right": VI(30, seed=4)},  # terminal links
+    reinforcer_duration=4,
+)
+
+# Simulated subject: one response per second, alternating between the lit keys.
+initial = {"left": 0, "right": 0}
+food = now = 0
+while food < 40:
+    now += 1
+    key = schedule.operandum or ("left" if now % 2 else "right")
+    outcome = schedule.step(now, ResponseEvent(now, key))
+    initial[key] += outcome.meta["link"] == "initial"
+    food += outcome.reinforced
+print(initial)  # {'left': 1298, 'right': 1296}
+```
+
+This subject alternates whatever the terminal links are, so its choice proportion is .50.
+
+- `meta["link"]` is the link in which the step was taken: `"initial"`, `"terminal"`, or `"reinforcer"` during the food. The response that produces an entry has `meta["entry"]` and is not reinforced.
+- `schedule.link` and `schedule.operandum` tell what is in force after the step, and so which stimuli to present.
+- A `Concurrent` of `Chained` schedules is a different procedure: both chains can be in their terminal links at once.
+- The `cod` and `frco` of the `Concurrent` apply to the entries. Schedules that deliver punishers raise `ScheduleConfigError` in the links.
+- Fantino's tapes had fixed lists of intervals. `VI` takes a mean and generates its own list, so the means are those of the original and the intervals are not.
+- It has no DSL notation, no schedule spec and no conformance fixture.
+
+Fantino, E. (1969). Choice and rate of reinforcement. *Journal of the Experimental Analysis of Behavior*, 12(5), 723-730. https://doi.org/10.1901/jeab.1969.12-723
 
 ## Reversal learning
 
