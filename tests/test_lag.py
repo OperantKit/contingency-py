@@ -17,7 +17,17 @@ from contingency import ResponseEvent
 from contingency.bridge import from_dsl, to_spec
 from contingency.engine import RustSchedule, from_spec, rust_engine_available
 from contingency.errors import ScheduleConfigError, ScheduleStateError
-from contingency.schedules import Lag
+from contingency.schedules import (
+    EXT,
+    FR,
+    FT,
+    Alternative,
+    Conjunctive,
+    Lag,
+    Multiple,
+    SecondOrder,
+    Timeout,
+)
 
 requires_rust = pytest.mark.skipif(
     not rust_engine_available(), reason="contingency_core is not installed"
@@ -256,3 +266,61 @@ def test_new_session_on_an_old_core_raises_config_error() -> None:
     s = RustSchedule(_OldInner(), None, {"type": "Lag", "params": {"n": 1, "length": 1}})
     with pytest.raises(ScheduleConfigError):
         s.new_session()
+
+
+# --- Inside the compounds that restart their components ---------------------
+
+_TRANSPARENT: dict[str, Any] = {
+    "Alternative": lambda: Alternative(Lag(1), EXT()),
+    "Alternative, second": lambda: Alternative(EXT(), Lag(1)),
+    "Conjunctive": lambda: Conjunctive(Lag(1), FR(1)),
+    "SecondOrder": lambda: SecondOrder(FR(1), Lag(1)),
+    "nested": lambda: Alternative(Alternative(Lag(1), EXT()), EXT()),
+    "Multiple inside": lambda: Alternative(Multiple([Lag(1), Lag(1)]), EXT()),
+    "Timeout inside": lambda: Alternative(Timeout(Lag(1), 0.5), EXT()),
+}
+
+
+@requires_rust
+@pytest.mark.parametrize("name", _TRANSPARENT)
+def test_lag_in_a_compound_decides_as_it_does_alone(name: str) -> None:
+    """A reinforcer does not empty the comparison set; ``reset`` does."""
+    ops = list("aaabba")
+    expected = [True, False, False, True, False, True]
+    assert _run(Lag(1), ops) == expected
+    s = _TRANSPARENT[name]()
+    assert _run(s, ops) == expected
+    s.reset()
+    assert _run(s, ops) == expected
+
+
+@requires_rust
+def test_all_n_units_outlive_the_restart() -> None:
+    expected = [True, True, False, True, True, False, True]
+    assert _run(Lag(2), list("abacbca")) == expected
+    assert _run(Alternative(Lag(2), EXT()), list("abacbca")) == expected
+
+
+@requires_rust
+def test_reinforcer_of_the_other_component_keeps_the_comparison_set() -> None:
+    s = Alternative(Lag(1), FT(10.0))
+    assert s.step(1.0, ResponseEvent(1.0, "a")).reinforced
+    assert not s.step(2.0).reinforced
+    assert s.step(12.0).reinforced
+    assert not s.step(13.0, ResponseEvent(13.0, "a")).reinforced
+    assert s.step(14.0, ResponseEvent(14.0, "b")).reinforced
+
+
+@requires_rust
+def test_reinforcer_inside_a_unit_drops_the_open_unit() -> None:
+    s = Alternative(Lag(1, 2), FT(10.0))
+
+    def emit(start: float, ops: str) -> list[bool]:
+        return [
+            s.step(start + i, ResponseEvent(start + i, op)).reinforced for i, op in enumerate(ops)
+        ]
+
+    assert emit(1.0, "LR") == [False, True]
+    assert emit(3.0, "L") == [False]
+    assert s.step(13.0).reinforced
+    assert emit(14.0, "RLLRLR") == [False, True, False, True, False, False]

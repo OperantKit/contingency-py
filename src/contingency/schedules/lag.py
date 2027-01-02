@@ -20,6 +20,16 @@ the comparison set is continuous over sessions, as in the later phases
 of their Experiment 1 and in Experiments 3 and 5. ``step``, ``reset``
 and ``new_session`` run on the Rust engine (``contingency_core``).
 
+Inside a compound: a reinforcer of an enclosing ``Alternative`` or
+``Conjunctive``, or a completion of the unit of a ``SecondOrder``, keeps
+the last ``n`` completed units too, since the comparison set is the
+previous ``n`` units whether or not they were reinforced:
+``Alternative(Lag(1), EXT())`` decides as ``Lag(1)`` alone. The responses
+of a unit left open, as when the other component delivers the reinforcer,
+are dropped, as FR and VR drop their count. Responses that the compound
+does not pass on, such as those a ``Conjunctive`` receives after its Lag
+has been satisfied, are in no unit.
+
 References
 ----------
 Page, S., & Neuringer, A. (1985). Variability is an operant. *Journal

@@ -20,7 +20,8 @@ Semantics implemented here:
    delivery). The unit starts its next cycle from the completion (an
    interval unit — FI, VI, RI — times its next interval from it, so
    ``FR3(FI4)`` completes units at 4, 8, 12 s and reinforces at 12 s
-   with one response per second) and an internal
+   with one response per second; a Lag unit keeps the completed
+   sequences it compares with) and an internal
    synthesised :class:`ResponseEvent` tagged with
    ``operandum="__unit_completion__"`` is fed to the overall
    schedule on the same ``now``.

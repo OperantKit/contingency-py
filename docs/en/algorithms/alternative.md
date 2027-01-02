@@ -75,6 +75,8 @@ reinforcer:
 - Escape: its own shocks do not change the trial. A reinforcer of the other
   component ends the trial, and the inter-trial interval runs from it.
 - Nested `Alternative` and `Conjunctive`: the same for their components.
+- Lag keeps the completed units it compares with and drops the responses of
+  a unit left open.
 - Every other schedule: `reset()`.
 
 ## Reset semantics

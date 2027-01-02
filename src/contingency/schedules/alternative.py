@@ -45,8 +45,9 @@ of their series. The same holds for interval schedules inside a
 component that is itself a compound. VR takes the next ratio of its
 series, RR goes on with its draws, and FT, VT and RT time their next
 interval from the reinforcer too. A progressive ratio counts its
-current requirement again; only its own reinforcers raise it. Every
-other component returns to its post-construction state. An external
+current requirement again; only its own reinforcers raise it. Lag keeps
+the completed units it compares with and drops the responses of a unit
+left open. Every other component returns to its post-construction state. An external
 :meth:`reset` call returns both components to their post-construction
 state and clears the Alternative's own monotonic-time bookkeeping.
 
