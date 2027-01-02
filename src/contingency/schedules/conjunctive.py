@@ -83,6 +83,8 @@ __all__ = ["Conjunctive"]
 class Conjunctive:
     """Conjunctive (AND) compound schedule of two components.
 
+    Decided in Rust (Conjunctive): https://github.com/OperantKit/contingency-rs/blob/b3abc65f9e7c9e463ac36c0dd28f86824ae9db43/src/schedules/conjunctive.rs#L120
+
     Parameters
     ----------
     first:

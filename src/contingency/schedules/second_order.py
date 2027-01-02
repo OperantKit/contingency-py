@@ -57,6 +57,8 @@ UNIT_COMPLETION_OPERANDUM = "__unit_completion__"
 class SecondOrder:
     """Nested second-order schedule ``overall(unit)``.
 
+    Decided in Rust (SecondOrder): https://github.com/OperantKit/contingency-rs/blob/b3abc65f9e7c9e463ac36c0dd28f86824ae9db43/src/schedules/second_order.rs#L90
+
     Parameters
     ----------
     overall:

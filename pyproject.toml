@@ -118,6 +118,8 @@ also_copy = [
   "conformance/",
   "conformance-index.json",
   "tools/",
+  "scripts/",
+  "core/",
   "docs/",
   "README.md",
   "README.ja.md",
@@ -131,6 +133,8 @@ python_version = "3.11"
 strict = true
 warn_unused_ignores = true
 warn_redundant_casts = true
+# The stub of contingency_core, also when the installed module has none.
+mypy_path = "$MYPY_CONFIG_FILE_DIR/core"
 
 [[tool.mypy.overrides]]
 module = ["serial", "serial.*", "contingency_dsl", "contingency_dsl.*"]

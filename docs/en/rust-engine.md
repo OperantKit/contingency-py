@@ -22,6 +22,24 @@ python -c "import contingency_core; print(len(contingency_core.SPEC_TYPES))"
 python -m pytest tests/test_engine_rust.py
 ```
 
+## From Python to the Rust source
+
+The schedule classes check their arguments and hand each step to the Rust engine. To read how a step is decided, follow "Go to Definition" in an editor:
+
+- On a schedule class such as `FI`, it opens the class. The line `Decided in Rust (FI):` in the docstring links to the function on GitHub that decides the steps of `FI`.
+- On a name of `contingency_core`, it opens the type stub `contingency_core.pyi`, which comes with the wheel. `Rust source:` links to the definition of the name, and the docstring of `from_spec` lists the deciding function of every spec type. Type checkers such as mypy and Pyright read the same stub.
+
+The links go to the commit of contingency-rs that `core/Cargo.toml` pins, not to its latest version.
+
+`scripts/core_links.py` writes the links. After changing `rev` in `core/Cargo.toml`, run it with a clone of contingency-rs that has the new commit:
+
+```bash
+python scripts/core_links.py ../contingency-rs           # write the links again
+python scripts/core_links.py --check ../contingency-rs   # only compare, as CI does
+```
+
+It stops when a name is no longer in the Rust source, and reports a type in the stub that is not that of the Rust signature. `pytest` fails while a link is of another commit than `rev`. For a new name or spec type, add it to `core/contingency_core.pyi`, write `Rust source:` or `Decided in Rust (TYPE):` without a link, and run the script. CI also compares the stub with the built module with mypy's `stubtest`.
+
 ## Fixed versions for testing
 
 To install the test and Gymnasium dependencies at fixed versions, run `pip install -c requirements.lock -e ".[test,gym]"` in a clone; `requirements.lock` does not pin the OperantKit packages.

@@ -117,6 +117,8 @@ def _validate_stimuli(
 class Multiple(Alternating):
     """Multiple (``mult``) compound schedule.
 
+    Decided in Rust (Multiple): https://github.com/OperantKit/contingency-rs/blob/b3abc65f9e7c9e463ac36c0dd28f86824ae9db43/src/schedules/sequence.rs#L1186
+
     Two or more independent component schedules alternate in the presence
     of distinctive discriminative stimuli (S^D). Exactly one component is
     active at a time; responses are routed only to that component. By
@@ -327,6 +329,8 @@ class Multiple(Alternating):
 class Chained:
     """Chained (``chain``) compound schedule.
 
+    Decided in Rust (Chained): https://github.com/OperantKit/contingency-rs/blob/b3abc65f9e7c9e463ac36c0dd28f86824ae9db43/src/schedules/sequence.rs#L1481
+
     A sequence of N components (links). Each non-terminal link carries a
     distinctive S^D; completing a non-terminal link produces a *conditioned*
     reinforcement event (the S^D changes, signalling access to the next
@@ -411,6 +415,8 @@ class Chained:
 
 class Tandem:
     """Tandem (``tand``) compound schedule.
+
+    Decided in Rust (Tandem): https://github.com/OperantKit/contingency-rs/blob/b3abc65f9e7c9e463ac36c0dd28f86824ae9db43/src/schedules/sequence.rs#L1481
 
     Structurally identical to :class:`Chained`, but without distinctive
     stimuli. Link transitions are invisible to the subject — only the

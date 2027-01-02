@@ -48,6 +48,8 @@ __all__ = ["Timeout"]
 class Timeout:
     """Timeout (TO) wrapper — Leitenberg (1965).
 
+    Decided in Rust (Timeout): https://github.com/OperantKit/contingency-rs/blob/b3abc65f9e7c9e463ac36c0dd28f86824ae9db43/src/schedules/timeout.rs#L184
+
     After a reinforcement, the wrapped schedule is placed on timeout
     for ``duration`` time units. During the timeout, responses are
     ignored (do not advance the inner schedule) and no reinforcement

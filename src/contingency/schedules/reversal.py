@@ -41,7 +41,7 @@ def _build(spec: dict[str, Any]) -> Any:
     from contingency.engine import rust_engine_available
 
     if rust_engine_available():
-        import contingency_core  # type: ignore[import-untyped]
+        import contingency_core
 
         if spec["type"] not in getattr(contingency_core, "SPEC_TYPES", ()):
             raise core_too_old(f"it has no {spec['type']}")
@@ -50,6 +50,8 @@ def _build(spec: dict[str, Any]) -> Any:
 
 class ProbabilisticReversal:
     """Two-choice trials whose reinforcement probabilities reverse on a criterion.
+
+    Decided in Rust (ProbabilisticReversal): https://github.com/OperantKit/contingency-rs/blob/b3abc65f9e7c9e463ac36c0dd28f86824ae9db43/src/schedules/reversal.rs#L456
 
     The operanda are ``choice_0`` and ``choice_1``. On each trial one of
     them is the *high side*: its choice is reinforced with

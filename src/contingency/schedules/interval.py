@@ -117,6 +117,8 @@ def _timing_params(
 class FI:
     """Fixed-Interval schedule.
 
+    Decided in Rust (FI): https://github.com/OperantKit/contingency-rs/blob/b3abc65f9e7c9e463ac36c0dd28f86824ae9db43/src/schedules/interval.rs#L301
+
     The first response emitted at or after ``interval`` time units
     since the last reinforcement (or since construction / last
     reset) produces a reinforcer. Responses during the interval do
@@ -189,6 +191,8 @@ class FI:
 
 class VI:
     """Variable-Interval schedule with a Fleshler-Hoffman sequence.
+
+    Decided in Rust (VI): https://github.com/OperantKit/contingency-rs/blob/b3abc65f9e7c9e463ac36c0dd28f86824ae9db43/src/schedules/interval.rs#L565
 
     Intervals are drawn from a shuffled Fleshler-Hoffman progression
     with arithmetic mean equal to ``mean_interval``. When the
@@ -310,6 +314,8 @@ class VI:
 class RI:
     """Random-Interval schedule with exponentially distributed intervals.
 
+    Decided in Rust (RI): https://github.com/OperantKit/contingency-rs/blob/b3abc65f9e7c9e463ac36c0dd28f86824ae9db43/src/schedules/interval.rs#L776
+
     Each interval is drawn independently from
     ``Exp(1 / mean_interval)``, giving a memoryless reinforcement
     process with constant hazard rate ``1 / mean_interval``.
@@ -366,6 +372,8 @@ class RI:
 
 class LimitedHold:
     """Limited-Hold wrapper around an interval-family schedule.
+
+    Decided in Rust (LimitedHold): https://github.com/OperantKit/contingency-rs/blob/b3abc65f9e7c9e463ac36c0dd28f86824ae9db43/src/schedules/interval.rs#L913
 
     Once the inner schedule's interval elapses a reinforcement
     opportunity becomes available. The opportunity remains available for ``hold`` time

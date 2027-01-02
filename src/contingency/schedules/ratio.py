@@ -51,6 +51,8 @@ __all__ = ["FR", "VR", "RR", "CRF"]
 class FR:
     """Fixed-Ratio schedule: reinforce every ``n``-th response.
 
+    Decided in Rust (FR): https://github.com/OperantKit/contingency-rs/blob/b3abc65f9e7c9e463ac36c0dd28f86824ae9db43/src/schedules/ratio.rs#L94
+
     Parameters
     ----------
     n:
@@ -126,6 +128,8 @@ class FR:
 def CRF() -> FR:  # noqa: N802 - acronym per behavior-analytic convention
     """Continuous Reinforcement — a factory returning :class:`FR(1)`.
 
+    Decided in Rust (CRF): https://github.com/OperantKit/contingency-rs/blob/b3abc65f9e7c9e463ac36c0dd28f86824ae9db43/src/schedules/ratio.rs#L94
+
     Every response produces a reinforcer. CRF is the limiting case of
     fixed ratio with ratio requirement one.
 
@@ -139,6 +143,8 @@ def CRF() -> FR:  # noqa: N802 - acronym per behavior-analytic convention
 
 class VR:
     """Variable-Ratio schedule driven by a Fleshler-Hoffman progression.
+
+    Decided in Rust (VR): https://github.com/OperantKit/contingency-rs/blob/b3abc65f9e7c9e463ac36c0dd28f86824ae9db43/src/schedules/ratio.rs#L271
 
     Parameters
     ----------
@@ -223,6 +229,8 @@ class VR:
 
 class RR:
     """Random-Ratio schedule: each response reinforced with probability ``p``.
+
+    Decided in Rust (RR): https://github.com/OperantKit/contingency-rs/blob/b3abc65f9e7c9e463ac36c0dd28f86824ae9db43/src/schedules/ratio.rs#L383
 
     Parameters
     ----------

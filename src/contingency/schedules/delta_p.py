@@ -60,7 +60,7 @@ def _cycle_length(value: float) -> float:
 def _core_lacks_delta_p() -> bool:
     """Whether an installed ``contingency_core`` predates the DeltaP schedule."""
     try:
-        import contingency_core  # type: ignore[import-untyped]
+        import contingency_core
     except ImportError:
         return False
     return "DeltaP" not in getattr(contingency_core, "SPEC_TYPES", ())
@@ -76,6 +76,8 @@ def _resolved_seed(seed: int | None) -> int:
 
 class DeltaP:
     """Reinforce each cycle with a probability that depends on responding in it.
+
+    Decided in Rust (DeltaP): https://github.com/OperantKit/contingency-rs/blob/b3abc65f9e7c9e463ac36c0dd28f86824ae9db43/src/schedules/delta_p.rs#L248
 
     Parameters
     ----------

@@ -59,6 +59,8 @@ def _decimal_fraction(value: float) -> Fraction:
 class InterlockingSchedule:
     """Linearly-decaying interlocking ratio/interval schedule.
 
+    Decided in Rust (InterlockingSchedule): https://github.com/OperantKit/contingency-rs/blob/b3abc65f9e7c9e463ac36c0dd28f86824ae9db43/src/schedules/interlocking.rs#L120
+
     Parameters
     ----------
     initial_ratio:

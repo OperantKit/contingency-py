@@ -64,6 +64,8 @@ def _check_int(name: str, value: object, minimum: int) -> int:
 class Lag:
     """Lag ``n`` schedule over units of ``length`` responses.
 
+    Decided in Rust (Lag): https://github.com/OperantKit/contingency-rs/blob/b3abc65f9e7c9e463ac36c0dd28f86824ae9db43/src/schedules/lag.rs#L105
+
     Parameters
     ----------
     n:

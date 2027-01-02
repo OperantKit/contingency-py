@@ -36,10 +36,13 @@ Known differences from the Python engine
 
 from __future__ import annotations
 
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from contingency.entities import Outcome, Reinforcer, ResponseEvent
 from contingency.errors import ScheduleConfigError, ScheduleStateError
+
+if TYPE_CHECKING:
+    import contingency_core
 
 __all__ = ["RustSchedule", "from_spec", "rust_engine_available"]
 
@@ -51,7 +54,7 @@ _INSTALL_HINT = (
 
 def _core() -> Any:
     try:
-        import contingency_core  # type: ignore[import-untyped]
+        import contingency_core
     except ImportError as exc:  # pragma: no cover - depends on the environment
         raise ImportError(_INSTALL_HINT) from exc
     return contingency_core
@@ -84,7 +87,9 @@ class RustSchedule:
 
     __slots__ = ("_inner", "_core", "_spec", "_history")
 
-    def __init__(self, inner: Any, core: Any, spec: dict[str, Any] | str) -> None:
+    def __init__(
+        self, inner: contingency_core.Schedule, core: Any, spec: dict[str, Any] | str
+    ) -> None:
         self._inner = inner
         self._core = core
         self._spec = spec

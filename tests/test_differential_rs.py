@@ -57,7 +57,7 @@ import pytest
 
 pytest.importorskip("contingency_core")
 
-import contingency_core  # type: ignore[import-untyped]  # noqa: E402
+import contingency_core  # noqa: E402
 from hypothesis import HealthCheck, Phase, event, given, settings  # noqa: E402
 
 import contingency.conformance.spec as _spec_module  # noqa: E402

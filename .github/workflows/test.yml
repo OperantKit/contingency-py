@@ -108,6 +108,20 @@ jobs:
         if: matrix.python-version == '3.11'
         run: scripts/run_differential.sh "$RUNNER_TEMP/reference"
 
+      # pytest checks that the links in the stub and the docstrings are of the
+      # pinned commit. This step reads the lines they point to, and compares the
+      # stub in the installed wheel with the Rust signatures and the module.
+      - name: Check the type stub of contingency_core and the links to its source
+        if: matrix.python-version == '3.11'
+        run: |
+          commit="$(python -c "import tomllib; print(tomllib.load(open('core/Cargo.toml', 'rb'))['dependencies']['contingency']['rev'])")"
+          git init --quiet "$RUNNER_TEMP/contingency-rs"
+          git -C "$RUNNER_TEMP/contingency-rs" fetch --quiet --depth 1 \
+            https://github.com/OperantKit/contingency-rs "$commit"
+          python scripts/core_links.py --check "$RUNNER_TEMP/contingency-rs"
+          python -m pip install mypy==2.5.0
+          python -m mypy.stubtest contingency_core --allowlist tests/core_stubtest_allowlist.txt
+
   # Newer releases on PyPI do not fail this job: pip is given the lock, so only
   # a lock and a pyproject.toml that do not match each other do.
   lock:

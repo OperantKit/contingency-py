@@ -65,6 +65,8 @@ pip install operantkit-contingency-py
 
 The import name is `contingency`. Prebuilt wheels cover Linux (x86_64, aarch64), macOS, and Windows (x86_64). Other platforms need Rust. [The engine in detail](docs/en/rust-engine.md)
 
+The docstring of a schedule class has a link to the Rust function that decides its steps, so "Go to Definition" in an editor leads to it. [From Python to the Rust source](docs/en/rust-engine.md#from-python-to-the-rust-source)
+
 ## Checking conformance
 
 The specification stands apart from any implementation. An implementation in any language can be checked against the same suite.

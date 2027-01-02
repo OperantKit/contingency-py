@@ -22,6 +22,24 @@ python -c "import contingency_core; print(len(contingency_core.SPEC_TYPES))"
 python -m pytest tests/test_engine_rust.py
 ```
 
+## Python から Rust のソースへ
+
+スケジュールのクラスは引数を検査し、step のたびの判定を Rust のエンジンに任せます。判定の中身を読むときは、エディタの「定義へ移動」で辿れます。
+
+- `FI` などのスケジュールのクラスで使うと、クラスの定義が開きます。docstring の `Decided in Rust (FI):` の行が、`FI` の判定をする GitHub 上の関数へのリンクです。
+- `contingency_core` の名前で使うと、wheel に入っている型の定義 `contingency_core.pyi` が開きます。`Rust source:` はその名前の定義へのリンクです。`from_spec` の docstring には、spec の型ごとに、判定をする関数の一覧があります。mypy や Pyright などの型の検査器も、同じファイルを読みます。
+
+リンクの先は、contingency-rs の最新版ではなく、`core/Cargo.toml` が指す commit です。
+
+リンクは `scripts/core_links.py` が書きます。`core/Cargo.toml` の `rev` を変えたら、その commit を持つ contingency-rs の clone を渡して実行してください。
+
+```bash
+python scripts/core_links.py ../contingency-rs           # リンクを書き直す
+python scripts/core_links.py --check ../contingency-rs   # 比べるだけ (CI と同じ)
+```
+
+名前が Rust のソースに見つからなければ止まります。型の定義が Rust の関数の型と違えば、違う所を表示します。リンクの commit が `rev` と違う間は `pytest` が失敗します。名前や spec の型を足したときは、`core/contingency_core.pyi` に書き足し、`Rust source:` か `Decided in Rust (型の名前):` の行をリンクなしで置いてから実行します。CI では、mypy の `stubtest` で、型の定義と組み上がったモジュールの照合もします。
+
 ## 試験用に版を固定する
 
 テストと Gymnasium の依存を固定版で入れるときは、clone した中で `pip install -c requirements.lock -e ".[test,gym]"` を実行します。`requirements.lock` は OperantKit のパッケージの版を固定しません。

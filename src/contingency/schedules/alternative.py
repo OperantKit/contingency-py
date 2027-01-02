@@ -72,6 +72,8 @@ __all__ = ["Alternative"]
 class Alternative:
     """Alternative compound schedule of two components (whichever-first).
 
+    Decided in Rust (Alternative): https://github.com/OperantKit/contingency-rs/blob/b3abc65f9e7c9e463ac36c0dd28f86824ae9db43/src/schedules/alternative.rs#L115
+
     Parameters
     ----------
     first:

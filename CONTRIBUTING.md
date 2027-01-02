@@ -17,7 +17,8 @@ Thank you for your interest in contingency-py. This project follows the [Code of
 4. Add tests for every behavior change. Schedule logic is not merged without tests.
 5. If you change the outcome of a schedule for a known event sequence, regenerate the affected fixture under `conformance/` and explain why in the pull request; the Rust implementation [contingency-rs](https://github.com/OperantKit/contingency-rs) replays the same fixtures.
 6. Algorithms taken from the literature (for example, Fleshler & Hoffman, 1962) must cite the original publication in the docstring. Do not change such an algorithm without stating the reason.
-7. Open a pull request against `main` and describe what changed and how you tested it.
+7. If you change the `rev` of contingency-rs in `core/Cargo.toml`, run `python scripts/core_links.py ../contingency-rs` (a clone that has the new commit). It writes the links to the Rust source again; see [From Python to the Rust source](docs/en/rust-engine.md#from-python-to-the-rust-source).
+8. Open a pull request against `main` and describe what changed and how you tested it.
 
 ## Reporting issues
 

@@ -181,6 +181,8 @@ def _time_origin(kind: str, timing: str, reinforcer_duration: float) -> dict[str
 class FT:
     """Fixed-Time schedule: a reinforcer every ``interval`` time units.
 
+    Decided in Rust (FT): https://github.com/OperantKit/contingency-rs/blob/b3abc65f9e7c9e463ac36c0dd28f86824ae9db43/src/schedules/time_based.rs#L496
+
     Parameters
     ----------
     interval:
@@ -283,6 +285,8 @@ class FT:
 
 class VT:
     """Variable-Time schedule driven by a Fleshler-Hoffman progression.
+
+    Decided in Rust (VT): https://github.com/OperantKit/contingency-rs/blob/b3abc65f9e7c9e463ac36c0dd28f86824ae9db43/src/schedules/time_based.rs#L722
 
     Parameters
     ----------
@@ -403,6 +407,8 @@ class VT:
 class RT:
     """Random-Time schedule with exponentially distributed intervals.
 
+    Decided in Rust (RT): https://github.com/OperantKit/contingency-rs/blob/b3abc65f9e7c9e463ac36c0dd28f86824ae9db43/src/schedules/time_based.rs#L919
+
     Parameters
     ----------
     mean_interval:
@@ -503,6 +509,8 @@ class RT:
 
 class EXT:
     """Extinction: no response is ever reinforced.
+
+    Decided in Rust (EXT): https://github.com/OperantKit/contingency-rs/blob/b3abc65f9e7c9e463ac36c0dd28f86824ae9db43/src/schedules/time_based.rs#L1028
 
     Parameters
     ----------

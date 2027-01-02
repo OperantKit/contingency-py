@@ -65,6 +65,8 @@ pip install operantkit-contingency-py
 
 import 名は `contingency` である。Linux (x86_64、aarch64)・macOS・Windows (x86_64) には構築済みの wheel があり、それ以外では Rust を要する。[エンジンの詳細](docs/ja/rust-engine.md)
 
+スケジュールのクラスの docstring は、判定を下す Rust の関数へのリンクを持つ。エディタの「定義へ移動」から、そこへ辿れる。[Python から Rust のソースへ](docs/ja/rust-engine.md#python-から-rust-のソースへ)
+
 ## 適合性の検査
 
 仕様は実装から独立している。どの言語で書かれたスケジュールの実装も、同じ適合テストに照らして検査できる。

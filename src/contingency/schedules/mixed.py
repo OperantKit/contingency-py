@@ -68,6 +68,8 @@ def _validate_components(components: Sequence[Schedule]) -> list[Schedule]:
 class Mixed(Alternating):
     """Mixed (``mix``) compound schedule.
 
+    Decided in Rust (Mixed): https://github.com/OperantKit/contingency-rs/blob/b3abc65f9e7c9e463ac36c0dd28f86824ae9db43/src/schedules/sequence.rs#L1186
+
     Two or more independent component schedules alternate on
     reinforcement, with no distinctive stimuli exposed to the subject.
     Exactly one component is active at a time; responses route only

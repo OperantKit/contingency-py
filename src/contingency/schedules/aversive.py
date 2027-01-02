@@ -82,6 +82,8 @@ def _validate_magnitude(value: float) -> float:
 class Sidman:
     """Sidman (non-discriminated) avoidance schedule — Sidman (1953).
 
+    Decided in Rust (Sidman): https://github.com/OperantKit/contingency-rs/blob/b3abc65f9e7c9e463ac36c0dd28f86824ae9db43/src/schedules/aversive.rs#L133
+
     Parameters
     ----------
     shock_shock_interval:
@@ -172,6 +174,8 @@ class Sidman:
 class DiscriminatedAvoidance:
     """Discriminated avoidance schedule — Solomon & Wynne (1953).
 
+    Decided in Rust (DiscriminatedAvoidance): https://github.com/OperantKit/contingency-rs/blob/b3abc65f9e7c9e463ac36c0dd28f86824ae9db43/src/schedules/aversive.rs#L276
+
     Parameters
     ----------
     warning_duration:
@@ -258,6 +262,8 @@ class DiscriminatedAvoidance:
 
 class Escape:
     """Escape schedule — aversive-termination paradigm (Keller, 1941).
+
+    Decided in Rust (Escape): https://github.com/OperantKit/contingency-rs/blob/b3abc65f9e7c9e463ac36c0dd28f86824ae9db43/src/schedules/aversive.rs#L441
 
     Parameters
     ----------

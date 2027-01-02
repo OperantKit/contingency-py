@@ -64,6 +64,8 @@ _DROType = Literal["resetting", "momentary"]
 class DRO:
     """Differential Reinforcement of Other behavior.
 
+    Decided in Rust (DRO): https://github.com/OperantKit/contingency-rs/blob/b3abc65f9e7c9e463ac36c0dd28f86824ae9db43/src/schedules/differential.rs#L188
+
     Parameters
     ----------
     interval:
@@ -166,6 +168,8 @@ class DRO:
 class DRL:
     """Differential Reinforcement of Low rate behavior.
 
+    Decided in Rust (DRL): https://github.com/OperantKit/contingency-rs/blob/b3abc65f9e7c9e463ac36c0dd28f86824ae9db43/src/schedules/differential.rs#L326
+
     Parameters
     ----------
     interval:
@@ -241,6 +245,8 @@ class DRL:
 
 class DRH:
     """Differential Reinforcement of High rate behavior.
+
+    Decided in Rust (DRH): https://github.com/OperantKit/contingency-rs/blob/b3abc65f9e7c9e463ac36c0dd28f86824ae9db43/src/schedules/differential.rs#L469
 
     Parameters
     ----------

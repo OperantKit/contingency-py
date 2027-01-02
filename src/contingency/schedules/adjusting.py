@@ -57,6 +57,8 @@ _KNOWN_TARGETS: frozenset[str] = frozenset(
 class AdjustingSchedule:
     """Adjusting schedule with a single numeric parameter under update.
 
+    Decided in Rust (AdjustingSchedule): https://github.com/OperantKit/contingency-rs/blob/b3abc65f9e7c9e463ac36c0dd28f86824ae9db43/src/schedules/adjusting.rs#L217
+
     The adjusted parameter starts at ``start`` and shifts by ``step``
     after every earned reinforcer, clamped into ``[minimum, maximum]``
     if either bound is supplied. ``step`` may be negative for

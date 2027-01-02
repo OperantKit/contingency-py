@@ -42,6 +42,8 @@ __all__ = ["Overlay"]
 class Overlay:
     """Punishment overlay — Azrin & Holz (1966).
 
+    Decided in Rust (Overlay): https://github.com/OperantKit/contingency-rs/blob/b3abc65f9e7c9e463ac36c0dd28f86824ae9db43/src/schedules/overlay.rs#L62
+
     Runs a primary reinforcement schedule (``base``) and a punishment
     schedule (``punisher``) in parallel on the same operandum. Each step
     forwards ``(now, event)`` to both.

@@ -232,7 +232,7 @@ def test_spec_builds_the_class_with_every_parameter() -> None:
 
 
 def test_old_core_is_named(monkeypatch: pytest.MonkeyPatch) -> None:
-    import contingency_core  # type: ignore[import-untyped]
+    import contingency_core
 
     monkeypatch.setattr(contingency_core, "SPEC_TYPES", ("FI",))
     with pytest.raises(ScheduleConfigError, match="too old.*no ProbabilisticReversal"):

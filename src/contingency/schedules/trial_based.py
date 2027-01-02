@@ -290,6 +290,8 @@ def _repeats_the_first_block() -> bool:
 class MatchingToSample:
     """Matching-to-sample (MTS) discrete-trial schedule.
 
+    Decided in Rust (MatchingToSample): https://github.com/OperantKit/contingency-rs/blob/b3abc65f9e7c9e463ac36c0dd28f86824ae9db43/src/schedules/trial_based.rs#L1004
+
     A trial unfolds as ``sample -> choice -> iti``, with a retention
     interval between the sample and the choice when ``retention_interval``
     is above 0 (delayed matching-to-sample):
@@ -775,6 +777,8 @@ class MatchingToSample:
 
 class GoNoGo:
     """Go/NoGo discrimination schedule.
+
+    Decided in Rust (GoNoGo): https://github.com/OperantKit/contingency-rs/blob/b3abc65f9e7c9e463ac36c0dd28f86824ae9db43/src/schedules/trial_based.rs#L1504
 
     Each trial is sampled as a Go trial (probability ``go_probability``)
     or a NoGo trial. During the response window:

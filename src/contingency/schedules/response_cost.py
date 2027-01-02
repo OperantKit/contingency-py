@@ -121,6 +121,8 @@ def _require_floor() -> None:
 class ResponseCost:
     """Response-cost wrapper — Weiner (1962); Hackenberg (2009).
 
+    Decided in Rust (ResponseCost): https://github.com/OperantKit/contingency-rs/blob/b3abc65f9e7c9e463ac36c0dd28f86824ae9db43/src/schedules/response_cost.rs#L247
+
     Each response costs ``amount`` and is always passed to the inner
     schedule, whatever the score. Each reinforcer from the inner
     schedule credits ``payoff`` to the same score and is passed through

@@ -1,0 +1,3 @@
+# The extension module inside the package. Its names are those of the package,
+# which has the stub.
+contingency_core.contingency_core

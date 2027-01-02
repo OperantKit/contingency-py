@@ -244,6 +244,8 @@ def richardson_roberts() -> StepFn:
 class ProgressiveRatio:
     """Progressive-Ratio schedule parameterised by a step function.
 
+    Decided in Rust (ProgressiveRatio): https://github.com/OperantKit/contingency-rs/blob/b3abc65f9e7c9e463ac36c0dd28f86824ae9db43/src/schedules/progressive.rs#L286
+
     Each :class:`ResponseEvent` increments an internal counter. When
     the counter reaches the current requirement (``step_fn(index)``,
     where ``index`` is the 0-based count of reinforcers *already*
