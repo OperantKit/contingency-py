@@ -19,4 +19,4 @@ path = "src/lib.rs"
 # (the schedule classes of contingency need its Schedule.state()).
 # A path dependency is not allowed here: this repository must build on its own
 # after a clone.
-contingency = { git = "https://github.com/OperantKit/contingency-rs", rev = "5194d4fee9b669c8f8785c51f2d72e4fb54bc624", default-features = false, features = ["python"] }
+contingency = { git = "https://github.com/OperantKit/contingency-rs", rev = "b3abc65f9e7c9e463ac36c0dd28f86824ae9db43", default-features = false, features = ["python"] }
