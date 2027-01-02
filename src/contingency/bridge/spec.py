@@ -122,6 +122,7 @@ from contingency.bridge import (
     _mts_correction,
     _next_seed,
     _scaled_time,
+    _seeds_around,
     _stop_kwargs,
     _trial_based_time,
 )
@@ -140,7 +141,12 @@ def _spec(stype: str, **params: Any) -> Spec:
     return {"type": stype, "params": {k: v for k, v in params.items() if v is not None}}
 
 
-def to_spec(ast_node: Any, *, time_unit_seconds: float = 1.0) -> Spec:
+def to_spec(
+    ast_node: Any,
+    *,
+    time_unit_seconds: float = 1.0,
+    default_seed: int | None = None,
+) -> Spec:
     """Translate a contingency-dsl AST node to a schedule spec.
 
     Parameters
@@ -151,6 +157,9 @@ def to_spec(ast_node: Any, *, time_unit_seconds: float = 1.0) -> Spec:
     time_unit_seconds:
         Conversion factor from DSL seconds to the caller's runtime
         clock unit, as in :func:`from_dsl`.
+    default_seed:
+        Seed for the draws the schedule gives no seed for, as in
+        :func:`from_dsl`.
 
     Returns
     -------
@@ -165,6 +174,10 @@ def to_spec(ast_node: Any, *, time_unit_seconds: float = 1.0) -> Spec:
     ScheduleConfigError
         When :func:`from_dsl` would reject the AST.
     """
+    if default_seed is not None:
+        with _algorithm(_seeds_around(default_seed)):
+            return to_spec(ast_node, time_unit_seconds=time_unit_seconds)
+
     from contingency_dsl.ast import (
         AdjustingSchedule as DSLAdjusting,
     )

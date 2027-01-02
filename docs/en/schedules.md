@@ -35,6 +35,8 @@ for i in range(1, 1201):
 print(reinforcers)  # {'c0': 16, 'c1': 9} — the same on every run (seeded)
 ```
 
+When the text gives no seed, the values differ in each session. `from_dsl(ast, default_seed=S)` then draws as if `@algorithm(seed=S)` stood around the whole schedule, so a session whose seed was kept can be drawn again; `contingency.bridge.draws_without_seed(ast)` tells whether it matters.
+
 The components of a concurrent schedule are named `c0`, `c1`, … in the order they are written.
 
 **Concurrent schedules handle the changeover delay (COD)** — the time after a switch between operanda (levers, keys) during which no response is reinforced — and hold an arranged reinforcer until the next response on its operandum. When reinforcers of several components fall on the same step, they are delivered one per step instead of being lost.

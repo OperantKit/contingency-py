@@ -226,7 +226,7 @@ from contingency.schedules import (
 from contingency.schedules._rust import component_specs
 from contingency.schedules.trial_based import _check_correction
 
-__all__ = ["from_dsl", "to_spec"]
+__all__ = ["draws_without_seed", "from_dsl", "to_spec"]
 
 
 # --- Time unit resolution --------------------------------------------------
@@ -273,8 +273,10 @@ class _SeedSequence:
 
     def __init__(self, base: int) -> None:
         self._next = base
+        self.taken = False
 
     def take(self) -> int:
+        self.taken = True
         seed = self._next
         self._next += 1
         return seed
@@ -406,6 +408,15 @@ def _next_seed() -> int | None:
     return scope.seeds.take()
 
 
+def _seeds_around(seed: int) -> _AlgorithmScope:
+    """The scope of an ``@algorithm(seed=seed)`` around a whole schedule."""
+    if isinstance(seed, bool) or not isinstance(seed, int) or not 0 <= seed < 2**63:
+        raise ScheduleConfigError(
+            f"default_seed must be an int in [0, 2**63), got {seed!r}"
+        )
+    return _AlgorithmScope(name="fleshler-hoffman", n=None, seeds=_SeedSequence(seed))
+
+
 def _fleshler_hoffman_kwargs(kind: str) -> dict[str, Any]:
     """``n_intervals`` / ``seed`` for a VI, VR or VT from ``@algorithm``."""
     scope = _ALGORITHM.get()
@@ -430,11 +441,24 @@ Engine = Literal["python", "rust"]
 _ENGINES = ("python", "rust")
 
 
+def draws_without_seed(ast_node: Any) -> bool:
+    """Tell whether ``ast_node`` makes a draw that it gives no seed for.
+
+    With ``True``, two sessions of :func:`from_dsl` without
+    ``default_seed`` differ in the values of the schedule.
+    """
+    around = _seeds_around(0)
+    with _algorithm(around):
+        from_dsl(ast_node)
+    return around.seeds is not None and around.seeds.taken
+
+
 def from_dsl(
     ast_node: Any,
     *,
     time_unit_seconds: float = 1.0,
     engine: Engine = "python",
+    default_seed: int | None = None,
 ) -> Schedule:
     """Translate a contingency-dsl AST node to a :class:`Schedule`.
 
@@ -459,6 +483,14 @@ def from_dsl(
         builds it on contingency-rs via
         :func:`contingency.engine.from_spec`; programs without a spec
         form raise :class:`~contingency.errors.SpecUnrepresentableError`.
+    default_seed:
+        Seed for the draws the schedule gives no seed for. It works as
+        ``@algorithm(seed=default_seed)`` around the whole schedule: the
+        schedules take ``default_seed``, ``default_seed + 1``, ... in
+        turn, and a seed in the schedule goes before it. ``None``
+        (default) leaves those draws to chance. Keep it with the record
+        of a session to draw the same values again;
+        :func:`draws_without_seed` tells whether it has an effect.
 
     Returns
     -------
@@ -475,6 +507,9 @@ def from_dsl(
         raise ScheduleConfigError(
             f"unknown engine {engine!r}; expected one of {list(_ENGINES)}"
         )
+    if default_seed is not None:
+        with _algorithm(_seeds_around(default_seed)):
+            return from_dsl(ast_node, time_unit_seconds=time_unit_seconds, engine=engine)
     if engine == "rust":
         from contingency.engine import from_spec
         from contingency.schedules.concurrent import _rust_has_changeover_punish
